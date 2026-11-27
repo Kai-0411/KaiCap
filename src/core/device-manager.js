@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+import { DeviceUnsupportedError, HidTransportError } from './errors.js';
+import { WebHIDTransport, inspectDeviceCollections } from './hid-transport.js';
+import { TweakStore } from './tweaks-store.js';
+
+const DEFAULT_HID = (() => {
+  try {
+    return typeof navigator !== 'undefined' && navigator.hid ? navigator.hid : null;
+  } catch {
+    return null;
+  }
+})();
+
+/**
+ * Manages active WebHID device connections, transport tweaks, and driver dispatch.
+ */
+export class DeviceManager {
+  constructor({ registry, tweakStore = new TweakStore(), hid = DEFAULT_HID, globalRules = [], onLog = null } = {}) {
+    this.registry = registry;
+    this.tweakStore = tweakStore;
+    this.hid = hid;
+    this.globalRules = globalRules;
+    this.onLog = onLog || (() => {});
+
+    this.activeDriver = null;
+    this.activeDevice = null;
+    this.transport = null;
+    this.deviceInfo = null;
+    this.collections = [];
+  }
+
+  get connected() {
+    return Boolean(this.activeDriver && (this.activeDriver.status === 'virtual' || this.activeDevice?.opened));
+  }
+
+  log(msg) {
+    this.onLog(msg);
+  }
+
+  /**
+   * Select a virtual driver offline or connect to a physical USB HID device.
+   */
+  async connect(driverId, { broaden = false } = {}) {
+    await this.disconnect();
+
+    const driver = this.registry.get(driverId);
+    if (!driver) {
+      throw new DeviceUnsupportedError(`Unknown driver: ${driverId}`);
+    }
+
+    if (driver.status === 'virtual') {
+      this.activeDriver = driver;
+      this.deviceInfo = await driver.connect({ transport: null, tweaks: driver.defaultTransport, log: m => this.log(m) });
+      this.collections = [];
+      this.log(`Virtual preview active: ${driver.name}`);
+      return this.deviceInfo;
+    }
+
+    if (!this.hid) {
+      throw new DeviceUnsupportedError('WebHID is unavailable in this browser. Use desktop Chrome, Edge, or Opera.');
+    }
+
+    const filters = this.registry.getPickerFilters({ driverId, broaden });
+    this.log(`Requesting WebHID device for ${driver.name}...`);
+    const list = await this.hid.requestDevice({ filters });
+    if (!list || list.length === 0) {
+      throw new HidTransportError('No device selected');
+    }
+
+    const tweaks = this.tweakStore.get(list[0].vendorId, list[0].productId);
+    const chosen = this._pickCollectionDevice(list, driver, tweaks);
+    if (!chosen.opened) {
+      await chosen.open();
+    }
+
+    this.collections = inspectDeviceCollections(chosen);
+    this.activeDriver = driver;
+    this.activeDevice = chosen;
+    this.transport = new WebHIDTransport(chosen, {
+      defaults: driver.defaultTransport,
+      tweaks,
+      globalRules: this.globalRules,
+      driverRules: driver.blockedCommands,
+      onLog: m => this.log(m)
+    });
+    this.transport.attach();
+
+    const ctx = this._buildContext(chosen, tweaks);
+    this.deviceInfo = await driver.connect(ctx);
+    this.log(`Connected: ${this.deviceInfo.productName || driver.name}`);
+    return this.deviceInfo;
+  }
+
+  _pickCollectionDevice(devices, driver, tweaks) {
+    const targetPage = tweaks.collection?.mode === 'custom' && tweaks.collection.usagePage !== undefined
+      ? tweaks.collection.usagePage
+      : driver.defaultTransport.usagePage;
+    const targetUsage = tweaks.collection?.mode === 'custom' && tweaks.collection.usage !== undefined
+      ? tweaks.collection.usage
+      : driver.defaultTransport.usage;
+
+    return devices.find(d =>
+      Array.isArray(d.collections) &&
+      d.collections.some(c => c.usagePage === targetPage && (targetUsage === undefined || c.usage === targetUsage))
+    ) || devices[0];
+  }
+
+  _buildContext(device = this.activeDevice, tweaksOverride = null) {
+    const rawTweaks = tweaksOverride || (device ? this.tweakStore.get(device.vendorId, device.productId) : {});
+    return {
+      device,
+      transport: this.transport,
+      tweaks: this.transport ? this.transport.config : this.activeDriver.defaultTransport,
+      rawTweaks,
+      log: m => this.log(m)
+    };
+  }
+
+  applyTweaks(partialTweaks) {
+    if (!this.activeDevice || !this.transport) return {};
+    const updated = this.tweakStore.set(this.activeDevice.vendorId, this.activeDevice.productId, partialTweaks);
+    this.transport.updateTweaks(updated);
+    return this.transport.config;
+  }
+
+  resetTweaks() {
+    if (!this.activeDevice || !this.transport) return {};
+    this.tweakStore.reset(this.activeDevice.vendorId, this.activeDevice.productId);
+    this.transport.updateTweaks({});
+    return this.transport.config;
+  }
+
+  async setLeds(colorsById, layout) {
+    if (!this.connected || !this.activeDriver?.setLeds) return;
+    const ctx = this._buildContext();
+    await this.activeDriver.setLeds(colorsById, layout, ctx);
+  }
+
+  async setHardwareMode(modeConfig) {
+    if (!this.connected) return;
+    if (!this.activeDriver?.setHardwareMode) {
+      throw new DeviceUnsupportedError(`${this.activeDriver?.name || 'Active driver'} does not expose onboard Hardware FX`);
+    }
+    const ctx = this._buildContext();
+    await this.activeDriver.setHardwareMode(modeConfig, ctx);
+  }
+
+  async disconnect() {
+    if (this.activeDriver) {
+      try {
+        await this.activeDriver.disconnect(this._buildContext());
+      } catch {
+        // Ignore errors during cleanup disconnect
+      }
+    }
+    if (this.transport) {
+      this.transport.detach();
+      this.transport = null;
+    }
+    if (this.activeDevice && this.activeDevice.opened) {
+      try {
+        await this.activeDevice.close();
+      } catch {
+        // Ignore close errors if unplugged
+      }
+    }
+    this.activeDriver = null;
+    this.activeDevice = null;
+    this.deviceInfo = null;
+    this.collections = [];
+  }
+}

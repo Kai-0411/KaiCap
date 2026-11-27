@@ -1,16 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kaicap — WebHID RGB Hub</title>
+  <title>Kaicap — Multi-Device WebHID RGB Hub</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/app.css">
 </head>
-<body style="margin:0;background:#141415;color:#ededed;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;">
-  <main style="max-width:480px;padding:24px;border:1px solid rgba(237,237,237,0.08);border-radius:12px;background:#19191b;">
-    <h1 style="margin:0 0 8px 0;font-size:18px;font-weight:600;">Kaicap WebHID RGB Hub</h1>
-    <p style="margin:0;color:#a1a1a6;font-size:14px;line-height:1.5;">
-      Phase 1 core WebHID transport, safety guardrails, and compatibility store initialized. UI &amp; drivers coming next.
-    </p>
-  </main>
+
+<body>
+  <!-- Inline SVG icon sprite (zero external CDNs) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ico-sliders" viewBox="0 0 24 24">
+      <line x1="4" y1="21" x2="4" y2="14"></line>
+      <line x1="4" y1="10" x2="4" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12" y2="3"></line>
+      <line x1="20" y1="21" x2="20" y2="16"></line>
+      <line x1="20" y1="12" x2="20" y2="3"></line>
+      <line x1="1" y1="14" x2="7" y2="14"></line>
+      <line x1="9" y1="8" x2="15" y2="8"></line>
+      <line x1="17" y1="16" x2="23" y2="16"></line>
+    </symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </symbol>
+  </svg>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-name">Kaicap</span>
+        <span class="brand-tag">WebHID</span>
+      </div>
+
+      <div class="s-section">
+        <div class="section-header">
+          <label class="section-label" for="driver-select">Device driver</label>
+          <span class="section-meta" id="driver-spec-meta">61 keys</span>
+        </div>
+        <select id="driver-select" class="select-input"></select>
+
+        <label class="section-label" for="layout-select">Layout</label>
+        <select id="layout-select" class="select-input"></select>
+
+        <button id="connect-btn" class="btn btn-primary" type="button">Start virtual preview</button>
+        <div class="status-row">
+          <span id="status-dot" class="dot dot-off"></span>
+          <span id="status-text" class="status-label">Offline</span>
+        </div>
+        <div id="device-info" class="device-meta"></div>
+
+        <button id="tweaks-btn" class="btn btn-secondary btn-sm btn-split" type="button">
+          <span class="btn-split-left">
+            <svg class="icon"><use href="#ico-sliders"></use></svg>
+            <span>Compatibility &amp; tweaks</span>
+          </span>
+          <span class="section-meta" id="tweaks-summary">Default</span>
+        </button>
+      </div>
+
+      <div class="s-section">
+        <div class="section-header">
+          <span class="section-label">Preview</span>
+          <span class="section-meta" id="pattern-name">Sunset Dusk</span>
+        </div>
+        <div class="device-preview-frame" id="preview-frame"></div>
+      </div>
+
+      <div class="s-section">
+        <div class="section-header">
+          <label class="section-label" for="brightness-slider">Brightness</label>
+          <span class="section-meta"><span id="brightness-val">100</span>%</span>
+        </div>
+        <input type="range" id="brightness-slider" class="range-input" min="10" max="100" value="100">
+      </div>
+
+      <div class="s-section s-section-grow">
+        <div class="section-header">
+          <span class="section-label">Activity log</span>
+          <button id="copy-debug-btn" class="btn btn-secondary btn-xs" type="button">Copy debug</button>
+        </div>
+        <div id="log-panel" class="log-panel"></div>
+      </div>
+
+      <div class="s-section">
+        <div class="section-header">
+          <span class="section-label">Theme</span>
+          <span class="section-meta" id="theme-name-label">Graphite</span>
+        </div>
+        <div class="theme-grid" role="radiogroup" aria-label="Interface theme">
+          <button type="button" class="theme-swatch" role="radio" aria-checked="true" data-theme="default" style="--c1:#3b82f6;--c2:#19191b" title="Graphite"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="matrix" style="--c1:#22c55e;--c2:#19191b" title="Matrix"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="cyan" style="--c1:#06b6d4;--c2:#19191b" title="Cyan"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="amber" style="--c1:#eab308;--c2:#19191b" title="Amber"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="crimson" style="--c1:#ef4444;--c2:#19191b" title="Crimson"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="violet" style="--c1:#818cf8;--c2:#19191b" title="Violet"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="emerald" style="--c1:#4ade80;--c2:#19191b" title="Emerald"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="rose" style="--c1:#f43f5e;--c2:#19191b" title="Rose"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="sky" style="--c1:#38bdf8;--c2:#19191b" title="Sky"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="lime" style="--c1:#84cc16;--c2:#19191b" title="Lime"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="magenta" style="--c1:#d946ef;--c2:#19191b" title="Magenta"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="mono" style="--c1:#ededed;--c2:#19191b" title="Mono"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="warm" style="--c1:#ea580c;--c2:#f7f4ee" title="Warm (Light)"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="paper" style="--c1:#2563eb;--c2:#fafafa" title="Paper (Light)"></button>
+        </div>
+      </div>
+
+      <div class="safety-note">
+        Independent GPL-2.0 WebHID tool. Only lighting packets are sent; bootloader and reset opcodes are blocked.
+      </div>
+      <div class="resize-handle" id="resize-handle"></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <nav class="tabs" aria-label="Lighting modes">
+          <button id="tab-software" class="tab-btn active" type="button">Software sync</button>
+          <button id="tab-hardware" class="tab-btn" type="button">Hardware FX</button>
+          <button id="tab-custom" class="tab-btn" type="button">Custom preset</button>
+        </nav>
+      </header>
+
+      <!-- Software Sync -->
+      <section id="software-panel" class="panel active">
+        <div class="panel-toolbar">
+          <div class="cat-strip" id="cat-strip"></div>
+          <div class="section-meta" id="pattern-count"></div>
+        </div>
+        <div id="patterns-grid" class="effects-grid"></div>
+      </section>
+
+      <!-- Hardware FX -->
+      <section id="hardware-panel" class="panel">
+        <div id="hw-unsupported-notice" class="notice-box" style="display:none"></div>
+        <div id="hw-controls" class="card hw-controls">
+          <div class="hw-group">
+            <label class="field-label" for="hw-mode">Effect mode</label>
+            <select id="hw-mode" class="select-input"></select>
+          </div>
+
+          <div class="hw-group">
+            <div class="section-header">
+              <label class="field-label" for="hw-speed">Animation speed</label>
+              <span class="section-meta" id="hw-speed-val">2</span>
+            </div>
+            <input type="range" id="hw-speed" class="range-input" min="0" max="4" value="2">
+          </div>
+
+          <div class="hw-group">
+            <div class="section-header">
+              <label class="field-label" for="hw-bright">Hardware brightness</label>
+              <span class="section-meta" id="hw-bright-val">4</span>
+            </div>
+            <input type="range" id="hw-bright" class="range-input" min="0" max="4" value="4">
+          </div>
+
+          <div class="hw-group">
+            <div class="field-label">Hardware color</div>
+            <div class="hw-color-panel">
+              <canvas id="hw-color-wheel" class="hw-wheel" width="160" height="160"></canvas>
+              <div class="hw-color-side">
+                <div class="color-row">
+                  <input type="color" id="hw-color-picker" class="color-input" value="#3b82f6">
+                  <button id="hw-random-btn" class="btn btn-secondary btn-sm" type="button">Try your luck</button>
+                </div>
+                <div class="custom-swatches" id="hw-swatches">
+                  <button type="button" class="swatch" data-color="multi" style="background:linear-gradient(135deg,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#d946ef)" title="Multi / Rainbow"></button>
+                  <button type="button" class="swatch" data-color="#ff0000" style="background:#ff0000" title="Red"></button>
+                  <button type="button" class="swatch" data-color="#00ff00" style="background:#00ff00" title="Green"></button>
+                  <button type="button" class="swatch" data-color="#0000ff" style="background:#0000ff" title="Blue"></button>
+                  <button type="button" class="swatch" data-color="#00ffff" style="background:#00ffff" title="Cyan"></button>
+                  <button type="button" class="swatch" data-color="#ff00ff" style="background:#ff00ff" title="Magenta"></button>
+                  <button type="button" class="swatch" data-color="#ffff00" style="background:#ffff00" title="Yellow"></button>
+                  <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Custom Preset -->
+      <section id="custom-panel" class="panel">
+        <div class="card custom-toolbar">
+          <div class="custom-toolbar-col">
+            <div class="field-label">Paint color</div>
+            <div class="color-row">
+              <input type="color" id="custom-color-picker" class="color-input" value="#3b82f6">
+              <div class="custom-swatches" id="custom-swatches">
+                <button type="button" class="swatch" data-color="#ff0000" style="background:#ff0000" title="Red"></button>
+                <button type="button" class="swatch" data-color="#00ff00" style="background:#00ff00" title="Green"></button>
+                <button type="button" class="swatch" data-color="#0000ff" style="background:#0000ff" title="Blue"></button>
+                <button type="button" class="swatch" data-color="#00ffff" style="background:#00ffff" title="Cyan"></button>
+                <button type="button" class="swatch" data-color="#ff00ff" style="background:#ff00ff" title="Magenta"></button>
+                <button type="button" class="swatch" data-color="#ffff00" style="background:#ffff00" title="Yellow"></button>
+                <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+                <button type="button" class="swatch" data-color="#ff8800" style="background:#ff8800" title="Orange"></button>
+                <button type="button" class="swatch" data-color="#8800ff" style="background:#8800ff" title="Purple"></button>
+                <button type="button" class="swatch" data-color="#000000" style="background:#000000" title="Off"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="custom-toolbar-col">
+            <div class="custom-actions">
+              <button id="custom-fill" class="btn btn-secondary btn-sm" type="button">Fill all</button>
+              <button id="custom-import" class="btn btn-secondary btn-sm" type="button">Import from sync</button>
+              <button id="custom-clear" class="btn btn-secondary btn-sm" type="button">Clear</button>
+              <button id="custom-undo" class="btn btn-secondary btn-sm" type="button">Undo</button>
+            </div>
+            <div class="custom-push-row">
+              <div style="width:180px">
+                <div class="section-header">
+                  <label class="field-label" for="custom-bright-slider">Boost / dim</label>
+                  <span class="section-meta"><span id="custom-bright-val">100</span>%</span>
+                </div>
+                <input type="range" id="custom-bright-slider" class="range-input" min="0" max="400" value="100" step="25">
+              </div>
+              <label class="toggle-label">
+                <input type="checkbox" id="custom-autopush" checked>
+                <span>Auto-push</span>
+              </label>
+              <button id="custom-push" class="btn btn-primary btn-sm" type="button">Push to device</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" id="gen-toggle" style="cursor:pointer">
+            <span class="field-label">Preset generator</span>
+            <span class="section-meta" id="gen-arrow">›</span>
+          </div>
+          <div id="gen-body" style="display:none">
+            <div class="gen-row">
+              <div class="gen-group">
+                <label class="field-label" for="gen-style">Style</label>
+                <select id="gen-style" class="select-input"></select>
+              </div>
+              <div class="gen-group">
+                <label class="field-label" for="gen-direction">Direction</label>
+                <select id="gen-direction" class="select-input"></select>
+              </div>
+            </div>
+            <div class="gen-actions">
+              <button id="gen-generate" class="btn btn-primary btn-sm" type="button">Generate</button>
+              <button id="gen-surprise" class="btn btn-secondary btn-sm" type="button">Surprise me</button>
+              <button id="gen-reroll" class="btn btn-secondary btn-sm" type="button">Reroll</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom:12px">
+            <span class="field-label">Click or drag to paint zones (right-click to sample)</span>
+            <span class="section-meta" id="custom-select-count"></span>
+          </div>
+          <div class="zone-chips" id="zone-chips"></div>
+          <div class="painter-tray" id="custom-stage"></div>
+        </div>
+
+        <div class="card">
+          <div class="field-label">Saved profiles</div>
+          <div class="profile-actions">
+            <input type="text" id="profile-name" class="text-input" placeholder="Profile name">
+            <button id="profile-save" class="btn btn-secondary btn-sm" type="button">Save</button>
+            <button id="profile-export" class="btn btn-secondary btn-sm" type="button">Export</button>
+            <label class="btn btn-secondary btn-sm">
+              Import
+              <input type="file" id="profile-import" accept=".json" style="display:none">
+            </label>
+          </div>
+          <div id="profile-list" class="profile-list"></div>
+        </div>
+      </section>
+
+      <footer class="footer-bar">
+        <span>Kaicap · GPL-2.0-only · OpenRGB HID protocols &amp; clean-room MK1300 V2</span>
+        <span>Not affiliated with any hardware manufacturer</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Compatibility & Tweaks Dialog -->
+  <dialog id="tweaks-dialog" class="tweaks-dialog">
+    <div class="dialog-head">
+      <h2 class="dialog-title">Compatibility &amp; tweaks</h2>
+      <button id="tweaks-close-btn" class="btn btn-secondary btn-xs" type="button" aria-label="Close">
+        <svg class="icon"><use href="#ico-close"></use></svg>
+      </button>
+    </div>
+
+    <div class="dialog-section">
+      <div class="field-label">Browser environment</div>
+      <div id="tweaks-env-status" class="section-meta"></div>
+      <pre class="code-block">chrome.exe --disable-hid-blocklist</pre>
+    </div>
+
+    <div class="dialog-section">
+      <div class="field-label">Self-service HID transport overrides (saved per VID:PID)</div>
+      <div class="tweaks-grid">
+        <div class="gen-group">
+          <label class="field-label" for="tweak-report-type">Report type</label>
+          <select id="tweak-report-type" class="select-input">
+            <option value="output">Output (sendReport)</option>
+            <option value="feature">Feature (sendFeatureReport)</option>
+          </select>
+        </div>
+        <div class="gen-group">
+          <label class="field-label" for="tweak-report-id">Report ID</label>
+          <input id="tweak-report-id" class="text-input mono" type="number" min="0" max="255" value="0">
+        </div>
+        <div class="gen-group">
+          <label class="field-label" for="tweak-packet-length">Packet bytes</label>
+          <input id="tweak-packet-length" class="text-input mono" type="number" min="1" max="2048" value="64">
+        </div>
+        <div class="gen-group">
+          <label class="field-label" for="tweak-packet-delay">Packet delay (ms)</label>
+          <input id="tweak-packet-delay" class="text-input mono" type="number" min="0" max="1000" value="2">
+        </div>
+        <div class="gen-group">
+          <label class="field-label" for="tweak-color-order">Channel order</label>
+          <select id="tweak-color-order" class="select-input">
+            <option value="RGB">RGB</option>
+            <option value="GRB">GRB</option>
+            <option value="BGR">BGR</option>
+          </select>
+        </div>
+      </div>
+
+      <label id="tweak-userlight-wrap" class="toggle-label" style="margin-top:4px">
+        <input type="checkbox" id="tweak-userlight-slot">
+        <span>MK1300 Rev 2.0 (Use Mode 20 instead of Mode 16)</span>
+      </label>
+
+      <label class="toggle-label">
+        <input type="checkbox" id="tweak-broaden-filter">
+        <span>Broaden USB picker (include all vendor interfaces if device is hidden)</span>
+      </label>
+    </div>
+
+    <div class="dialog-section">
+      <div class="field-label">Advertised HID collections</div>
+      <div id="tweaks-collections" class="log-panel" style="max-height:112px"></div>
+    </div>
+
+    <div class="dialog-section">
+      <div class="field-label">Locked safety guardrails (read-only)</div>
+      <div id="tweaks-guardrails" class="section-meta"></div>
+    </div>
+
+    <div class="dialog-foot">
+      <div class="custom-actions">
+        <button id="tweak-test-led" class="btn btn-secondary btn-sm" type="button">Test RGB</button>
+        <button id="tweak-export" class="btn btn-secondary btn-sm" type="button">Copy JSON</button>
+      </div>
+      <button id="tweak-reset" class="btn btn-secondary btn-sm" type="button">Reset tweaks</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/app.js"></script>
 </body>
+
 </html>
