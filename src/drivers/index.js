@@ -7,13 +7,25 @@ import { QMK_RAW_HID_DRIVER } from './qmk-raw-hid.js';
 import { WOOTING_DRIVER } from './wooting.js';
 import { EVISION_SONIX_DRIVER } from './evision-sonix.js';
 import { REDRAGON_MOUSE_DRIVER } from './redragon-mouse.js';
+import { LOGITECH_HIDPP_DRIVER } from './logitech-hidpp.js';
+import { CORSAIR_HID_DRIVER } from './corsair-hid.js';
+import { ASUS_AURA_USB_DRIVER } from './asus-aura-usb.js';
+import { HYPERX_HID_DRIVER } from './hyperx-hid.js';
+import { STEELSERIES_HID_DRIVER } from './steelseries-hid.js';
+import { ROCCAT_HID_DRIVER } from './roccat-hid.js';
 
 export const DRIVERS = Object.freeze([
   MK1300_V2_DRIVER,
   QMK_RAW_HID_DRIVER,
   WOOTING_DRIVER,
   EVISION_SONIX_DRIVER,
+  LOGITECH_HIDPP_DRIVER,
+  CORSAIR_HID_DRIVER,
+  ASUS_AURA_USB_DRIVER,
+  HYPERX_HID_DRIVER,
   REDRAGON_MOUSE_DRIVER,
+  STEELSERIES_HID_DRIVER,
+  ROCCAT_HID_DRIVER,
   VIRTUAL_DRIVER
 ]);
 
@@ -27,5 +39,11 @@ export {
   QMK_RAW_HID_DRIVER,
   WOOTING_DRIVER,
   EVISION_SONIX_DRIVER,
-  REDRAGON_MOUSE_DRIVER
+  REDRAGON_MOUSE_DRIVER,
+  LOGITECH_HIDPP_DRIVER,
+  CORSAIR_HID_DRIVER,
+  ASUS_AURA_USB_DRIVER,
+  HYPERX_HID_DRIVER,
+  STEELSERIES_HID_DRIVER,
+  ROCCAT_HID_DRIVER
 };

@@ -124,3 +124,111 @@ test('Redragon mouse driver sends Feature Report 0x02 to register 0x0449 + apply
   assert.deepEqual(dev.sentReports[0].data.subarray(0, 10), new Uint8Array([0xf3, 0x49, 0x04, 3, 0, 0, 0, 100, 150, 200]));
   assert.deepEqual(dev.sentReports[1].data.subarray(0, 3), new Uint8Array([0xf1, 0x02, 0x04]));
 });
+
+test('Logitech HID++ driver sends 19B Report ID 0x11 direct frames and commit', async () => {
+  const dev = new MockHIDDevice({
+    vendorId: 0x046d,
+    productId: 0xc33f,
+    collections: [{ usagePage: 0xff43, usage: 0x02 }]
+  });
+  const manager = setupManager(dev);
+  await manager.connect('logitech-hidpp');
+  assert.equal(dev.sentReports.length, 3);
+  assert.equal(dev.sentReports[0].reportId, 0x11);
+  assert.equal(dev.sentReports[0].data.length, 19);
+
+  dev.sentReports.length = 0;
+  await manager.setLeds({ WHEEL: { r: 10, g: 20, b: 30 } }, getLayout('mouse-8zone'));
+  assert.equal(dev.sentReports[0].data[2], 0x1f);
+  assert.deepEqual(dev.sentReports[0].data.subarray(3, 7), new Uint8Array([1, 10, 20, 30]));
+  assert.deepEqual(dev.sentReports.at(-1).data.subarray(0, 3), new Uint8Array([0xff, 0x10, 0x7f]));
+});
+
+test('Corsair driver switches software mode and streams mouse/keyboard packets', async () => {
+  const dev = new MockHIDDevice({
+    vendorId: 0x1b1c,
+    productId: 0x1b4f,
+    collections: [{ usagePage: 0xffc2, usage: 0x01 }]
+  });
+  const manager = setupManager(dev);
+  await manager.connect('corsair-hid');
+  assert.deepEqual(dev.sentReports[0].data.subarray(0, 5), new Uint8Array([0x07, 0x05, 0x02, 0x00, 0x03]));
+
+  dev.sentReports.length = 0;
+  await manager.setLeds({ WHEEL: { r: 255, g: 0, b: 128 } }, getLayout('mouse-8zone'));
+  assert.equal(dev.sentReports.length, 1);
+  assert.deepEqual(dev.sentReports[0].data.subarray(0, 8), new Uint8Array([0x07, 0x22, 8, 0, 0, 255, 0, 128]));
+
+  dev.sentReports.length = 0;
+  await manager.setLeds({ ESC: { r: 11, g: 22, b: 33 } }, getLayout('ansi-60'));
+  assert.equal(dev.sentReports.length, 12); // 3 channels * (3 stream + 1 submit)
+  assert.equal(dev.sentReports[0].data[0], 0x7f);
+  assert.equal(dev.sentReports[0].data[4], 11);
+});
+
+test('ASUS Aura USB driver sends 0xC0 0x81 direct packets and 0x51 0x2C FX', async () => {
+  const dev = new MockHIDDevice({
+    vendorId: 0x0b05,
+    productId: 0x1866,
+    collections: [{ usagePage: 0xff00, usage: 0x01 }]
+  });
+  const manager = setupManager(dev);
+  await manager.connect('asus-aura-usb');
+
+  await manager.setLeds({ ESC: { r: 5, g: 6, b: 7 } }, getLayout('ansi-60'));
+  assert.deepEqual(dev.sentReports[0].data.subarray(0, 8), new Uint8Array([0xc0, 0x81, 15, 0, 0, 5, 6, 7]));
+
+  dev.sentReports.length = 0;
+  await manager.setHardwareMode({ modeId: 1, speed: 3, brightness: 4, colorHex: '#ff0000' });
+  assert.deepEqual(dev.sentReports[0].data.subarray(0, 12), new Uint8Array([0x51, 0x2c, 1, 0, 3, 4, 0, 0, 2, 255, 0, 0]));
+});
+
+test('HyperX driver sends feature init 0x04 0xF2 and 0x81 color entries', async () => {
+  const dev = new MockHIDDevice({
+    vendorId: 0x0951,
+    productId: 0x16e5,
+    collections: [{ usagePage: 0xff90, usage: 0x01 }]
+  });
+  const manager = setupManager(dev);
+  await manager.connect('hyperx-hid');
+
+  await manager.setLeds({ WHEEL: { r: 90, g: 80, b: 70 } }, getLayout('mouse-8zone'));
+  assert.equal(dev.sentReports[0].kind, 'feature');
+  assert.equal(dev.sentReports[0].data[0], 0x04);
+  assert.equal(dev.sentReports[0].data[1], 0xf2);
+  assert.equal(dev.sentReports[0].data[8], 0x09);
+  assert.deepEqual(dev.sentReports[1].data.subarray(0, 4), new Uint8Array([0x81, 90, 80, 70]));
+});
+
+test('SteelSeries 0xFFC0 driver sends 0x21 zone mask RGB packet', async () => {
+  const dev = new MockHIDDevice({
+    vendorId: 0x1038,
+    productId: 0x1836,
+    collections: [{ usagePage: 0xffc0, usage: 0x01 }]
+  });
+  const manager = setupManager(dev);
+  await manager.connect('steelseries-hid');
+
+  await manager.setLeds({ WHEEL: { r: 12, g: 34, b: 56 } }, getLayout('mouse-8zone'));
+  assert.equal(dev.sentReports[0].data[0], 0x21);
+  assert.equal(dev.sentReports[0].data[1], 0xff);
+  assert.deepEqual(dev.sentReports[0].data.subarray(2, 5), new Uint8Array([12, 34, 56]));
+});
+
+test('Roccat driver enables direct mode on 0x0E and writes colors on 0x0D', async () => {
+  const dev = new MockHIDDevice({
+    vendorId: 0x1e7d,
+    productId: 0x2de6,
+    collections: [{ usagePage: 0xff01, usage: 0x01 }]
+  });
+  const manager = setupManager(dev);
+  await manager.connect('roccat-hid');
+  assert.equal(dev.sentReports[0].kind, 'feature');
+  assert.equal(dev.sentReports[0].reportId, 0x0e);
+  assert.deepEqual(dev.sentReports[0].data, new Uint8Array([0x06, 0x01, 0x01, 0x00, 0xff]));
+
+  dev.sentReports.length = 0;
+  await manager.setLeds({ WHEEL: { r: 77, g: 88, b: 99 } }, getLayout('mouse-8zone'));
+  assert.equal(dev.sentReports[0].reportId, 0x0d);
+  assert.deepEqual(dev.sentReports[0].data.subarray(0, 4), new Uint8Array([0x0b, 77, 88, 99]));
+});
