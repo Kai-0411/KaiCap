@@ -46,6 +46,19 @@ test('MK1300 V2 driver emits exact 64B chunked LED packets and blocks 0x55', asy
   await assert.rejects(() => manager.transport.send([0x55]), SafetyViolationError);
 });
 
+test('MK1300 V2 driver falls back to direct Hardware FX write when [10]/[22] return no reply', async () => {
+  const dev = new MockHIDDevice({ vendorId: 0x36ae, productId: 0xfe9c });
+  const manager = setupManager(dev);
+  manager.tweakStore.set(0x36ae, 0xfe9c, { packetDelayMs: 0 });
+  await manager.connect('mk1300-v2');
+  dev.sentReports.length = 0;
+
+  await manager.setHardwareMode({ modeId: 1, brightness: 4, speed: 2, colorMode: 1, colorHex: '#ff0000' });
+  // Sends [6,10], [6,22,...], then direct fallback [6,11,11,0,0,1,0,1,4,2,1,1,0,0,255,236]
+  const direct = dev.sentReports.at(-1).data;
+  assert.deepEqual(direct.subarray(0, 16), new Uint8Array([6, 11, 11, 0, 0, 1, 0, 1, 4, 2, 1, 1, 0, 0, 255, 236]));
+});
+
 test('QMK driver formats 64B output packets on 0xFF60/0x61', async () => {
   const dev = new MockHIDDevice({
     vendorId: 0x3434,

@@ -65,11 +65,11 @@ function packRgbSlots(colorsById, layout, colorOrder) {
   return buf;
 }
 
-async function queryDeviceData(transport, payload) {
+async function queryDeviceData(transport, payload, timeoutMs = 250) {
   transport.clearInputQueue();
   await transport.send([6, ...payload]);
   try {
-    const reply = await transport.readInputReport();
+    const reply = await transport.readInputReport(timeoutMs);
     return reply.data;
   } catch {
     return null;
@@ -182,6 +182,11 @@ export const MK1300_V2_DRIVER = defineDriver({
           packet[8 + j] = slotBytes[offset + j];
         }
         await ctx.transport.sendRaw(packet);
+        try {
+          await ctx.transport.readInputReport(40);
+        } catch {
+          // Some MK1300 revisions do not emit per-chunk ACKs
+        }
       }
     });
   },
@@ -197,12 +202,14 @@ export const MK1300_V2_DRIVER = defineDriver({
     const direction = Number(cfg.direction ?? 0);
     const hsv = cfg.colorHex && cfg.colorHex !== 'multi' ? hexToHsv(cfg.colorHex) : null;
 
+    let applied = false;
     const globalResp = await queryDeviceData(ctx.transport, [10]);
     if (globalResp && globalResp.length >= 16) {
       const config = Array.from(globalResp.slice(5, 16));
       config[0] = 0;
       applyModeToConfig(config, { mode, brightness, speed, colorMode, direction, hsv });
       await ctx.transport.send([6, 11, config.length, 0, 0, ...config]);
+      applied = true;
     }
 
     const tplResp = await queryDeviceData(ctx.transport, [22, 0, 0, 0, 1, 0, mode]);
@@ -211,6 +218,17 @@ export const MK1300_V2_DRIVER = defineDriver({
       tplConfig[0] = 1;
       applyModeToConfig(tplConfig, { mode, brightness, speed, colorMode, direction, hsv });
       await ctx.transport.send([6, 11, tplConfig.length, 0, 0, ...tplConfig]);
+      applied = true;
+    }
+
+    // Fallback: direct config write when revision ignores [10]/[22] queries
+    if (!applied) {
+      const fallback = new Array(11).fill(0);
+      fallback[0] = 1;
+      fallback[1] = 0;
+      applyModeToConfig(fallback, { mode, brightness, speed, colorMode, direction, hsv });
+      await ctx.transport.send([6, 11, fallback.length, 0, 0, ...fallback]);
+      ctx.log(`MK1300 direct FX fallback sent (mode=${mode})`);
     }
   }
 });

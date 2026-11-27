@@ -187,10 +187,19 @@ const tweaksDrawer = initTweaksDrawer({
     testLedBtn: document.getElementById('tweak-test-led'),
     resetBtn: document.getElementById('tweak-reset'),
     exportBtn: document.getElementById('tweak-export'),
-    onApplyTweaks: (partial) => {
+    onApplyTweaks: async (partial) => {
       if (manager.activeDevice) {
-        manager.applyTweaks(partial);
+        const cfg = manager.applyTweaks(partial);
         logger.log('Applied compatibility tweaks for connected device');
+        if (manager.activeDriver?.id === 'mk1300-v2' && currentTab !== 'hardware') {
+          try {
+            await manager.setHardwareMode({ modeId: cfg.userLightSlot, brightness: 4, speed: 2, colorMode: 0 });
+            if (currentTab === 'software') startOrApplySoftwarePattern();
+            else await manager.setLeds(customPanel.getScaledColors(), activeLayout);
+          } catch (err) {
+            logger.log(`Re-sync failed: ${err.message}`);
+          }
+        }
       } else {
         logger.log('Connect a physical device to save per-VID:PID tweaks');
       }
