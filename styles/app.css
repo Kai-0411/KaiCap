@@ -479,6 +479,19 @@ select:focus-visible {
   flex-wrap: wrap;
 }
 
+.sync-controls-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.sync-control-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .cat-strip {
   display: flex;
   gap: 4px;

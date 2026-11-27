@@ -131,6 +131,22 @@
           <div class="cat-strip" id="cat-strip"></div>
           <div class="section-meta" id="pattern-count"></div>
         </div>
+        <div class="card sync-controls-bar">
+          <div class="sync-control-item">
+            <div class="section-header">
+              <label class="field-label" for="sync-speed-slider">Animation speed</label>
+              <span class="section-meta" id="sync-speed-val">1.0x</span>
+            </div>
+            <input type="range" id="sync-speed-slider" class="range-input" min="0.2" max="2.5" step="0.1" value="1.0">
+          </div>
+          <div class="sync-control-item">
+            <div class="section-header">
+              <label class="field-label" for="sync-rate-slider">USB sync interval (anti-flicker)</label>
+              <span class="section-meta" id="sync-rate-val">90 ms</span>
+            </div>
+            <input type="range" id="sync-rate-slider" class="range-input" min="30" max="250" step="10" value="90">
+          </div>
+        </div>
         <div id="patterns-grid" class="effects-grid"></div>
       </section>
 

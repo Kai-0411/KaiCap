@@ -55,12 +55,24 @@ const driverSpecMeta = document.getElementById('driver-spec-meta');
 const patternNameEl = document.getElementById('pattern-name');
 const brightSlider = document.getElementById('brightness-slider');
 const brightVal = document.getElementById('brightness-val');
+const syncSpeedSlider = document.getElementById('sync-speed-slider');
+const syncSpeedVal = document.getElementById('sync-speed-val');
+const syncRateSlider = document.getElementById('sync-rate-slider');
+const syncRateVal = document.getElementById('sync-rate-val');
 const copyDebugBtn = document.getElementById('copy-debug-btn');
 const themeNameLabel = document.getElementById('theme-name-label');
 
 if (settings.brightness) {
   brightSlider.value = String(settings.brightness);
   brightVal.textContent = String(settings.brightness);
+}
+if (settings.syncSpeed) {
+  syncSpeedSlider.value = String(settings.syncSpeed);
+  syncSpeedVal.textContent = `${Number(settings.syncSpeed).toFixed(1)}x`;
+}
+if (settings.syncRateMs) {
+  syncRateSlider.value = String(settings.syncRateMs);
+  syncRateVal.textContent = `${settings.syncRateMs} ms`;
 }
 
 // Theme switcher
@@ -314,18 +326,29 @@ function startOrApplySoftwarePattern() {
   stopAnimation();
   patternNameEl.textContent = activePattern.name;
   if (activePattern.animated && currentTab === 'software') {
-    animStartMs = performance.now();
+    let prevNow = performance.now();
+    let phaseSec = 0;
     let lastSend = 0;
+    let hwInFlight = false;
     const tick = (now) => {
-      const elapsed = (now - animStartMs) / 1000;
+      const dt = Math.min(0.1, (now - prevNow) / 1000);
+      prevNow = now;
+      const speed = Number(syncSpeedSlider?.value || 1);
+      const minIntervalMs = Number(syncRateSlider?.value || 90);
+      phaseSec += dt * speed;
+
       const colors = evaluatePattern(activePattern, activeLayout, {
         brightness: Number(brightSlider.value) / 100,
-        timeSec: elapsed
+        timeSec: phaseSec
       });
       previewRenderer.updateColors(colors);
-      if (manager.connected && now - lastSend >= 33) {
+
+      if (manager.connected && !hwInFlight && now - lastSend >= minIntervalMs) {
         lastSend = now;
-        manager.setLeds(colors, activeLayout).catch(() => {});
+        hwInFlight = true;
+        manager.setLeds(colors, activeLayout)
+          .catch(() => {})
+          .finally(() => { hwInFlight = false; });
       }
       animRaf = requestAnimationFrame(tick);
     };
@@ -429,6 +452,18 @@ brightSlider.addEventListener('input', () => {
   if (!activePattern.animated && currentTab === 'software') {
     pushCurrentSoftwareFrame(0);
   }
+});
+
+syncSpeedSlider?.addEventListener('input', () => {
+  const val = Number(syncSpeedSlider.value);
+  syncSpeedVal.textContent = `${val.toFixed(1)}x`;
+  saveSettings({ syncSpeed: val });
+});
+
+syncRateSlider?.addEventListener('input', () => {
+  const val = Number(syncRateSlider.value);
+  syncRateVal.textContent = `${val} ms`;
+  saveSettings({ syncRateMs: val });
 });
 
 copyDebugBtn.addEventListener('click', async () => {

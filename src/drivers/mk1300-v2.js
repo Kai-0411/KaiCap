@@ -167,6 +167,7 @@ export const MK1300_V2_DRIVER = defineDriver({
     const chunks = Math.ceil(slotBytes.length / chunkSize);
 
     await ctx.transport.enqueueFrame(async () => {
+      ctx.transport.clearInputQueue();
       for (let i = 0; i < chunks; i++) {
         const offset = i * chunkSize;
         const remaining = slotBytes.length - offset;
