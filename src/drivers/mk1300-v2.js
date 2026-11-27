@@ -48,6 +48,10 @@ const MK1300_HW_MODES = [
 
 const BRIGHTNESS_TO_V = [30, 80, 140, 200, 236];
 
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function packRgbSlots(colorsById, layout, colorOrder) {
   const totalSlots = Math.max(119, layout.meta.totalLedSlots);
   const buf = new Uint8Array(totalSlots * 3);
@@ -203,7 +207,8 @@ export const MK1300_V2_DRIVER = defineDriver({
     const hsv = cfg.colorHex && cfg.colorHex !== 'multi' ? hexToHsv(cfg.colorHex) : null;
 
     let applied = false;
-    const globalResp = await queryDeviceData(ctx.transport, [10]);
+    const globalResp = await queryDeviceData(ctx.transport, [10], 500);
+    ctx.log(`MK1300 query [10]: ${globalResp ? `${globalResp.length}B` : 'no reply'}`);
     if (globalResp && globalResp.length >= 16) {
       const config = Array.from(globalResp.slice(5, 16));
       config[0] = 0;
@@ -212,7 +217,8 @@ export const MK1300_V2_DRIVER = defineDriver({
       applied = true;
     }
 
-    const tplResp = await queryDeviceData(ctx.transport, [22, 0, 0, 0, 1, 0, mode]);
+    const tplResp = await queryDeviceData(ctx.transport, [22, 0, 0, 0, 1, 0, mode], 500);
+    ctx.log(`MK1300 query [22] mode=${mode}: ${tplResp ? `${tplResp.length}B` : 'no reply'}`);
     if (tplResp && tplResp.length >= 16) {
       const tplConfig = Array.from(tplResp.slice(5, 16));
       tplConfig[0] = 1;
@@ -230,5 +236,6 @@ export const MK1300_V2_DRIVER = defineDriver({
       await ctx.transport.send([6, 11, fallback.length, 0, 0, ...fallback]);
       ctx.log(`MK1300 direct FX fallback sent (mode=${mode})`);
     }
+    await sleep(50);
   }
 });

@@ -302,7 +302,11 @@ function pushCurrentSoftwareFrame(timeSec = 0) {
   });
   previewRenderer.updateColors(colors);
   if (manager.connected && currentTab === 'software') {
-    manager.setLeds(colors, activeLayout).catch(() => {});
+    manager.setLeds(colors, activeLayout)
+      .then(() => {
+        if (!activePattern.animated) logger.log(`Applied: ${activePattern.name}`);
+      })
+      .catch((err) => logger.log(`LED sync error: ${err.message}`));
   }
 }
 
@@ -370,7 +374,9 @@ function switchTab(tab) {
     if (currentTab === 'custom') {
       const scaled = customPanel.getScaledColors();
       previewRenderer.updateColors(scaled);
-      if (manager.connected) manager.setLeds(scaled, activeLayout).catch(() => {});
+      if (manager.connected) {
+        manager.setLeds(scaled, activeLayout).catch((err) => logger.log(`Custom sync error: ${err.message}`));
+      }
     } else if (currentTab === 'hardware') {
       hardwarePanel.emitChange();
     }
