@@ -23,9 +23,11 @@ function setupManager(mockDevice) {
 
 test('MK1300 V2 driver emits exact 64B chunked LED packets and blocks 0x55', async () => {
   const dev = new MockHIDDevice({ vendorId: 0x36ae, productId: 0xfe9c });
+  const r10 = new Array(64).fill(1); r10[0] = 6; r10[1] = 10;
+  const r22 = new Array(64).fill(1); r22[0] = 6; r22[1] = 22;
   dev.queueInputResponse(b => b[0] === 6 && b[1] === 5, new Array(64).fill(0));
-  dev.queueInputResponse(b => b[0] === 6 && b[1] === 10, new Array(64).fill(1));
-  dev.queueInputResponse(b => b[0] === 6 && b[1] === 22, new Array(64).fill(1));
+  dev.queueInputResponse(b => b[0] === 6 && b[1] === 10, r10);
+  dev.queueInputResponse(b => b[0] === 6 && b[1] === 22, r22);
 
   const manager = setupManager(dev);
   await manager.connect('mk1300-v2');

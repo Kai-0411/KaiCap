@@ -208,33 +208,33 @@ export const MK1300_V2_DRIVER = defineDriver({
 
     let applied = false;
     const globalResp = await queryDeviceData(ctx.transport, [10], 500);
-    ctx.log(`MK1300 query [10]: ${globalResp ? `${globalResp.length}B` : 'no reply'}`);
-    if (globalResp && globalResp.length >= 16) {
+    ctx.log(`MK1300 [10]: ${globalResp ? `[${Array.from(globalResp.slice(0, 16)).join(',')}]` : 'no reply'}`);
+    if (globalResp && globalResp.length >= 16 && globalResp[0] === 6 && globalResp[1] === 10) {
       const config = Array.from(globalResp.slice(5, 16));
       config[0] = 0;
       applyModeToConfig(config, { mode, brightness, speed, colorMode, direction, hsv });
-      await ctx.transport.send([6, 11, config.length, 0, 0, ...config]);
+      await queryDeviceData(ctx.transport, [11, config.length, 0, 0, ...config], 150);
       applied = true;
     }
 
     const tplResp = await queryDeviceData(ctx.transport, [22, 0, 0, 0, 1, 0, mode], 500);
-    ctx.log(`MK1300 query [22] mode=${mode}: ${tplResp ? `${tplResp.length}B` : 'no reply'}`);
-    if (tplResp && tplResp.length >= 16) {
+    ctx.log(`MK1300 [22] m=${mode}: ${tplResp ? `[${Array.from(tplResp.slice(0, 16)).join(',')}]` : 'no reply'}`);
+    if (tplResp && tplResp.length >= 16 && tplResp[0] === 6 && tplResp[1] === 22) {
       const tplConfig = Array.from(tplResp.slice(5, 16));
       tplConfig[0] = 1;
       applyModeToConfig(tplConfig, { mode, brightness, speed, colorMode, direction, hsv });
-      await ctx.transport.send([6, 11, tplConfig.length, 0, 0, ...tplConfig]);
+      await queryDeviceData(ctx.transport, [11, tplConfig.length, 0, 0, ...tplConfig], 150);
       applied = true;
     }
 
-    // Fallback: direct config write when revision ignores [10]/[22] queries
+    // Fallback: direct config write when revision ignores or mismatches [10]/[22] queries
     if (!applied) {
       const fallback = new Array(11).fill(0);
       fallback[0] = 1;
       fallback[1] = 0;
       applyModeToConfig(fallback, { mode, brightness, speed, colorMode, direction, hsv });
-      await ctx.transport.send([6, 11, fallback.length, 0, 0, ...fallback]);
-      ctx.log(`MK1300 direct FX fallback sent (mode=${mode})`);
+      await queryDeviceData(ctx.transport, [11, fallback.length, 0, 0, ...fallback], 150);
+      ctx.log(`MK1300 direct FX sent (mode=${mode})`);
     }
     await sleep(50);
   }
