@@ -69,15 +69,19 @@ function packRgbSlots(colorsById, layout, colorOrder) {
   return buf;
 }
 
-async function queryDeviceData(transport, payload, timeoutMs = 250) {
+async function rawQueryDeviceData(transport, payload, timeoutMs = 250) {
   transport.clearInputQueue();
-  await transport.send([6, ...payload]);
+  await transport.sendRaw([6, ...payload]);
   try {
     const reply = await transport.readInputReport(timeoutMs);
     return reply.data;
   } catch {
     return null;
   }
+}
+
+async function queryDeviceData(transport, payload, timeoutMs = 250) {
+  return transport.enqueue(() => rawQueryDeviceData(transport, payload, timeoutMs));
 }
 
 function applyModeToConfig(config, { mode, brightness, speed, colorMode, direction, hsv }) {
@@ -163,19 +167,19 @@ export const MK1300_V2_DRIVER = defineDriver({
 
   async setLeds(colorsById, layout, ctx) {
     const slotBytes = packRgbSlots(colorsById, layout, ctx.tweaks.colorOrder);
-    const chunkSize = 56;
+    // Use 54 bytes (18 * 3) so no key's RGB triplet splits across two USB packets
+    const chunkSize = 54;
     const chunks = Math.ceil(slotBytes.length / chunkSize);
+    // When Chrome is minimized/hidden on Windows, avoid 7x 15.6ms setTimeout ticks if USB ACK paces chunks
+    const useAckOnlyInBg = typeof document !== 'undefined' && Boolean(document.hidden)
+      && ctx.rawTweaks?.packetDelayMs === undefined;
 
     await ctx.transport.enqueueFrame(async () => {
-      ctx.transport.clearInputQueue();
       for (let i = 0; i < chunks; i++) {
         const offset = i * chunkSize;
         const remaining = slotBytes.length - offset;
         const thisChunk = Math.min(chunkSize, remaining);
-        const isLast = i === chunks - 1;
-        const payloadLen = (isLast && remaining % chunkSize > 0)
-          ? (remaining % chunkSize) + 3
-          : chunkSize + 3;
+        const payloadLen = thisChunk;
 
         const packet = new Uint8Array(64);
         packet[0] = 6;
@@ -186,11 +190,12 @@ export const MK1300_V2_DRIVER = defineDriver({
         for (let j = 0; j < thisChunk; j++) {
           packet[8 + j] = slotBytes[offset + j];
         }
-        await ctx.transport.sendRaw(packet);
+        ctx.transport.clearInputQueue();
+        await ctx.transport.sendRaw(packet, useAckOnlyInBg ? { packetDelayMs: 0 } : undefined);
         try {
           await ctx.transport.readInputReport(40);
         } catch {
-          // Some MK1300 revisions do not emit per-chunk ACKs
+          if (useAckOnlyInBg) await sleep(2);
         }
       }
     });
@@ -207,36 +212,46 @@ export const MK1300_V2_DRIVER = defineDriver({
     const direction = Number(cfg.direction ?? 0);
     const hsv = cfg.colorHex && cfg.colorHex !== 'multi' ? hexToHsv(cfg.colorHex) : null;
 
-    let applied = false;
-    const globalResp = await queryDeviceData(ctx.transport, [10], 500);
-    ctx.log(`MK1300 [10]: ${globalResp ? `[${Array.from(globalResp.slice(0, 16)).join(',')}]` : 'no reply'}`);
-    if (globalResp && globalResp.length >= 16 && globalResp[0] === 6 && globalResp[1] === 10) {
-      const config = Array.from(globalResp.slice(5, 16));
-      config[0] = 0;
-      applyModeToConfig(config, { mode, brightness, speed, colorMode, direction, hsv });
-      await queryDeviceData(ctx.transport, [11, config.length, 0, 0, ...config], 150);
-      applied = true;
-    }
+    await ctx.transport.enqueue(async () => {
+      let globalApplied = false;
+      const globalResp = await rawQueryDeviceData(ctx.transport, [10], 350);
+      ctx.log(`MK1300 [10]: ${globalResp ? `[${Array.from(globalResp.slice(0, 16)).join(',')}]` : 'no reply'}`);
+      if (globalResp && globalResp.length >= 16 && globalResp[0] === 6 && globalResp[1] === 10) {
+        const config = Array.from(globalResp.slice(5, 16));
+        config[0] = 0;
+        applyModeToConfig(config, { mode, brightness, speed, colorMode, direction, hsv });
+        await rawQueryDeviceData(ctx.transport, [11, config.length, 0, 0, ...config], 120);
+        globalApplied = true;
+      }
 
-    const tplResp = await queryDeviceData(ctx.transport, [22, 0, 0, 0, 1, 0, mode], 500);
-    ctx.log(`MK1300 [22] m=${mode}: ${tplResp ? `[${Array.from(tplResp.slice(0, 16)).join(',')}]` : 'no reply'}`);
-    if (tplResp && tplResp.length >= 16 && tplResp[0] === 6 && tplResp[1] === 22) {
-      const tplConfig = Array.from(tplResp.slice(5, 16));
-      tplConfig[0] = 1;
-      applyModeToConfig(tplConfig, { mode, brightness, speed, colorMode, direction, hsv });
-      await queryDeviceData(ctx.transport, [11, tplConfig.length, 0, 0, ...tplConfig], 150);
-      applied = true;
-    }
+      let tplApplied = false;
+      const tplResp = await rawQueryDeviceData(ctx.transport, [22, 0, 0, 0, 1, 0, mode], 350);
+      ctx.log(`MK1300 [22] m=${mode}: ${tplResp ? `[${Array.from(tplResp.slice(0, 16)).join(',')}]` : 'no reply'}`);
+      if (tplResp && tplResp.length >= 16 && tplResp[0] === 6 && tplResp[1] === 22) {
+        const tplConfig = Array.from(tplResp.slice(5, 16));
+        tplConfig[0] = 1;
+        applyModeToConfig(tplConfig, { mode, brightness, speed, colorMode, direction, hsv });
+        await rawQueryDeviceData(ctx.transport, [11, tplConfig.length, 0, 0, ...tplConfig], 120);
+        tplApplied = true;
+      }
 
-    // Fallback: direct config write when revision ignores or mismatches [10]/[22] queries
-    if (!applied) {
-      const fallback = new Array(11).fill(0);
-      fallback[0] = 1;
-      fallback[1] = 0;
-      applyModeToConfig(fallback, { mode, brightness, speed, colorMode, direction, hsv });
-      await queryDeviceData(ctx.transport, [11, fallback.length, 0, 0, ...fallback], 150);
-      ctx.log(`MK1300 direct FX sent (mode=${mode})`);
-    }
-    await sleep(50);
+      // Direct config write for any slot that did not reply cleanly so Type 0 leaves UserLight
+      if (!globalApplied) {
+        const directGlobal = new Array(11).fill(0);
+        directGlobal[0] = 0;
+        applyModeToConfig(directGlobal, { mode, brightness, speed, colorMode, direction, hsv });
+        await rawQueryDeviceData(ctx.transport, [11, directGlobal.length, 0, 0, ...directGlobal], 120);
+      }
+      if (!tplApplied) {
+        const directTpl = new Array(11).fill(0);
+        directTpl[0] = 1;
+        applyModeToConfig(directTpl, { mode, brightness, speed, colorMode, direction, hsv });
+        await rawQueryDeviceData(ctx.transport, [11, directTpl.length, 0, 0, ...directTpl], 120);
+      }
+      if (!globalApplied || !tplApplied) {
+        ctx.log(`MK1300 direct FX sent (mode=${mode})`);
+      }
+      await sleep(50);
+    });
   }
 });

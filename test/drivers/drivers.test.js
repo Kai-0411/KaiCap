@@ -34,21 +34,31 @@ test('MK1300 V2 driver emits exact 64B chunked LED packets and blocks 0x55', asy
   dev.sentReports.length = 0;
 
   const layout = getLayout('ansi-60');
-  await manager.setLeds({ ESC: { r: 255, g: 10, b: 20 } }, layout);
+  await manager.setLeds({
+    ESC: { r: 255, g: 10, b: 20 },
+    QUOT: { r: 11, g: 22, b: 33 },
+    COMM: { r: 44, g: 55, b: 66 }
+  }, layout);
 
-  // 119 slots * 3 = 357 bytes => ceil(357 / 56) = 7 packets
+  // 119 slots * 3 = 357 bytes across 7 chunks (54 bytes = 18 RGB keys per chunk, 33 bytes on last chunk)
   assert.equal(dev.sentReports.length, 7);
-  // Slot 21 * 3 = 63 => falls in chunk 1 (offset 56, byte +7) -> packet[8 + 7] = packet[15]
+  // Slot 21 * 3 = 63 => chunk 1 (offset 54, byte +9) -> packet[8 + 9] = packet[17]
   assert.equal(dev.sentReports[1].data[0], 6);
   assert.equal(dev.sentReports[1].data[1], 18);
-  assert.equal(dev.sentReports[1].data[15], 255);
-  assert.equal(dev.sentReports[1].data[16], 10);
-  assert.equal(dev.sentReports[1].data[17], 20);
+  assert.equal(dev.sentReports[1].data[2], 54);
+  assert.equal(dev.sentReports[6].data[2], 33);
+  assert.equal(dev.sentReports[1].data[17], 255);
+  assert.equal(dev.sentReports[1].data[18], 10);
+  assert.equal(dev.sentReports[1].data[19], 20);
+  // Slot 74 (QUOT) * 3 = 222 => wholly inside chunk 4 (offset 216, byte +6 -> packet[14..16])
+  assert.deepEqual(dev.sentReports[4].data.subarray(14, 17), new Uint8Array([11, 22, 33]));
+  // Slot 93 (COMM) * 3 = 279 => wholly inside chunk 5 (offset 270, byte +9 -> packet[17..19])
+  assert.deepEqual(dev.sentReports[5].data.subarray(17, 20), new Uint8Array([44, 55, 66]));
 
   await assert.rejects(() => manager.transport.send([0x55]), SafetyViolationError);
 });
 
-test('MK1300 V2 driver falls back to direct Hardware FX write when [10]/[22] return no reply', async () => {
+test('MK1300 V2 driver falls back to direct Hardware FX write for both Global Type 0 and Template Type 1', async () => {
   const dev = new MockHIDDevice({ vendorId: 0x36ae, productId: 0xfe9c });
   const manager = setupManager(dev);
   manager.tweakStore.set(0x36ae, 0xfe9c, { packetDelayMs: 0 });
@@ -56,9 +66,28 @@ test('MK1300 V2 driver falls back to direct Hardware FX write when [10]/[22] ret
   dev.sentReports.length = 0;
 
   await manager.setHardwareMode({ modeId: 1, brightness: 4, speed: 2, colorMode: 1, colorHex: '#ff0000' });
-  // Sends [6,10], [6,22,...], then direct fallback [6,11,11,0,0,1,0,1,4,2,1,1,0,0,255,236]
-  const direct = dev.sentReports.at(-1).data;
-  assert.deepEqual(direct.subarray(0, 16), new Uint8Array([6, 11, 11, 0, 0, 1, 0, 1, 4, 2, 1, 1, 0, 0, 255, 236]));
+  // Sends [6,10], [6,22,...], then direct Global Type 0 and direct Template Type 1
+  const directGlobal = dev.sentReports.at(-2).data;
+  const directTpl = dev.sentReports.at(-1).data;
+  assert.deepEqual(directGlobal.subarray(0, 16), new Uint8Array([6, 11, 11, 0, 0, 0, 0, 1, 4, 2, 1, 1, 0, 0, 255, 236]));
+  assert.deepEqual(directTpl.subarray(0, 16), new Uint8Array([6, 11, 11, 0, 0, 1, 0, 1, 4, 2, 1, 1, 0, 0, 255, 236]));
+});
+
+test('MK1300 V2 switches Global Type 0 even when only [22] template query replies', async () => {
+  const dev = new MockHIDDevice({ vendorId: 0x36ae, productId: 0xfe9c });
+  const r22 = new Array(64).fill(1); r22[0] = 6; r22[1] = 22;
+  const manager = setupManager(dev);
+  manager.tweakStore.set(0x36ae, 0xfe9c, { packetDelayMs: 0 });
+  await manager.connect('mk1300-v2');
+  dev.sentReports.length = 0;
+
+  // Simulate [10] timing out while [22] replies properly (previously skipped Type 0 Global switch)
+  dev.queueInputResponse(b => b[0] === 6 && b[1] === 22, r22);
+  await manager.setHardwareMode({ modeId: 1, brightness: 4, speed: 2, colorMode: 1, colorHex: '#00ff00' });
+
+  const writes = dev.sentReports.map(r => r.data).filter(d => d[0] === 6 && d[1] === 11);
+  assert.ok(writes.some(w => w[5] === 0 && w[7] === 1 && w[13] === 85), 'expected Global Type 0 green (#00ff00 -> H=85)');
+  assert.ok(writes.some(w => w[5] === 1 && w[7] === 1 && w[13] === 85), 'expected Template Type 1 green');
 });
 
 test('QMK driver formats 64B output packets on 0xFF60/0x61', async () => {

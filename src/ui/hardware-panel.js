@@ -22,6 +22,8 @@ export function initHardwarePanel({
 }) {
   let colorHex = '#3b82f6';
   let wheelDragging = false;
+  let currentModes = [];
+  const offLabelPattern = /\boff\b/i;
 
   function drawWheel() {
     if (!wheelCanvas) return;
@@ -84,8 +86,23 @@ export function initHardwarePanel({
     });
   }
 
-  function setModesForDriver(driver) {
+  function pickLitDefaultMode(modes) {
+    return modes.find(m => /static/i.test(m.label))
+      || modes.find(m => !offLabelPattern.test(m.label))
+      || modes[0];
+  }
+
+  function ensureLitModeForColor() {
+    const selected = currentModes.find(m => String(m.id) === modeSelect.value);
+    if (selected && offLabelPattern.test(selected.label)) {
+      const lit = pickLitDefaultMode(currentModes);
+      if (lit) modeSelect.value = String(lit.id);
+    }
+  }
+
+  function setModesForDriver(driver, preferredModeId = null) {
     const modes = driver?.capabilities?.hardwareModes || [];
+    currentModes = modes;
     const supported = modes.length > 0;
     noticeEl.style.display = supported ? 'none' : 'block';
     controlsEl.style.display = supported ? 'flex' : 'none';
@@ -102,7 +119,34 @@ export function initHardwarePanel({
       opt.textContent = `${m.id} — ${m.label}`;
       modeSelect.appendChild(opt);
     }
-    if (modes.some(m => String(m.id) === prev)) modeSelect.value = prev;
+    if (modes.some(m => String(m.id) === prev)) {
+      modeSelect.value = prev;
+    } else if (preferredModeId !== null && preferredModeId !== undefined && modes.some(m => String(m.id) === String(preferredModeId))) {
+      modeSelect.value = String(preferredModeId);
+    } else {
+      const def = pickLitDefaultMode(modes);
+      if (def) modeSelect.value = String(def.id);
+    }
+  }
+
+  function restoreState({ modeId, speed, brightness, hwColor } = {}) {
+    if (speed !== undefined && speed !== null && speedSlider && speedVal) {
+      speedSlider.value = String(speed);
+      speedVal.textContent = String(speed);
+    }
+    if (brightness !== undefined && brightness !== null && brightSlider && brightVal) {
+      brightSlider.value = String(brightness);
+      brightVal.textContent = String(brightness);
+    }
+    if (hwColor) {
+      colorHex = hwColor;
+      if (colorHex !== 'multi' && colorPicker) colorPicker.value = colorHex;
+      highlightSwatches();
+      drawWheel();
+    }
+    if (modeId !== undefined && modeId !== null && currentModes.some(m => String(m.id) === String(modeId))) {
+      modeSelect.value = String(modeId);
+    }
   }
 
   function pickFromWheel(e) {
@@ -118,6 +162,7 @@ export function initHardwarePanel({
 
     colorHex = hsvToHex(angle / (Math.PI * 2), dist / radius, 1);
     colorPicker.value = colorHex;
+    ensureLitModeForColor();
     highlightSwatches();
     drawWheel();
     emitChange();
@@ -136,6 +181,7 @@ export function initHardwarePanel({
 
   colorPicker?.addEventListener('input', () => {
     colorHex = colorPicker.value;
+    ensureLitModeForColor();
     highlightSwatches();
     drawWheel();
     emitChange();
@@ -146,6 +192,7 @@ export function initHardwarePanel({
     if (!sw) return;
     colorHex = sw.dataset.color;
     if (colorHex !== 'multi') colorPicker.value = colorHex;
+    ensureLitModeForColor();
     highlightSwatches();
     drawWheel();
     emitChange();
@@ -157,6 +204,7 @@ export function initHardwarePanel({
     const b = Math.floor(Math.random() * 256);
     colorHex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
     colorPicker.value = colorHex;
+    ensureLitModeForColor();
     highlightSwatches();
     drawWheel();
     emitChange();
@@ -176,5 +224,5 @@ export function initHardwarePanel({
   highlightSwatches();
   drawWheel();
 
-  return { setModesForDriver, emitChange };
+  return { setModesForDriver, restoreState, emitChange };
 }
