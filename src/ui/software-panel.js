@@ -3,17 +3,44 @@
 import { PATTERN_CATEGORIES, PATTERNS, samplePatternStops } from '../effects/index.js';
 
 /**
- * Manage category filtering and pattern cards with sampled RGB palette pips.
+ * Filter patterns by category and multi-word query tokens against name, id, or category.
+ */
+export function filterPatterns(patterns, category = 'all', query = '') {
+  const catList = category === 'all'
+    ? patterns
+    : patterns.filter(p => p.category === category);
+
+  const normalized = String(query || '').trim().toLowerCase();
+  if (!normalized) return catList;
+
+  const tokens = normalized.split(/\s+/);
+  return catList.filter(p => {
+    const haystack = `${p.name} ${p.id} ${p.category}`.toLowerCase();
+    return tokens.every(tok => haystack.includes(tok));
+  });
+}
+
+/**
+ * Manage category filtering, keyword search, and pattern cards with sampled RGB palette pips.
  */
 export function initSoftwarePanel({
   catStripEl,
   countEl,
   gridEl,
+  searchInputEl = null,
+  searchClearBtnEl = null,
   getLayout,
   getActivePatternId,
   onSelectPattern
 }) {
   let activeCat = 'all';
+  let searchQuery = searchInputEl?.value || '';
+
+  function syncClearButton() {
+    if (searchClearBtnEl) {
+      searchClearBtnEl.hidden = searchQuery.trim().length === 0;
+    }
+  }
 
   function renderCategories() {
     catStripEl.innerHTML = '';
@@ -34,12 +61,48 @@ export function initSoftwarePanel({
   function renderPatterns() {
     const layout = getLayout();
     const activeId = getActivePatternId();
-    const list = activeCat === 'all'
-      ? PATTERNS
-      : PATTERNS.filter(p => p.category === activeCat);
+    const list = filterPatterns(PATTERNS, activeCat, searchQuery);
 
-    countEl.textContent = `${list.length} patterns`;
+    countEl.textContent = `${list.length} ${list.length === 1 ? 'pattern' : 'patterns'}`;
     gridEl.innerHTML = '';
+    syncClearButton();
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'pattern-empty';
+      const msg = document.createElement('span');
+      const trimmed = searchQuery.trim();
+      const catLabel = PATTERN_CATEGORIES.find(c => c.id === activeCat)?.label || activeCat;
+      msg.textContent = trimmed
+        ? `No presets match "${trimmed}"${activeCat === 'all' ? '' : ` in ${catLabel}`}.`
+        : `No presets in ${catLabel}.`;
+      empty.appendChild(msg);
+
+      const actionBtn = document.createElement('button');
+      actionBtn.type = 'button';
+      actionBtn.className = 'btn btn-secondary btn-sm';
+      if (activeCat !== 'all' && trimmed) {
+        actionBtn.textContent = `Search all ${PATTERNS.length} presets`;
+        actionBtn.addEventListener('click', () => {
+          activeCat = 'all';
+          renderCategories();
+          renderPatterns();
+        });
+      } else {
+        actionBtn.textContent = 'Clear search';
+        actionBtn.addEventListener('click', () => {
+          searchQuery = '';
+          if (searchInputEl) {
+            searchInputEl.value = '';
+            searchInputEl.focus();
+          }
+          renderPatterns();
+        });
+      }
+      empty.appendChild(actionBtn);
+      gridEl.appendChild(empty);
+      return;
+    }
 
     for (const p of list) {
       const card = document.createElement('button');
@@ -67,6 +130,30 @@ export function initSoftwarePanel({
       gridEl.appendChild(card);
     }
   }
+
+  searchInputEl?.addEventListener('input', () => {
+    searchQuery = searchInputEl.value;
+    renderPatterns();
+  });
+
+  searchInputEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.isComposing && searchInputEl.value) {
+      e.preventDefault();
+      e.stopPropagation();
+      searchQuery = '';
+      searchInputEl.value = '';
+      renderPatterns();
+    }
+  });
+
+  searchClearBtnEl?.addEventListener('click', () => {
+    searchQuery = '';
+    if (searchInputEl) {
+      searchInputEl.value = '';
+      searchInputEl.focus();
+    }
+    renderPatterns();
+  });
 
   renderCategories();
   renderPatterns();

@@ -7,7 +7,7 @@
   <title>Kaicap — Multi-Device WebHID RGB Hub</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/app.css?v=2">
+  <link rel="stylesheet" href="./styles/app.css?v=4">
 </head>
 
 <body>
@@ -129,7 +129,31 @@
       <section id="software-panel" class="panel active">
         <div class="panel-toolbar">
           <div class="cat-strip" id="cat-strip"></div>
-          <div class="section-meta" id="pattern-count"></div>
+          <div class="panel-toolbar-right">
+            <search class="pattern-search">
+              <label for="pattern-search-input" class="visually-hidden">Search presets</label>
+              <input
+                type="search"
+                id="pattern-search-input"
+                name="q"
+                class="search-input"
+                placeholder="Search presets..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="search"
+              >
+              <button
+                type="button"
+                id="pattern-search-clear"
+                class="search-clear-btn"
+                aria-label="Clear preset search"
+                hidden
+              >&times;</button>
+            </search>
+            <div class="section-meta" id="pattern-count" aria-live="polite"></div>
+          </div>
         </div>
         <div class="card sync-controls-bar">
           <div class="sync-control-item">

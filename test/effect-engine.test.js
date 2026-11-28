@@ -20,6 +20,7 @@ import { computeAudioVisualizerColors } from '../src/ui/audio-viz.js';
 import { sampleCanvasToLayout } from '../src/ui/screen-ambilight.js';
 import { computeRippleFrame, findNodeByKeyboardEvent } from '../src/ui/typing-reactive.js';
 import { resolveMediaKind } from '../src/ui/media-player.js';
+import { filterPatterns } from '../src/ui/software-panel.js';
 import { createBackgroundLoop, backgroundSleep } from '../src/core/bg-ticker.js';
 import { MemoryStorage } from './mocks/mock-hid.js';
 
@@ -49,6 +50,16 @@ test('all patterns have unique ids/names across full catalog and valid category 
   for (const p of PATTERNS) {
     assert.ok(validCats.has(p.category), `unexpected category ${p.category} on ${p.id}`);
   }
+
+  const sunsetMatches = filterPatterns(PATTERNS, 'all', 'sunset');
+  assert.ok(sunsetMatches.some(p => p.name === 'Sunset Dusk 1'));
+  const animSunrise = filterPatterns(PATTERNS, 'animated', 'sunrise');
+  assert.equal(animSunrise.length, 1);
+  assert.equal(animSunrise[0].id, 'or-sunrise');
+  const micParty = filterPatterns(PATTERNS, 'all', 'mic party');
+  assert.equal(micParty.length, 1);
+  assert.equal(micParty[0].id, 'live-audio-party');
+  assert.equal(filterPatterns(PATTERNS, 'all', 'does-not-exist-xyz').length, 0);
 });
 
 test('screen ambilight, typing ripple mix layer, media resolver, and all 6 audio modes work across all 5 layouts', () => {

@@ -10,7 +10,7 @@ import { getLayout } from './layouts/index.js';
 import { PATTERNS, evaluatePattern } from './effects/index.js';
 import { DeviceRenderer } from './ui/device-renderer.js?v=3';
 import { initTweaksDrawer } from './ui/tweaks-drawer.js';
-import { initSoftwarePanel } from './ui/software-panel.js';
+import { initSoftwarePanel } from './ui/software-panel.js?v=2';
 import { initHardwarePanel } from './ui/hardware-panel.js';
 import { initCustomPanel } from './ui/custom-panel.js';
 import { initAudioVisualizer } from './ui/audio-viz.js';
@@ -219,6 +219,8 @@ const softwarePanel = initSoftwarePanel({
   catStripEl: document.getElementById('cat-strip'),
   countEl: document.getElementById('pattern-count'),
   gridEl: document.getElementById('patterns-grid'),
+  searchInputEl: document.getElementById('pattern-search-input'),
+  searchClearBtnEl: document.getElementById('pattern-search-clear'),
   getLayout: () => activeLayout,
   getActivePatternId: () => activeLivePresetId || activePattern.id,
   onSelectPattern: (pattern) => {
