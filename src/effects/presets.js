@@ -2,6 +2,8 @@
 
 import { hexToRgb } from '../core/color-codec.js';
 import { hslToRgb, lerpStops, normRow, hashId } from './engine.js';
+import { KICKTROLL_PATTERNS } from './kicktroll-presets.js';
+import { OPENRGB_ANIMATIONS } from './openrgb-animations.js';
 
 const WASD_IDS = new Set(['W', 'A', 'S', 'D', 'WHEEL']);
 const ARROW_IDS = new Set(['UP', 'DOWN', 'LEFT', 'RIGHT', 'DPI']);
@@ -47,9 +49,9 @@ function makeAnimatedWave(id, name, category, hexes, speed = 0.25, axis = 'x') {
   };
 }
 
-export const PATTERNS = Object.freeze([
+const CORE_PATTERNS = [
   // Gradients & Dual-Tone
-  makeGradient('sunset-dusk', 'Sunset Dusk', 'gradients', ['#ff2d78', '#ff7b29', '#ffd166']),
+  makeGradient('sunset-dusk', 'Sunset Dusk 1', 'gradients', ['#ff2d78', '#ff7b29', '#ffd166']),
   makeGradient('ocean-depth', 'Ocean Depth', 'gradients', ['#0ea5e9', '#1d4ed8', '#06b6d4']),
   makeGradient('cobalt-slate', 'Cobalt Slate', 'gradients', ['#1e293b', '#3b82f6', '#93c5fd'], 'diag'),
   makeGradient('aurora-arc', 'Aurora Arc', 'gradients', ['#10b981', '#06b6d4', '#8b5cf6']),
@@ -87,8 +89,8 @@ export const PATTERNS = Object.freeze([
       const beam = ((timeSec * 2.4) % (Math.PI * 2)) - Math.PI;
       let diff = Math.abs(ang - beam);
       if (diff > Math.PI) diff = Math.PI * 2 - diff;
-      const inten = Math.max(0.08, 1 - diff / 1.1);
-      return { r: Math.round(34 * inten), g: Math.round(197 * inten), b: Math.round(94 * inten) };
+      const inten = Math.max(0.12, 1 - diff / 1.1);
+      return { r: 0, g: Math.round(230 * inten), b: 0 };
     }
   },
 
@@ -214,12 +216,17 @@ export const PATTERNS = Object.freeze([
         : { r: 24, g: 24, b: 27 };
     }
   }
-]);
+];
+
+export const PATTERNS = Object.freeze([...CORE_PATTERNS, ...OPENRGB_ANIMATIONS, ...KICKTROLL_PATTERNS]);
 
 export const PATTERN_CATEGORIES = Object.freeze([
   { id: 'all', label: 'All' },
   { id: 'gradients', label: 'Gradients' },
   { id: 'animated', label: 'Animated' },
+  { id: 'neon', label: 'Neon' },
+  { id: 'heat', label: 'Heat & Ice' },
+  { id: 'contrasty', label: 'Contrasty' },
   { id: 'gaming', label: 'Gaming' },
   { id: 'themes', label: 'Themes' },
   { id: 'solid', label: 'Solid' }
