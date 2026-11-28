@@ -3,9 +3,10 @@
 import { HidTransportError } from './errors.js';
 import { SafetyGuardrail } from './safety-guardrail.js';
 import { resolveTransportConfig } from './tweaks-store.js';
+import { backgroundSleep } from './bg-ticker.js';
 
 function sleep(ms) {
-  return ms > 0 ? new Promise(resolve => setTimeout(resolve, ms)) : Promise.resolve();
+  return backgroundSleep(ms);
 }
 
 /**
