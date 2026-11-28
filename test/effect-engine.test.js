@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { LAYOUTS } from '../src/layouts/index.js';
 import {
   PATTERNS,
+  PATTERN_CATEGORIES,
   evaluatePattern,
   samplePatternStops,
   generateCustomPreset,
@@ -15,6 +16,11 @@ import { DriverRegistry } from '../src/core/driver-registry.js';
 import { DeviceManager } from '../src/core/device-manager.js';
 import { VIRTUAL_DRIVER } from '../src/drivers/virtual-driver.js';
 import { TweakStore } from '../src/core/tweaks-store.js';
+import { computeAudioVisualizerColors } from '../src/ui/audio-viz.js';
+import { sampleCanvasToLayout } from '../src/ui/screen-ambilight.js';
+import { computeRippleFrame, findNodeByKeyboardEvent } from '../src/ui/typing-reactive.js';
+import { resolveMediaKind } from '../src/ui/media-player.js';
+import { createBackgroundLoop, backgroundSleep } from '../src/core/bg-ticker.js';
 import { MemoryStorage } from './mocks/mock-hid.js';
 
 test('all 5 layouts have valid normalized bounds and unique ids', () => {
@@ -24,6 +30,69 @@ test('all 5 layouts have valid normalized bounds and unique ids', () => {
     for (const node of layout.nodes) {
       assert.ok(node.nx >= 0 && node.nx <= 1, `${layout.id}:${node.id} nx out of bounds`);
       assert.ok(node.ny >= 0 && node.ny <= 1, `${layout.id}:${node.id} ny out of bounds`);
+    }
+  }
+});
+
+test('all patterns have unique ids/names across full catalog and valid category tabs', () => {
+  assert.equal(PATTERNS.length, 219);
+  const animatedCount = PATTERNS.filter(p => p.animated).length;
+  assert.equal(animatedCount, 56);
+  const ids = new Set(PATTERNS.map(p => p.id));
+  const names = new Set(PATTERNS.map(p => p.name.toLowerCase()));
+  assert.equal(ids.size, PATTERNS.length);
+  assert.equal(names.size, PATTERNS.length);
+  assert.ok(names.has('sunset dusk 1') && names.has('sunset dusk 2'));
+  assert.ok(ids.has('or-bloom') && ids.has('or-marquee') && ids.has('or-sunrise') && ids.has('or-swap'));
+  assert.ok(ids.has('live-mic') && ids.has('live-mic-theme') && ids.has('live-audio-party') && ids.has('live-media') && ids.has('live-typing-mix'));
+  const validCats = new Set(PATTERN_CATEGORIES.map(c => c.id));
+  for (const p of PATTERNS) {
+    assert.ok(validCats.has(p.category), `unexpected category ${p.category} on ${p.id}`);
+  }
+});
+
+test('screen ambilight, typing ripple mix layer, media resolver, and all 6 audio modes work across all 5 layouts', () => {
+  assert.equal(resolveMediaKind('video/mp4', 'clip.mp4'), 'video');
+  assert.equal(resolveMediaKind('image/gif', 'anim.gif'), 'gif');
+  assert.equal(resolveMediaKind('image/png', 'photo.png'), 'image');
+
+  const rgba = new Uint8ClampedArray(16 * 8 * 4).fill(200);
+  const loud = new Uint8Array(32).fill(240);
+  const silent = new Uint8Array(32);
+  for (const layout of LAYOUTS) {
+    const screenFrame = sampleCanvasToLayout(rgba, 16, 8, layout, 0.5);
+    assert.equal(Object.keys(screenFrame).length, layout.nodes.length);
+    const themeBase = {};
+    for (const node of layout.nodes) {
+      assert.deepEqual(screenFrame[node.id], { r: 100, g: 100, b: 100 });
+      themeBase[node.id] = { r: 200, g: 50, b: 0 };
+    }
+    const themedQuiet = computeAudioVisualizerColors(silent, layout, 1, themeBase);
+    const themedLoud = computeAudioVisualizerColors(loud, layout, 1, themeBase);
+    assert.ok(themedLoud[layout.nodes[0].id].r > themedQuiet[layout.nodes[0].id].r);
+    for (const mode of ['party', 'sine', 'star', 'swirl']) {
+      const mFrame = computeAudioVisualizerColors(loud, layout, 1, { mode, timeSec: 1.2 });
+      assert.equal(Object.keys(mFrame).length, layout.nodes.length);
+    }
+    const pos = findNodeByKeyboardEvent({ code: 'KeyW' }, layout);
+    const mixRipple = computeRippleFrame([{ nx: pos.nx, ny: pos.ny, hue: 200, createdAt: 1000 }], 1150, layout, 1, themeBase);
+    assert.equal(Object.keys(mixRipple).length, layout.nodes.length);
+    assert.ok(mixRipple[layout.nodes[0].id].r >= 200);
+  }
+});
+
+test('audio visualizer renders bounded colors across all 5 layouts', () => {
+  const silent = new Uint8Array(32);
+  const loud = new Uint8Array(32).fill(240);
+  for (const layout of LAYOUTS) {
+    const offFrame = computeAudioVisualizerColors(silent, layout, 1);
+    const onFrame = computeAudioVisualizerColors(loud, layout, 0.8);
+    assert.equal(Object.keys(onFrame).length, layout.nodes.length);
+    for (const node of layout.nodes) {
+      assert.deepEqual(offFrame[node.id], { r: 0, g: 0, b: 0 });
+      const c = onFrame[node.id];
+      assert.ok(c.r + c.g + c.b > 0, `${layout.id}:${node.id} should light on loud signal`);
+      assert.ok(c.r <= 255 && c.g <= 255 && c.b <= 255);
     }
   }
 });
@@ -68,4 +137,29 @@ test('DeviceManager connects to virtual-preview offline', async () => {
   assert.equal(manager.connected, true);
   await manager.disconnect();
   assert.equal(manager.connected, false);
+});
+
+test('createBackgroundLoop takes over seamlessly when requestAnimationFrame stalls and cleans up on stop', async () => {
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCancel = globalThis.cancelAnimationFrame;
+  // Simulate Chrome pausing rAF (screen off / hidden tab) by never invoking scheduled callbacks
+  globalThis.requestAnimationFrame = () => 1;
+  globalThis.cancelAnimationFrame = () => {};
+  let ticks = 0;
+  const loop = createBackgroundLoop(() => { ticks += 1; }, 16);
+  try {
+    await new Promise(resolve => setTimeout(resolve, 120));
+    loop.stop();
+    const countAtStop = ticks;
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(countAtStop >= 2, `expected background timer takeover when rAF stalled, got ${countAtStop}`);
+    assert.equal(ticks, countAtStop);
+    const t0 = performance.now();
+    await backgroundSleep(15);
+    assert.ok(performance.now() - t0 >= 10);
+  } finally {
+    loop.stop();
+    globalThis.requestAnimationFrame = prevRaf;
+    globalThis.cancelAnimationFrame = prevCancel;
+  }
 });

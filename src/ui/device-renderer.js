@@ -92,8 +92,9 @@ export class DeviceRenderer {
     const isMouse = layout.kind === 'mouse';
     this.container.classList.toggle('is-mouse', isMouse);
     this.container.classList.toggle('is-painter', this.mode === 'painter');
+    this.container.classList.toggle('is-preview', this.mode === 'preview');
 
-    const pad = isMouse ? 6 : 0.25;
+    const pad = isMouse ? 4 : (this.mode === 'preview' ? 0.06 : 0.25);
     const vb = `${-pad} ${-pad} ${layout.bounds.width + pad * 2} ${layout.bounds.height + pad * 2}`;
     const svg = createSvgEl('svg', {
       viewBox: vb,
@@ -128,14 +129,24 @@ export class DeviceRenderer {
       group.appendChild(shape);
       this._shapeEls.set(node.id, shape);
 
-      if (this.mode === 'painter') {
+      if (this.mode === 'painter' || this.mode === 'preview') {
+        const text = String(node.label || '');
         const label = createSvgEl('text', {
           class: 'led-node-label',
           x: node.x + node.w / 2,
           y: node.y + node.h / 2
         });
-        label.textContent = node.label;
-        label.style.fill = 'rgba(237, 237, 237, 0.8)';
+        label.textContent = text;
+        if (this.mode === 'preview') {
+          if (isMouse) {
+            const maxW = Math.max(3.0, (node.w * 0.85) / Math.max(1, text.length * 0.65));
+            label.style.fontSize = `${Math.min(6.4, maxW).toFixed(2)}px`;
+          } else {
+            const maxW = Math.max(0.14, (node.w - 0.16) / Math.max(1, text.length * 0.72));
+            label.style.fontSize = `${Math.min(0.4, maxW).toFixed(3)}px`;
+          }
+        }
+        label.style.fill = 'rgba(237, 237, 237, 0.85)';
         group.appendChild(label);
         this._labelEls.set(node.id, label);
       }

@@ -5,13 +5,19 @@ import { DeviceManager } from './core/device-manager.js';
 import { TweakStore } from './core/tweaks-store.js';
 import { DebugLogger } from './core/debug.js';
 import { loadSettings, saveSettings } from './core/storage.js';
+import { createBackgroundLoop } from './core/bg-ticker.js';
 import { getLayout } from './layouts/index.js';
 import { PATTERNS, evaluatePattern } from './effects/index.js';
-import { DeviceRenderer } from './ui/device-renderer.js';
+import { DeviceRenderer } from './ui/device-renderer.js?v=3';
 import { initTweaksDrawer } from './ui/tweaks-drawer.js';
 import { initSoftwarePanel } from './ui/software-panel.js';
 import { initHardwarePanel } from './ui/hardware-panel.js';
 import { initCustomPanel } from './ui/custom-panel.js';
+import { initAudioVisualizer } from './ui/audio-viz.js';
+import { initScreenAmbilight } from './ui/screen-ambilight.js';
+import { initTypingReactive } from './ui/typing-reactive.js';
+import { initMediaPlayer } from './ui/media-player.js';
+import { initHelpTips } from './ui/help-tips.js';
 
 const settings = loadSettings();
 const registry = createDriverRegistry();
@@ -38,11 +44,49 @@ const manager = new DeviceManager({
 // Core state
 let selectedDriver = registry.get(settings.driverId) || registry.get('virtual-preview');
 let activeLayout = getLayout(settings.layoutId || selectedDriver.defaultLayoutId);
-let activePattern = PATTERNS.find(p => p.id === settings.patternId) || PATTERNS[0];
+let activePattern = PATTERNS.find(p => p.id === settings.patternId && !p.liveMode) || PATTERNS[0];
+let activeLivePresetId = null;
 let currentTab = ['software', 'hardware', 'custom'].includes(settings.tab) ? settings.tab : 'software';
 let broadenPickerFilter = Boolean(settings.broadenPickerFilter);
-let animRaf = null;
+let animLoop = null;
 let animStartMs = performance.now();
+let hwLoopPromise = null;
+let hwPendingCfg = null;
+let tabSwitchSeq = 0;
+
+function applyHardwareModeSerialized(cfg, { persist = false } = {}) {
+  if (persist) {
+    saveSettings({
+      hwMode: cfg.modeId,
+      hwSpeed: cfg.speed,
+      hwBright: cfg.brightness,
+      hwColor: cfg.colorHex
+    });
+  }
+  if (!manager.connected) return Promise.resolve();
+  hwPendingCfg = cfg;
+  if (hwLoopPromise) return hwLoopPromise;
+  hwLoopPromise = (async () => {
+    try {
+      while (hwPendingCfg) {
+        const next = hwPendingCfg;
+        hwPendingCfg = null;
+        await manager.setHardwareMode(next);
+      }
+    } catch (err) {
+      logger.log(`Hardware FX error: ${err.message}`);
+    } finally {
+      hwLoopPromise = null;
+    }
+  })();
+  return hwLoopPromise;
+}
+
+async function ensureUserLightSlot() {
+  if (!manager.connected || !manager.activeDriver?.capabilities?.supportsUserLightSlot) return;
+  const slot = manager.transport?.config?.userLightSlot === 20 ? 20 : 16;
+  await applyHardwareModeSerialized({ modeId: slot, brightness: 4, speed: 2, colorMode: 0 });
+}
 
 // DOM references
 const driverSelect = document.getElementById('driver-select');
@@ -94,14 +138,102 @@ applyTheme(settings.theme || 'default', document.querySelector(`.theme-swatch[da
 // Preview SVG renderer
 const previewRenderer = new DeviceRenderer(document.getElementById('preview-frame'), { mode: 'preview' });
 
-// Panels
+// Panels & Live reactive FX
+const liveModeVal = document.getElementById('live-mode-val');
+let audioViz;
+let screenViz;
+let typingViz;
+let mediaViz;
+
+function stopAllLiveModes(restore = false) {
+  audioViz?.stop(restore);
+  screenViz?.stop(restore);
+  typingViz?.stop(restore);
+  mediaViz?.stop(restore);
+  activeLivePresetId = null;
+  if (liveModeVal) liveModeVal.textContent = 'Off';
+}
+
+function anyLiveActive() {
+  return Boolean(audioViz?.active || screenViz?.active || typingViz?.active || mediaViz?.active);
+}
+
+function makeLiveHooks(label, defaultLiveId) {
+  return {
+    getLayout: () => activeLayout,
+    getBrightness: () => Number(brightSlider.value) / 100,
+    getSyncIntervalMs: () => Number(syncRateSlider?.value || 90),
+    getBaseColors: (tSec) => evaluatePattern(activePattern, activeLayout, { brightness: 1, timeSec: tSec }),
+    onStart: async (overrideId = null) => {
+      if (audioViz?.active && label !== 'Mic') await audioViz.stop(false);
+      if (screenViz?.active && label !== 'Screen') await screenViz.stop(false);
+      if (typingViz?.active && label !== 'Typing') typingViz.stop(false);
+      if (mediaViz?.active && label !== 'Media') mediaViz.stop(false);
+      stopAnimation();
+      activeLivePresetId = overrideId || defaultLiveId;
+      const livePat = PATTERNS.find(p => p.id === activeLivePresetId);
+      patternNameEl.textContent = (activeLivePresetId === 'live-mic-theme' || activeLivePresetId === 'live-typing-mix')
+        ? `${livePat?.name || label} · ${activePattern.name}`
+        : (livePat?.name || `${label} Reactive`);
+      if (liveModeVal) liveModeVal.textContent = label;
+      softwarePanel?.renderPatterns();
+      await ensureUserLightSlot();
+    },
+    onStop: (restore) => {
+      if (!anyLiveActive()) {
+        activeLivePresetId = null;
+        if (liveModeVal) liveModeVal.textContent = 'Off';
+        softwarePanel?.renderPatterns();
+      }
+      if (restore && currentTab === 'software' && !anyLiveActive()) startOrApplySoftwarePattern();
+    },
+    onFrame: (colors) => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        previewRenderer.updateColors(colors);
+      }
+    },
+    onPushHardware: (colors) => {
+      if (manager.connected && currentTab === 'software') {
+        return manager.setLeds(colors, activeLayout);
+      }
+      return undefined;
+    },
+    onLog: (msg) => logger.log(msg)
+  };
+}
+
+audioViz = initAudioVisualizer({ toggleBtn: document.getElementById('audio-viz-btn'), ...makeLiveHooks('Mic', 'live-mic') });
+screenViz = initScreenAmbilight({ toggleBtn: document.getElementById('screen-viz-btn'), ...makeLiveHooks('Screen', 'live-screen') });
+typingViz = initTypingReactive({
+  toggleBtn: document.getElementById('typing-viz-btn'),
+  mixCheckbox: document.getElementById('typing-mix-check'),
+  ...makeLiveHooks('Typing', 'live-typing')
+});
+mediaViz = initMediaPlayer({
+  toggleBtn: document.getElementById('media-viz-btn'),
+  fileInput: document.getElementById('media-file-input'),
+  ...makeLiveHooks('Media', 'live-media')
+});
+
 const softwarePanel = initSoftwarePanel({
   catStripEl: document.getElementById('cat-strip'),
   countEl: document.getElementById('pattern-count'),
   gridEl: document.getElementById('patterns-grid'),
   getLayout: () => activeLayout,
-  getActivePatternId: () => activePattern.id,
+  getActivePatternId: () => activeLivePresetId || activePattern.id,
   onSelectPattern: (pattern) => {
+    const m = pattern.liveMode;
+    if (m === 'mic') { audioViz.activate('rainbow'); return; }
+    if (m === 'mic-theme') { audioViz.activate('theme'); return; }
+    if (m === 'mic-party') { audioViz.activate('party'); return; }
+    if (m === 'mic-sine') { audioViz.activate('sine'); return; }
+    if (m === 'mic-star') { audioViz.activate('star'); return; }
+    if (m === 'mic-swirl') { audioViz.activate('swirl'); return; }
+    if (m === 'screen') { screenViz.toggle(); return; }
+    if (m === 'typing') { typingViz.activate(false); return; }
+    if (m === 'typing-mix') { typingViz.activate(true); return; }
+    if (m === 'media') { mediaViz.trigger(); return; }
+    stopAllLiveModes(false);
     activePattern = pattern;
     saveSettings({ patternId: pattern.id });
     startOrApplySoftwarePattern();
@@ -120,14 +252,7 @@ const hardwarePanel = initHardwarePanel({
   colorPicker: document.getElementById('hw-color-picker'),
   swatchesEl: document.getElementById('hw-swatches'),
   randomBtn: document.getElementById('hw-random-btn'),
-  onHardwareChange: async (cfg) => {
-    if (!manager.connected) return;
-    try {
-      await manager.setHardwareMode(cfg);
-    } catch (err) {
-      logger.log(`Hardware FX error: ${err.message}`);
-    }
-  },
+  onHardwareChange: (cfg) => applyHardwareModeSerialized(cfg, { persist: true }),
   onLog: (msg) => logger.log(msg)
 });
 
@@ -205,7 +330,7 @@ const tweaksDrawer = initTweaksDrawer({
         logger.log('Applied compatibility tweaks for connected device');
         if (manager.activeDriver?.id === 'mk1300-v2' && currentTab !== 'hardware') {
           try {
-            await manager.setHardwareMode({ modeId: cfg.userLightSlot, brightness: 4, speed: 2, colorMode: 0 });
+            await applyHardwareModeSerialized({ modeId: cfg.userLightSlot, brightness: 4, speed: 2, colorMode: 0 });
             if (currentTab === 'software') startOrApplySoftwarePattern();
             else await manager.setLeds(customPanel.getScaledColors(), activeLayout);
           } catch (err) {
@@ -294,16 +419,16 @@ function populateLayoutSelect() {
 function applyActiveLayout() {
   previewRenderer.setLayout(activeLayout);
   customPanel.setLayout(activeLayout);
+  hardwarePanel.setModesForDriver(selectedDriver, settings.hwMode);
   softwarePanel.renderPatterns();
-  hardwarePanel.setModesForDriver(selectedDriver);
   driverSpecMeta.textContent = `${activeLayout.nodes.length} ${activeLayout.kind === 'mouse' ? 'zones' : 'keys'}`;
   startOrApplySoftwarePattern();
 }
 
 function stopAnimation() {
-  if (animRaf !== null) {
-    cancelAnimationFrame(animRaf);
-    animRaf = null;
+  if (animLoop) {
+    animLoop.stop();
+    animLoop = null;
   }
 }
 
@@ -330,8 +455,9 @@ function startOrApplySoftwarePattern() {
     let phaseSec = 0;
     let lastSend = 0;
     let hwInFlight = false;
-    const tick = (now) => {
-      const dt = Math.min(0.1, (now - prevNow) / 1000);
+    animLoop = createBackgroundLoop((now) => {
+      // Allow up to 2s catch-up so animations preserve real-time speed if OS/Chrome coalesces background ticks
+      const dt = Math.min(2.0, Math.max(0, (now - prevNow) / 1000));
       prevNow = now;
       const speed = Number(syncSpeedSlider?.value || 1);
       const minIntervalMs = Number(syncRateSlider?.value || 90);
@@ -341,18 +467,18 @@ function startOrApplySoftwarePattern() {
         brightness: Number(brightSlider.value) / 100,
         timeSec: phaseSec
       });
-      previewRenderer.updateColors(colors);
+      if (typeof document === 'undefined' || !document.hidden) {
+        previewRenderer.updateColors(colors);
+      }
 
-      if (manager.connected && !hwInFlight && now - lastSend >= minIntervalMs) {
+      if (manager.connected && !hwInFlight && now - lastSend >= Math.max(0, minIntervalMs - 4)) {
         lastSend = now;
         hwInFlight = true;
         manager.setLeds(colors, activeLayout)
           .catch(() => {})
           .finally(() => { hwInFlight = false; });
       }
-      animRaf = requestAnimationFrame(tick);
-    };
-    animRaf = requestAnimationFrame(tick);
+    }, 33);
   } else {
     pushCurrentSoftwareFrame(0);
   }
@@ -378,8 +504,9 @@ function updateConnectionUi() {
   tweaksDrawer.render();
 }
 
-function switchTab(tab) {
+async function switchTab(tab, { syncHardware = true } = {}) {
   currentTab = ['software', 'hardware', 'custom'].includes(tab) ? tab : 'software';
+  const seq = ++tabSwitchSeq;
   saveSettings({ tab: currentTab });
 
   document.getElementById('tab-software').classList.toggle('active', currentTab === 'software');
@@ -391,16 +518,21 @@ function switchTab(tab) {
   document.getElementById('custom-panel').classList.toggle('active', currentTab === 'custom');
 
   if (currentTab === 'software') {
-    startOrApplySoftwarePattern();
+    if (syncHardware) await ensureUserLightSlot();
+    if (seq !== tabSwitchSeq || currentTab !== 'software') return;
+    if (!anyLiveActive()) startOrApplySoftwarePattern();
   } else {
+    stopAllLiveModes(false);
     stopAnimation();
     if (currentTab === 'custom') {
       const scaled = customPanel.getScaledColors();
       previewRenderer.updateColors(scaled);
-      if (manager.connected) {
+      if (syncHardware && manager.connected) {
+        await ensureUserLightSlot();
+        if (seq !== tabSwitchSeq || currentTab !== 'custom') return;
         manager.setLeds(scaled, activeLayout).catch((err) => logger.log(`Custom sync error: ${err.message}`));
       }
-    } else if (currentTab === 'hardware') {
+    } else if (currentTab === 'hardware' && syncHardware) {
       hardwarePanel.emitChange();
     }
   }
@@ -432,9 +564,11 @@ connectBtn.addEventListener('click', async () => {
     connectBtn.disabled = true;
     connectBtn.textContent = 'Connecting...';
     await manager.connect(selectedDriver.id, { broaden: broadenPickerFilter });
-    if (currentTab === 'software') startOrApplySoftwarePattern();
+    if (currentTab === 'software' && !anyLiveActive()) startOrApplySoftwarePattern();
     else if (currentTab === 'custom') {
       await manager.setLeds(customPanel.getScaledColors(), activeLayout);
+    } else if (currentTab === 'hardware') {
+      hardwarePanel.emitChange();
     }
   } catch (err) {
     statusDot.className = 'dot dot-err';
@@ -449,7 +583,7 @@ connectBtn.addEventListener('click', async () => {
 brightSlider.addEventListener('input', () => {
   brightVal.textContent = brightSlider.value;
   saveSettings({ brightness: Number(brightSlider.value) });
-  if (!activePattern.animated && currentTab === 'software') {
+  if (!anyLiveActive() && !activePattern.animated && currentTab === 'software') {
     pushCurrentSoftwareFrame(0);
   }
 });
@@ -513,6 +647,13 @@ window.addEventListener('pointerup', () => { resizing = false; });
 populateDriverSelect();
 populateLayoutSelect();
 applyActiveLayout();
+hardwarePanel.restoreState({
+  modeId: settings.hwMode,
+  speed: settings.hwSpeed,
+  brightness: settings.hwBright,
+  hwColor: settings.hwColor
+});
 updateConnectionUi();
-switchTab(currentTab);
+switchTab(currentTab, { syncHardware: false });
+initHelpTips();
 logger.log('Ready. Select a device driver or start Virtual preview.');

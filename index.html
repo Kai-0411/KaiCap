@@ -7,7 +7,7 @@
   <title>Kaicap — Multi-Device WebHID RGB Hub</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/app.css">
+  <link rel="stylesheet" href="./styles/app.css?v=2">
 </head>
 
 <body>
@@ -137,7 +137,7 @@
               <label class="field-label" for="sync-speed-slider">Animation speed</label>
               <span class="section-meta" id="sync-speed-val">1.0x</span>
             </div>
-            <input type="range" id="sync-speed-slider" class="range-input" min="0.2" max="2.5" step="0.1" value="1.0">
+            <input type="range" id="sync-speed-slider" class="range-input" min="0.2" max="5.0" step="0.1" value="1.0">
           </div>
           <div class="sync-control-item">
             <div class="section-header">
@@ -145,6 +145,43 @@
               <span class="section-meta" id="sync-rate-val">90 ms</span>
             </div>
             <input type="range" id="sync-rate-slider" class="range-input" min="30" max="1000" step="10" value="90">
+          </div>
+          <div class="sync-control-item">
+            <div class="section-header">
+              <span class="field-label">Live reactive</span>
+              <span class="section-meta" id="live-mode-val">Off</span>
+            </div>
+            <div class="custom-actions">
+              <button id="audio-viz-btn" class="btn btn-secondary btn-sm" type="button">Mic</button>
+              <button id="screen-viz-btn" class="btn btn-secondary btn-sm" type="button">Screen</button>
+              <button id="typing-viz-btn" class="btn btn-secondary btn-sm" type="button">Typing</button>
+              <button id="media-viz-btn" class="btn btn-secondary btn-sm" type="button">Media</button>
+              <input id="media-file-input" type="file" accept="image/*,video/*,.gif,.webp,.mp4,.webm" style="display:none">
+            </div>
+            <div class="toggle-help-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="typing-mix-check">
+                <span>Mix typing over preset</span>
+              </label>
+              <button
+                type="button"
+                id="typing-mix-help-btn"
+                class="help-tip-btn"
+                interestfor="typing-mix-help"
+                popovertarget="typing-mix-help"
+                popovertargetaction="show"
+                aria-label="How to use Mix typing over preset"
+              >?</button>
+              <div id="typing-mix-help" popover="hint" class="help-tip-box">
+                <p class="help-tip-title">How to mix typing over a preset</p>
+                <ol class="help-tip-steps">
+                  <li>Click any static or animated preset first.</li>
+                  <li>Check <strong>Mix typing over preset</strong> and click <strong>Typing</strong> (or click the <strong>Typing: Mix Layer</strong> card).</li>
+                  <li>Type while this tab is focused to blend key ripples on top.</li>
+                </ol>
+                <p class="help-tip-note">Tip: selecting another preset changes the base effect underneath; click <strong>Typing</strong> again to resume mixing.</p>
+              </div>
+            </div>
           </div>
         </div>
         <div id="patterns-grid" class="effects-grid"></div>
@@ -313,7 +350,7 @@
     <div class="dialog-section">
       <div class="field-label">Browser environment</div>
       <div id="tweaks-env-status" class="section-meta"></div>
-      <pre class="code-block">chrome.exe --disable-hid-blocklist</pre>
+      <pre class="code-block">chrome.exe --disable-hid-blocklist --disable-background-timer-throttling --disable-renderer-backgrounding</pre>
     </div>
 
     <div class="dialog-section">

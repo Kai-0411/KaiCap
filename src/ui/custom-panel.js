@@ -3,7 +3,7 @@
 import { hexToRgb, rgbToHex, clampByte } from '../core/color-codec.js';
 import { loadProfiles, saveProfiles, applyProfileToLayout } from '../core/storage.js';
 import { generateCustomPreset, GENERATOR_STYLES, GENERATOR_DIRECTIONS } from '../effects/index.js';
-import { DeviceRenderer } from './device-renderer.js';
+import { DeviceRenderer } from './device-renderer.js?v=3';
 
 const ROLE_LABELS = {
   alpha: 'Alphas',
@@ -142,19 +142,23 @@ export function initCustomPanel({
     renderZoneChips();
   }
 
+  function formatOptionLabel(val) {
+    return val.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
   function populateGeneratorSelects() {
     genStyleSelect.innerHTML = '';
     for (const s of GENERATOR_STYLES) {
       const opt = document.createElement('option');
       opt.value = s;
-      opt.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+      opt.textContent = formatOptionLabel(s);
       genStyleSelect.appendChild(opt);
     }
     genDirSelect.innerHTML = '';
     for (const d of GENERATOR_DIRECTIONS) {
       const opt = document.createElement('option');
       opt.value = d;
-      opt.textContent = d.charAt(0).toUpperCase() + d.slice(1);
+      opt.textContent = formatOptionLabel(d);
       genDirSelect.appendChild(opt);
     }
   }
