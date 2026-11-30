@@ -189,7 +189,8 @@ function applyTheme(themeId, label) {
 document.querySelectorAll('.theme-swatch').forEach(btn => {
   btn.addEventListener('click', () => applyTheme(btn.dataset.theme, btn.title));
 });
-applyTheme(settings.theme || 'default', document.querySelector(`.theme-swatch[data-theme="${settings.theme || 'default'}"]`)?.title || 'Graphite');
+const initialTheme = settings.theme || 'warm';
+applyTheme(initialTheme, document.querySelector(`.theme-swatch[data-theme="${initialTheme}"]`)?.title || 'Warm (Light)');
 
 // Preview SVG renderer
 const previewRenderer = new DeviceRenderer(document.getElementById('preview-frame'), { mode: 'preview' });
