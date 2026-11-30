@@ -47,3 +47,24 @@ test('sanitizeTweaks rejects invalid values and resolveTransportConfig merges de
   assert.equal(merged.packetLength, 65);
   assert.deepEqual(sanitizeTweaks({ colorOrder: 'XYZ' }), {});
 });
+
+test('TweakStore persists, sanitizes, exports, and resets per-layout keyMaps', () => {
+  const store = new TweakStore(new MemoryStorage());
+  store.setKeyMap(0x0c45, 0x5004, 'ansi-60', {
+    ESC: 21,
+    F1: 511,
+    INVALID_HIGH: 9999,
+    INVALID_NEG: -3,
+    EMPTY: ''
+  });
+
+  const saved = store.getKeyMap(0x0c45, 0x5004, 'ansi-60');
+  assert.deepEqual(saved, { ESC: 21, F1: 511 });
+
+  const exported = store.exportJson(0x0c45, 0x5004);
+  store.setKeyMap(0x0c45, 0x5004, 'ansi-60', {});
+  assert.deepEqual(store.getKeyMap(0x0c45, 0x5004, 'ansi-60'), {});
+
+  store.importJson(exported);
+  assert.deepEqual(store.getKeyMap(0x0c45, 0x5004, 'ansi-60'), { ESC: 21, F1: 511 });
+});

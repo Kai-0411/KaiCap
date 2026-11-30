@@ -35,17 +35,8 @@ export class DriverRegistry {
    */
   getPickerFilters({ driverId = null, broaden = false } = {}) {
     if (broaden) {
-      const target = driverId ? this.get(driverId) : null;
-      if (!target || target.filters.length === 0) return [];
-      const seenVid = new Set();
-      const broad = [];
-      for (const f of target.filters) {
-        if (f.vendorId !== undefined && !seenVid.has(f.vendorId)) {
-          seenVid.add(f.vendorId);
-          broad.push({ vendorId: f.vendorId });
-        }
-      }
-      return broad;
+      // Empty filter list in WebHID opens all wired, 2.4GHz dongle, and exposed Bluetooth HID devices
+      return [];
     }
 
     const sources = driverId ? [this.get(driverId)].filter(Boolean) : this._drivers;

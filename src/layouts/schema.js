@@ -75,7 +75,7 @@ export function normalizeLayout(raw) {
   return Object.freeze({
     id: String(raw.id),
     name: String(raw.name || raw.id),
-    kind: raw.kind === 'mouse' ? 'mouse' : 'keyboard',
+    kind: raw.kind ? String(raw.kind) : 'keyboard',
     bounds: Object.freeze({ width, height, unit: meta.unit }),
     chassis: raw.chassis ? Object.freeze({ ...raw.chassis }) : null,
     meta,

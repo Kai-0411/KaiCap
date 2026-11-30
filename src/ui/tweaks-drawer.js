@@ -120,6 +120,15 @@ export function initTweaksDrawer({
     }
   });
 
+  actions.probeProtocolsBtn?.addEventListener('click', async () => {
+    try {
+      await actions.onProbeProtocols();
+      render();
+    } catch (err) {
+      onLog(`Protocol probe failed: ${err.message}`);
+    }
+  });
+
   actions.resetBtn?.addEventListener('click', () => {
     actions.onResetTweaks();
     render();

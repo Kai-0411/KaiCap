@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
 import { VALID_COLOR_ORDERS } from './color-codec.js';
+import { sanitizeKeyMapsByLayout } from './key-remap.js';
 
 const STORAGE_PREFIX = 'kaicap:tweaks:v1:';
 
@@ -84,6 +85,13 @@ export function sanitizeTweaks(raw = {}) {
     clean.collection = col;
   }
 
+  if (raw.keyMaps && typeof raw.keyMaps === 'object') {
+    const cleanMaps = sanitizeKeyMapsByLayout(raw.keyMaps);
+    if (Object.keys(cleanMaps).length > 0) {
+      clean.keyMaps = cleanMaps;
+    }
+  }
+
   return clean;
 }
 
@@ -127,7 +135,11 @@ export class TweakStore {
   }
 
   set(vendorId, productId, partialTweaks = {}) {
-    const merged = sanitizeTweaks({ ...this.get(vendorId, productId), ...partialTweaks });
+    const mergedRaw = { ...this.get(vendorId, productId), ...partialTweaks };
+    if (partialTweaks.keyMaps === null) {
+      delete mergedRaw.keyMaps;
+    }
+    const merged = sanitizeTweaks(mergedRaw);
     if (this.storage) {
       try {
         this.storage.setItem(deviceStorageKey(vendorId, productId), JSON.stringify(merged));
@@ -136,6 +148,27 @@ export class TweakStore {
       }
     }
     return merged;
+  }
+
+  getKeyMap(vendorId, productId, layoutId) {
+    const tweaks = this.get(vendorId, productId);
+    return tweaks.keyMaps?.[layoutId] || {};
+  }
+
+  setKeyMap(vendorId, productId, layoutId, keyMap) {
+    const current = this.get(vendorId, productId);
+    const nextMaps = { ...(current.keyMaps || {}) };
+    const clean = sanitizeKeyMapsByLayout({ [layoutId]: keyMap });
+    if (clean[layoutId]) {
+      nextMaps[layoutId] = clean[layoutId];
+    } else {
+      delete nextMaps[layoutId];
+    }
+    return this.set(
+      vendorId,
+      productId,
+      Object.keys(nextMaps).length > 0 ? { keyMaps: nextMaps } : { keyMaps: null }
+    );
   }
 
   reset(vendorId, productId) {

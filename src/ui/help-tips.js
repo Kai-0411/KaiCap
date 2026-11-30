@@ -98,9 +98,42 @@ export function initHelpTips(rootDocument = document) {
     }
   }
 
+  const autoCloseTimers = new Map();
+  const clearAutoClose = (hint) => {
+    const t = autoCloseTimers.get(hint);
+    if (t) {
+      clearTimeout(t);
+      autoCloseTimers.delete(hint);
+    }
+  };
+  const isHintOrTriggerHovered = (hint) => {
+    if (hint.matches(':hover')) return true;
+    const triggers = hint.id ? ownedTriggers.get(hint.id) : null;
+    if (!triggers) return false;
+    for (const t of triggers) {
+      if (t.matches(':hover')) return true;
+    }
+    return false;
+  };
+  const scheduleAutoClose = (hint, delayMs = 2000) => {
+    clearAutoClose(hint);
+    autoCloseTimers.set(hint, setTimeout(() => {
+      autoCloseTimers.delete(hint);
+      if (isHintOrTriggerHovered(hint)) {
+        scheduleAutoClose(hint, 800);
+        return;
+      }
+      try { if (hint.matches(':popover-open')) hint.hidePopover(); } catch {}
+    }, delayMs));
+  };
+
   doc.addEventListener('toggle', (event) => {
     const target = event.target;
     if (!(target instanceof HTMLElement) || !target.id) return;
+    if (target.dataset.helpHint === '1') {
+      if (event.newState === 'open') scheduleAutoClose(target, 2000);
+      else clearAutoClose(target);
+    }
     const triggers = ownedTriggers.get(target.id);
     if (!triggers) return;
     const expanded = String(event.newState === 'open');

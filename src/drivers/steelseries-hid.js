@@ -12,7 +12,7 @@ export const STEELSERIES_HID_DRIVER = defineDriver({
   category: 'mouse',
   status: 'beta',
   sourceNote: 'Ported from OpenRGB SteelSeriesAerox3Controller (0x1038, 0xFFC0/0x01)',
-  layoutIds: ['mouse-8zone', 'ansi-60', 'ansi-tkl-87'],
+  layoutIds: ['mouse-8zone', 'mousepad', 'headset-stand', 'ansi-60', 'ansi-tkl-87'],
   defaultLayoutId: 'mouse-8zone',
   filters: [
     { vendorId: STEELSERIES_VID, usagePage: 0xffc0, usage: 0x01 }

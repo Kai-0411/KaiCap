@@ -20,7 +20,7 @@ export function initHardwarePanel({
   onHardwareChange,
   onLog
 }) {
-  let colorHex = '#3b82f6';
+  let colorHex = 'multi';
   let wheelDragging = false;
   let currentModes = [];
   const offLabelPattern = /\boff\b/i;
@@ -76,14 +76,21 @@ export function initHardwarePanel({
     });
   }
 
-  function emitChange() {
-    onHardwareChange({
-      modeId: Number(modeSelect.value || 0),
+  function getState() {
+    const modeId = Number(modeSelect.value || 0);
+    const modeObj = currentModes.find(m => String(m.id) === String(modeId));
+    return {
+      modeId,
+      modeLabel: modeObj?.label || '',
       speed: Number(speedSlider.value),
       brightness: Number(brightSlider.value),
       colorMode: colorHex === 'multi' ? 0 : 1,
       colorHex
-    });
+    };
+  }
+
+  function emitChange() {
+    onHardwareChange(getState());
   }
 
   function pickLitDefaultMode(modes) {
@@ -221,8 +228,16 @@ export function initHardwarePanel({
     emitChange();
   });
 
+  function setBrightnessFromPercent(pct) {
+    if (!brightSlider || !brightVal) return;
+    const level = Math.max(0, Math.min(4, Math.round((Number(pct) / 100) * 4)));
+    brightSlider.value = String(level);
+    brightVal.textContent = String(level);
+    emitChange();
+  }
+
   highlightSwatches();
   drawWheel();
 
-  return { setModesForDriver, restoreState, emitChange };
+  return { setModesForDriver, restoreState, emitChange, getState, setBrightnessFromPercent };
 }

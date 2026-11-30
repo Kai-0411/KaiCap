@@ -25,7 +25,7 @@ export const ASUS_AURA_USB_DRIVER = defineDriver({
   category: 'keyboard',
   status: 'beta',
   sourceNote: 'Ported from OpenRGB AsusAuraUSBController (0x0B05, 0xFF00 / 0xFF01 / 0xFF13)',
-  layoutIds: ['ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104', 'mouse-8zone'],
+  layoutIds: ['ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104', 'mouse-8zone', 'ledstrip', 'mousepad', 'headset-stand'],
   defaultLayoutId: 'ansi-tkl-87',
   filters: [
     { vendorId: ASUS_VID, usagePage: 0xff00 },

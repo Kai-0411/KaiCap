@@ -69,15 +69,32 @@ function packRgbSlots(colorsById, layout, colorOrder) {
   return buf;
 }
 
-async function rawQueryDeviceData(transport, payload, timeoutMs = 250) {
+async function rawQueryDeviceData(transport, payload, timeoutMs = 250, expectedCmd = payload[0]) {
   transport.clearInputQueue();
   await transport.sendRaw([6, ...payload]);
-  try {
-    const reply = await transport.readInputReport(timeoutMs);
-    return reply.data;
-  } catch {
-    return null;
+  const deadline = Date.now() + timeoutMs;
+  while (true) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return null;
+    try {
+      const reply = await transport.readInputReport(remaining);
+      const data = reply?.data;
+      if (!data) continue;
+      const hasMk1300Header = data[0] === 0x06 || data[0] === 0xaa;
+      if (expectedCmd !== undefined && data.length >= 2 && hasMk1300Header && data[1] !== expectedCmd) {
+        continue;
+      }
+      return data;
+    } catch {
+      return null;
+    }
   }
+}
+
+function isMk1300Reply(data, expectedCmd) {
+  return Boolean(data && data.length >= 2
+    && (data[0] === 0x06 || data[0] === 0xaa)
+    && data[1] === expectedCmd);
 }
 
 async function queryDeviceData(transport, payload, timeoutMs = 250) {
@@ -111,6 +128,7 @@ export const MK1300_V2_DRIVER = defineDriver({
   name: 'MK1300 V2 60% Keyboard',
   category: 'keyboard',
   status: 'verified',
+  slotMode: 'ledIndex',
   sourceNote: 'Clean-room WebHID protocol implementation for MK1300 V2',
   layoutIds: ['ansi-60'],
   defaultLayoutId: 'ansi-60',
@@ -216,7 +234,7 @@ export const MK1300_V2_DRIVER = defineDriver({
       let globalApplied = false;
       const globalResp = await rawQueryDeviceData(ctx.transport, [10], 350);
       ctx.log(`MK1300 [10]: ${globalResp ? `[${Array.from(globalResp.slice(0, 16)).join(',')}]` : 'no reply'}`);
-      if (globalResp && globalResp.length >= 16 && globalResp[0] === 6 && globalResp[1] === 10) {
+      if (globalResp && globalResp.length >= 16 && isMk1300Reply(globalResp, 10)) {
         const config = Array.from(globalResp.slice(5, 16));
         config[0] = 0;
         applyModeToConfig(config, { mode, brightness, speed, colorMode, direction, hsv });
@@ -227,7 +245,7 @@ export const MK1300_V2_DRIVER = defineDriver({
       let tplApplied = false;
       const tplResp = await rawQueryDeviceData(ctx.transport, [22, 0, 0, 0, 1, 0, mode], 350);
       ctx.log(`MK1300 [22] m=${mode}: ${tplResp ? `[${Array.from(tplResp.slice(0, 16)).join(',')}]` : 'no reply'}`);
-      if (tplResp && tplResp.length >= 16 && tplResp[0] === 6 && tplResp[1] === 22) {
+      if (tplResp && tplResp.length >= 16 && isMk1300Reply(tplResp, 22)) {
         const tplConfig = Array.from(tplResp.slice(5, 16));
         tplConfig[0] = 1;
         applyModeToConfig(tplConfig, { mode, brightness, speed, colorMode, direction, hsv });

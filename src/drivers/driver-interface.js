@@ -14,6 +14,7 @@ export function defineDriver(spec) {
     name: String(spec.name),
     category: spec.category === 'mouse' ? 'mouse' : 'keyboard',
     status: spec.status === 'beta' ? 'beta' : (spec.status === 'virtual' ? 'virtual' : 'verified'),
+    slotMode: spec.slotMode === 'ledIndex' ? 'ledIndex' : 'sequential',
     sourceNote: String(spec.sourceNote || 'Clean-room WebHID implementation'),
     layoutIds: Object.freeze([...(spec.layoutIds || ['ansi-60'])]),
     defaultLayoutId: String(spec.defaultLayoutId || (spec.layoutIds && spec.layoutIds[0]) || 'ansi-60'),

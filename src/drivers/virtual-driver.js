@@ -10,8 +10,8 @@ export const VIRTUAL_DRIVER = defineDriver({
   name: 'Virtual preview (no hardware)',
   category: 'keyboard',
   status: 'virtual',
-  sourceNote: 'Built-in offline preview driver for all 5 layouts',
-  layoutIds: ['ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104', 'mouse-8zone'],
+  sourceNote: 'Built-in offline preview driver for all 8 keyboard and accessory layouts',
+  layoutIds: ['ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104', 'mouse-8zone', 'ledstrip', 'mousepad', 'headset-stand'],
   defaultLayoutId: 'ansi-60',
   filters: [],
   capabilities: {

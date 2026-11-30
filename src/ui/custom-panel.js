@@ -3,7 +3,7 @@
 import { hexToRgb, rgbToHex, clampByte } from '../core/color-codec.js';
 import { loadProfiles, saveProfiles, applyProfileToLayout } from '../core/storage.js';
 import { generateCustomPreset, GENERATOR_STYLES, GENERATOR_DIRECTIONS } from '../effects/index.js';
-import { DeviceRenderer } from './device-renderer.js?v=3';
+import { DeviceRenderer } from './device-renderer.js?v=5';
 
 const ROLE_LABELS = {
   alpha: 'Alphas',
@@ -16,7 +16,16 @@ const ROLE_LABELS = {
   wheel: 'Wheel',
   dpi: 'DPI',
   logo: 'Logo',
-  underglow: 'Underglow'
+  underglow: 'Underglow',
+  headband: 'Headband',
+  earcup: 'Earcup Rim',
+  mic: 'Mic LED',
+  base: 'Stand Base',
+  strip: 'All Strip LEDs',
+  'top-edge': 'Top Edge',
+  'right-edge': 'Right Edge',
+  'bottom-edge': 'Bottom Edge',
+  'left-edge': 'Left Edge'
 };
 
 /**
@@ -51,6 +60,7 @@ export function initCustomPanel({
   profileListEl,
   getLayout,
   getSyncColors,
+  getMasterBrightness = null,
   onPushColors,
   onLog
 }) {
@@ -86,7 +96,8 @@ export function initCustomPanel({
   }
 
   function getScaledColors() {
-    const scale = Number(brightSlider.value) / 100;
+    const masterScale = typeof getMasterBrightness === 'function' ? Number(getMasterBrightness()) : 1;
+    const scale = (Number(brightSlider.value) / 100) * Math.max(0, Math.min(1, masterScale));
     const out = {};
     for (const node of getLayout().nodes) {
       const c = colorsById[node.id] || { r: 0, g: 0, b: 0 };
@@ -361,5 +372,12 @@ export function initCustomPanel({
   highlightSwatches();
   renderProfiles();
 
-  return { setLayout, getScaledColors };
+  function refreshBrightness() {
+    const scaled = getScaledColors();
+    renderer.updateColors(scaled);
+    if (autoPushCheck.checked) onPushColors(scaled);
+    return scaled;
+  }
+
+  return { setLayout, getScaledColors, refreshBrightness };
 }

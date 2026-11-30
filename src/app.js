@@ -1,23 +1,29 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { createDriverRegistry } from './drivers/index.js';
-import { DeviceManager } from './core/device-manager.js';
+import { createDriverRegistry } from './drivers/index.js?v=2';
+import { DeviceManager } from './core/device-manager.js?v=2';
 import { TweakStore } from './core/tweaks-store.js';
 import { DebugLogger } from './core/debug.js';
 import { loadSettings, saveSettings } from './core/storage.js';
 import { createBackgroundLoop } from './core/bg-ticker.js';
 import { getLayout } from './layouts/index.js';
-import { PATTERNS, evaluatePattern } from './effects/index.js';
-import { DeviceRenderer } from './ui/device-renderer.js?v=3';
-import { initTweaksDrawer } from './ui/tweaks-drawer.js';
+import { PATTERNS, evaluatePattern, evaluateHardwarePreview } from './effects/index.js?v=7';
+import { DeviceRenderer } from './ui/device-renderer.js?v=5';
+import { initTweaksDrawer } from './ui/tweaks-drawer.js?v=2';
+import { initKeyRemapper } from './ui/key-remapper.js';
+import {
+  findLogicalNodesForSlot,
+  loadDriverKeyMaps,
+  saveDriverKeyMaps
+} from './core/key-remap.js';
 import { initSoftwarePanel } from './ui/software-panel.js?v=2';
-import { initHardwarePanel } from './ui/hardware-panel.js';
-import { initCustomPanel } from './ui/custom-panel.js';
+import { initHardwarePanel } from './ui/hardware-panel.js?v=4';
+import { initCustomPanel } from './ui/custom-panel.js?v=2';
 import { initAudioVisualizer } from './ui/audio-viz.js';
 import { initScreenAmbilight } from './ui/screen-ambilight.js';
-import { initTypingReactive } from './ui/typing-reactive.js';
+import { initTypingReactive, findNodeByKeyboardEvent } from './ui/typing-reactive.js';
 import { initMediaPlayer } from './ui/media-player.js';
-import { initHelpTips } from './ui/help-tips.js';
+import { initHelpTips } from './ui/help-tips.js?v=4';
 
 const settings = loadSettings();
 const registry = createDriverRegistry();
@@ -41,9 +47,27 @@ const manager = new DeviceManager({
   onLog: (msg) => logger.log(msg)
 });
 
+function normalizeSavedLayoutId(id) {
+  if (id === 'ledstrip-24') return 'ledstrip';
+  if (id === 'mousepad-16zone') return 'mousepad';
+  return id;
+}
+
+function getSavedZoneCount(layoutId) {
+  const normId = normalizeSavedLayoutId(layoutId);
+  if (normId === 'ledstrip') return Number(settings.stripZones) || 60;
+  if (normId === 'mousepad') return Number(settings.mousepadZones) || 32;
+  return null;
+}
+
+function resolveLayoutWithZones(layoutId) {
+  const normId = normalizeSavedLayoutId(layoutId);
+  return getLayout(normId, { zoneCount: getSavedZoneCount(normId) });
+}
+
 // Core state
 let selectedDriver = registry.get(settings.driverId) || registry.get('virtual-preview');
-let activeLayout = getLayout(settings.layoutId || selectedDriver.defaultLayoutId);
+let activeLayout = resolveLayoutWithZones(settings.layoutId || selectedDriver.defaultLayoutId);
 let activePattern = PATTERNS.find(p => p.id === settings.patternId && !p.liveMode) || PATTERNS[0];
 let activeLivePresetId = null;
 let currentTab = ['software', 'hardware', 'custom'].includes(settings.tab) ? settings.tab : 'software';
@@ -82,6 +106,32 @@ function applyHardwareModeSerialized(cfg, { persist = false } = {}) {
   return hwLoopPromise;
 }
 
+function usesSwingAnimationFallback(cfg) {
+  return manager.activeDriver?.id === 'mk1300-v2'
+    && Number(cfg?.modeId) === 3;
+}
+
+function applyHardwareSelection(cfg) {
+  if (usesSwingAnimationFallback(cfg)) {
+    saveSettings({
+      hwMode: cfg.modeId,
+      hwSpeed: cfg.speed,
+      hwBright: cfg.brightness,
+      hwColor: cfg.colorHex
+    });
+    const slot = manager.transport?.config?.userLightSlot === 20 ? 20 : 16;
+    // Stream the Swing preview frames in UserLight mode so rainbow and solid
+    // colors use the same left-right sweep instead of the firmware's orbit.
+    return applyHardwareModeSerialized({
+      modeId: slot,
+      brightness: cfg.brightness,
+      speed: cfg.speed,
+      colorMode: 0
+    });
+  }
+  return applyHardwareModeSerialized(cfg, { persist: true });
+}
+
 async function ensureUserLightSlot() {
   if (!manager.connected || !manager.activeDriver?.capabilities?.supportsUserLightSlot) return;
   const slot = manager.transport?.config?.userLightSlot === 20 ? 20 : 16;
@@ -91,7 +141,13 @@ async function ensureUserLightSlot() {
 // DOM references
 const driverSelect = document.getElementById('driver-select');
 const layoutSelect = document.getElementById('layout-select');
+const zoneCountRow = document.getElementById('zone-count-row');
+const zoneCountLabel = document.getElementById('zone-count-label');
+const zoneCountVal = document.getElementById('zone-count-val');
+const zoneCountSlider = document.getElementById('zone-count-slider');
+const zoneQuickPills = document.getElementById('zone-quick-pills');
 const connectBtn = document.getElementById('connect-btn');
+const sidebarBroadenFilter = document.getElementById('sidebar-broaden-filter');
 const statusDot = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
 const deviceInfoEl = document.getElementById('device-info');
@@ -106,7 +162,7 @@ const syncRateVal = document.getElementById('sync-rate-val');
 const copyDebugBtn = document.getElementById('copy-debug-btn');
 const themeNameLabel = document.getElementById('theme-name-label');
 
-if (settings.brightness) {
+if (settings.brightness !== undefined && settings.brightness !== null) {
   brightSlider.value = String(settings.brightness);
   brightVal.textContent = String(settings.brightness);
 }
@@ -254,7 +310,10 @@ const hardwarePanel = initHardwarePanel({
   colorPicker: document.getElementById('hw-color-picker'),
   swatchesEl: document.getElementById('hw-swatches'),
   randomBtn: document.getElementById('hw-random-btn'),
-  onHardwareChange: (cfg) => applyHardwareModeSerialized(cfg, { persist: true }),
+  onHardwareChange: (cfg) => {
+    if (currentTab === 'hardware') startHardwarePreviewLoop(cfg);
+    return applyHardwareSelection(cfg);
+  },
   onLog: (msg) => logger.log(msg)
 });
 
@@ -287,9 +346,10 @@ const customPanel = initCustomPanel({
   profileListEl: document.getElementById('profile-list'),
   getLayout: () => activeLayout,
   getSyncColors: () => evaluatePattern(activePattern, activeLayout, {
-    brightness: Number(brightSlider.value) / 100,
+    brightness: 1,
     timeSec: 0
   }),
+  getMasterBrightness: () => Number(brightSlider.value) / 100,
   onPushColors: async (colorsById) => {
     previewRenderer.updateColors(colorsById);
     if (manager.connected) {
@@ -324,6 +384,7 @@ const tweaksDrawer = initTweaksDrawer({
   },
   actions: {
     testLedBtn: document.getElementById('tweak-test-led'),
+    probeProtocolsBtn: document.getElementById('tweak-probe-protocols'),
     resetBtn: document.getElementById('tweak-reset'),
     exportBtn: document.getElementById('tweak-export'),
     onApplyTweaks: async (partial) => {
@@ -345,6 +406,7 @@ const tweaksDrawer = initTweaksDrawer({
     },
     onToggleBroaden: (checked) => {
       broadenPickerFilter = checked;
+      if (sidebarBroadenFilter) sidebarBroadenFilter.checked = checked;
       saveSettings({ broadenPickerFilter: checked });
     },
     onTestLed: async () => {
@@ -358,8 +420,35 @@ const tweaksDrawer = initTweaksDrawer({
       await manager.setLeds(testColors, activeLayout);
       logger.log('Sent RGB test frame to active device');
     },
+    onProbeProtocols: async () => {
+      if (!manager.activeDevice) {
+        logger.log('Connect a physical device first to probe transport protocols');
+        return;
+      }
+      const candidates = [
+        { reportType: 'output', reportId: 0, packetLength: 64 },
+        { reportType: 'feature', reportId: 0, packetLength: 64 },
+        { reportType: 'feature', reportId: 5, packetLength: 64 },
+        { reportType: 'feature', reportId: 0, packetLength: 90 }
+      ];
+      const testColors = {};
+      activeLayout.nodes.forEach((n) => {
+        testColors[n.id] = { r: 0, g: 229, b: 255 };
+      });
+      previewRenderer.updateColors(testColors);
+      for (const c of candidates) {
+        try {
+          manager.applyTweaks(c);
+          await manager.setLeds(testColors, activeLayout);
+          logger.log(`Probe OK: ${c.reportType} id=${c.reportId} len=${c.packetLength}B`);
+        } catch (err) {
+          logger.log(`Probe skip (${c.reportType} id=${c.reportId}): ${err.message}`);
+        }
+      }
+    },
     onResetTweaks: () => {
       manager.resetTweaks();
+      keyRemapper?.render();
       logger.log('Reset device tweaks to driver defaults');
     },
     onExportTweaks: () => {
@@ -374,6 +463,115 @@ const tweaksDrawer = initTweaksDrawer({
     collections: manager.collections,
     broadenPickerFilter
   }),
+  onLog: (msg) => logger.log(msg)
+});
+
+function getActiveKeyMap(layoutId = activeLayout.id) {
+  if (manager.activeDevice) {
+    return manager.getKeyMap(layoutId);
+  }
+  const drv = manager.activeDriver || selectedDriver;
+  return loadDriverKeyMaps(drv.id)[layoutId] || {};
+}
+
+function saveActiveKeyMap(nextMap, layoutId = activeLayout.id) {
+  if (manager.activeDevice) {
+    return manager.setKeyMap(layoutId, nextMap);
+  }
+  const drv = manager.activeDriver || selectedDriver;
+  const all = loadDriverKeyMaps(drv.id);
+  const nextAll = { ...all };
+  if (nextMap && Object.keys(nextMap).length > 0) {
+    nextAll[layoutId] = nextMap;
+  } else {
+    delete nextAll[layoutId];
+  }
+  saveDriverKeyMaps(drv.id, nextAll);
+  return nextAll[layoutId] || {};
+}
+
+function restoreActiveLighting() {
+  if (currentTab === 'software') {
+    if (!anyLiveActive()) startOrApplySoftwarePattern();
+  } else if (currentTab === 'custom') {
+    const scaled = customPanel.getScaledColors();
+    previewRenderer.updateColors(scaled);
+    if (manager.connected) {
+      manager.setLeds(scaled, activeLayout).catch(() => {});
+    }
+  }
+}
+
+const keyRemapper = initKeyRemapper({
+  dialog: document.getElementById('remap-dialog'),
+  openBtn: document.getElementById('remap-btn'),
+  tweaksOpenBtn: document.getElementById('tweaks-open-remap'),
+  closeBtn: document.getElementById('remap-close-btn'),
+  summaryBadge: document.getElementById('remap-summary'),
+  metaEl: document.getElementById('remap-meta'),
+  modeButtons: Array.from(document.querySelectorAll('[data-remap-mode]')),
+  selectedLabelEl: document.getElementById('remap-selected-label'),
+  selectedDefaultEl: document.getElementById('remap-selected-default'),
+  slotInput: document.getElementById('remap-slot-input'),
+  slotDecBtn: document.getElementById('remap-slot-dec'),
+  slotIncBtn: document.getElementById('remap-slot-inc'),
+  flashSelectedBtn: document.getElementById('remap-flash-selected'),
+  probeInput: document.getElementById('remap-probe-input'),
+  probeDecBtn: document.getElementById('remap-probe-dec'),
+  probeIncBtn: document.getElementById('remap-probe-inc'),
+  probePulseBtn: document.getElementById('remap-probe-pulse'),
+  probeNextBtn: document.getElementById('remap-probe-next'),
+  probeClearBtn: document.getElementById('remap-probe-clear'),
+  probeStatusEl: document.getElementById('remap-probe-status'),
+  stageEl: document.getElementById('remap-stage'),
+  presetSelect: document.getElementById('remap-preset-select'),
+  applyPresetBtn: document.getElementById('remap-apply-preset'),
+  testWaveBtn: document.getElementById('remap-test-wave'),
+  resetBtn: document.getElementById('remap-reset'),
+  getState: () => ({
+    driver: manager.activeDriver || selectedDriver,
+    layout: activeLayout,
+    activeDevice: manager.activeDevice,
+    keyMap: getActiveKeyMap(activeLayout.id)
+  }),
+  onSaveKeyMap: (nextMap) => {
+    saveActiveKeyMap(nextMap, activeLayout.id);
+    tweaksDrawer.render();
+  },
+  onProbeSlot: async (slot) => {
+    stopAllLiveModes(false);
+    stopAnimation();
+    const drv = manager.activeDriver || selectedDriver;
+    const keyMap = getActiveKeyMap(activeLayout.id);
+    const matchingNodes = findLogicalNodesForSlot(slot, activeLayout, keyMap, drv);
+    const previewColors = {};
+    matchingNodes.forEach(id => { previewColors[id] = { r: 0, g: 229, b: 255 }; });
+    previewRenderer.updateColors(previewColors);
+    if (manager.connected) {
+      await ensureUserLightSlot();
+      await manager.probeHardwareSlot(slot, { r: 0, g: 229, b: 255 }, activeLayout);
+    }
+  },
+  onTestWave: async (onFrame) => {
+    stopAllLiveModes(false);
+    stopAnimation();
+    const sorted = [...activeLayout.nodes].sort((a, b) => a.nx - b.nx);
+    const stepSize = Math.max(1, Math.ceil(sorted.length / 16));
+    if (manager.connected) await ensureUserLightSlot();
+    for (let i = 0; i < sorted.length; i += stepSize) {
+      const colors = {};
+      for (let j = 0; j < stepSize && i + j < sorted.length; j++) {
+        colors[sorted[i + j].id] = { r: 0, g: 229, b: 255 };
+      }
+      previewRenderer.updateColors(colors);
+      onFrame?.(colors);
+      if (manager.connected) {
+        await manager.setLeds(colors, activeLayout).catch(() => {});
+      }
+      await new Promise(r => setTimeout(r, 70));
+    }
+  },
+  onRestoreLighting: restoreActiveLighting,
   onLog: (msg) => logger.log(msg)
 });
 
@@ -405,26 +603,93 @@ function populateDriverSelect() {
 function populateLayoutSelect() {
   layoutSelect.innerHTML = '';
   for (const lid of selectedDriver.layoutIds) {
-    const layout = getLayout(lid);
+    const layout = resolveLayoutWithZones(lid);
     const opt = document.createElement('option');
     opt.value = layout.id;
     opt.textContent = layout.name;
     layoutSelect.appendChild(opt);
   }
   if (!selectedDriver.layoutIds.includes(activeLayout.id)) {
-    activeLayout = getLayout(selectedDriver.defaultLayoutId);
+    activeLayout = resolveLayoutWithZones(selectedDriver.defaultLayoutId);
   }
   layoutSelect.value = activeLayout.id;
-  driverSpecMeta.textContent = `${activeLayout.nodes.length} ${activeLayout.kind === 'mouse' ? 'zones' : 'keys'}`;
+  const unitLabel = activeLayout.kind === 'keyboard' ? 'keys' : (activeLayout.kind === 'ledstrip' ? 'LEDs' : 'zones');
+  driverSpecMeta.textContent = `${activeLayout.nodes.length} ${unitLabel}`;
+}
+
+function renderZoneCountControls() {
+  if (!zoneCountRow) return;
+  const isStrip = activeLayout.kind === 'ledstrip';
+  const isPad = activeLayout.kind === 'mousepad';
+  if (!isStrip && !isPad) {
+    zoneCountRow.style.display = 'none';
+    return;
+  }
+
+  zoneCountRow.style.display = '';
+  const count = activeLayout.nodes.length;
+  const min = isStrip ? 12 : 16;
+  const max = isStrip ? 144 : 64;
+  const step = isStrip ? 1 : 4;
+  const presets = isStrip ? [24, 36, 60, 90, 120, 144] : [16, 24, 32, 48, 64];
+
+  zoneCountLabel.textContent = isStrip ? 'Strip LEDs' : 'Mousepad zones';
+  zoneCountVal.textContent = String(count);
+  zoneCountSlider.min = String(min);
+  zoneCountSlider.max = String(max);
+  zoneCountSlider.step = String(step);
+  zoneCountSlider.value = String(count);
+
+  zoneQuickPills.innerHTML = '';
+  for (const p of presets) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `zone-pill-btn${count === p ? ' active' : ''}`;
+    btn.textContent = String(p);
+    btn.addEventListener('click', () => updateActiveZoneCount(p));
+    zoneQuickPills.appendChild(btn);
+  }
+}
+
+function updateActiveZoneCount(rawVal) {
+  const isStrip = activeLayout.kind === 'ledstrip';
+  const isPad = activeLayout.kind === 'mousepad';
+  if (!isStrip && !isPad) return;
+
+  const val = Math.round(Number(rawVal));
+  if (isStrip) {
+    settings.stripZones = val;
+    saveSettings({ stripZones: val });
+  } else {
+    settings.mousepadZones = val;
+    saveSettings({ mousepadZones: val });
+  }
+  activeLayout = resolveLayoutWithZones(activeLayout.id);
+  const opt = layoutSelect.querySelector(`option[value="${activeLayout.id}"]`);
+  if (opt) opt.textContent = activeLayout.name;
+  applyActiveLayout();
 }
 
 function applyActiveLayout() {
+  renderZoneCountControls();
   previewRenderer.setLayout(activeLayout);
   customPanel.setLayout(activeLayout);
   hardwarePanel.setModesForDriver(selectedDriver, settings.hwMode);
   softwarePanel.renderPatterns();
-  driverSpecMeta.textContent = `${activeLayout.nodes.length} ${activeLayout.kind === 'mouse' ? 'zones' : 'keys'}`;
-  startOrApplySoftwarePattern();
+  keyRemapper.render();
+  const unitLabel = activeLayout.kind === 'keyboard' ? 'keys' : (activeLayout.kind === 'ledstrip' ? 'LEDs' : 'zones');
+  driverSpecMeta.textContent = `${activeLayout.nodes.length} ${unitLabel}`;
+  if (currentTab === 'software') {
+    if (!anyLiveActive()) startOrApplySoftwarePattern();
+  } else if (currentTab === 'custom') {
+    const scaled = customPanel.getScaledColors();
+    previewRenderer.updateColors(scaled);
+    if (manager.connected) manager.setLeds(scaled, activeLayout).catch(() => {});
+  } else if (currentTab === 'hardware') {
+    const hwState = hardwarePanel.getState();
+    startHardwarePreviewLoop(hwState);
+    if (manager.connected) hardwarePanel.emitChange();
+  }
 }
 
 function stopAnimation() {
@@ -433,6 +698,96 @@ function stopAnimation() {
     animLoop = null;
   }
 }
+
+// --- Hardware FX animated preview ---
+let hwKeyTriggers = [];
+let hwPhaseSec = 0;
+let hwActiveModeId = null;
+
+function buildHwPreviewOptions() {
+  return {
+    triggers: hwKeyTriggers.length > 0 ? hwKeyTriggers : null,
+    customColors: customPanel.getScaledColors()
+  };
+}
+
+function isHwReactiveLabel(label) {
+  const s = String(label || '').toLowerCase();
+  return (s.includes('sudoku') || s.includes('trigger') || s.includes('reactive')
+    || s.includes('type') || s.includes('ripple') || s.includes('heatmap'))
+    && !s.includes('alpha mod');
+}
+
+function pushHwTriggerForNode(node) {
+  if (!node) return;
+  hwKeyTriggers.push({
+    id: node.id,
+    nx: node.nx ?? 0.5,
+    ny: node.ny ?? 0.5,
+    ageSec: 0,
+    hue: (hwKeyTriggers.length * 67 + Math.floor(Math.random() * 60)) % 360
+  });
+}
+
+function startHardwarePreviewLoop(cfg) {
+  stopAnimation();
+  const hwCfg = cfg || hardwarePanel.getState();
+  const hasModes = Boolean(selectedDriver?.capabilities?.hardwareModes?.length);
+  patternNameEl.textContent = hasModes && hwCfg?.modeLabel ? `Onboard · ${hwCfg.modeLabel}` : 'Hardware FX';
+
+  if (hwCfg?.modeId !== hwActiveModeId) {
+    hwActiveModeId = hwCfg?.modeId ?? null;
+    hwPhaseSec = 0;
+    hwKeyTriggers = [];
+  }
+
+  const label = String(hwCfg?.modeLabel || '').toLowerCase();
+  if (/\boff\b/.test(label)) {
+    previewRenderer.updateColors({});
+    return;
+  }
+
+  let prevNow = performance.now();
+  let lastDeviceFrameMs = 0;
+
+  animLoop = createBackgroundLoop((now) => {
+    const dt = Math.min(2.0, Math.max(0, (now - prevNow) / 1000));
+    prevNow = now;
+    hwPhaseSec += dt;
+
+    // Expire old key triggers
+    hwKeyTriggers = hwKeyTriggers.map(tr => ({ ...tr, ageSec: tr.ageSec + dt })).filter(tr => tr.ageSec < 2.0);
+
+    const colors = evaluateHardwarePreview(hwCfg, activeLayout, hwPhaseSec, buildHwPreviewOptions());
+    if (typeof document === 'undefined' || !document.hidden) {
+      previewRenderer.updateColors(colors);
+    }
+    if (usesSwingAnimationFallback(hwCfg) && manager.connected && now - lastDeviceFrameMs >= 75) {
+      lastDeviceFrameMs = now;
+      manager.setLeds(colors, activeLayout).catch((err) => {
+        logger.log(`Swing color sync error: ${err.message}`);
+      });
+    }
+  }, 33);
+}
+
+// Feed Sudoku / Trigger reactive HW preview modes from keyboard typing or clicking the preview keys
+document.addEventListener('keydown', (e) => {
+  if (currentTab !== 'hardware') return;
+  const hwState = hardwarePanel.getState();
+  if (!isHwReactiveLabel(hwState?.modeLabel)) return;
+  pushHwTriggerForNode(findNodeByKeyboardEvent(e, activeLayout));
+});
+
+document.getElementById('preview-frame')?.addEventListener('pointerdown', (e) => {
+  if (currentTab !== 'hardware') return;
+  const hwState = hardwarePanel.getState();
+  if (!isHwReactiveLabel(hwState?.modeLabel)) return;
+  const nodeGroup = e.target.closest?.('.led-node');
+  const nodeId = nodeGroup?.getAttribute('data-node-id');
+  if (!nodeId) return;
+  pushHwTriggerForNode(activeLayout.nodes.find(n => n.id === nodeId));
+});
 
 function pushCurrentSoftwareFrame(timeSec = 0) {
   const colors = evaluatePattern(activePattern, activeLayout, {
@@ -504,6 +859,7 @@ function updateConnectionUi() {
     deviceInfoEl.textContent = selectedDriver.sourceNote;
   }
   tweaksDrawer.render();
+  keyRemapper.render();
 }
 
 async function switchTab(tab, { syncHardware = true } = {}) {
@@ -527,6 +883,7 @@ async function switchTab(tab, { syncHardware = true } = {}) {
     stopAllLiveModes(false);
     stopAnimation();
     if (currentTab === 'custom') {
+      patternNameEl.textContent = 'Custom';
       const scaled = customPanel.getScaledColors();
       previewRenderer.updateColors(scaled);
       if (syncHardware && manager.connected) {
@@ -534,8 +891,10 @@ async function switchTab(tab, { syncHardware = true } = {}) {
         if (seq !== tabSwitchSeq || currentTab !== 'custom') return;
         manager.setLeds(scaled, activeLayout).catch((err) => logger.log(`Custom sync error: ${err.message}`));
       }
-    } else if (currentTab === 'hardware' && syncHardware) {
-      hardwarePanel.emitChange();
+    } else if (currentTab === 'hardware') {
+      const hwState = hardwarePanel.getState();
+      startHardwarePreviewLoop(hwState);
+      if (syncHardware && manager.connected) hardwarePanel.emitChange();
     }
   }
 }
@@ -551,10 +910,23 @@ driverSelect.addEventListener('change', async () => {
 });
 
 layoutSelect.addEventListener('change', () => {
-  activeLayout = getLayout(layoutSelect.value);
+  activeLayout = resolveLayoutWithZones(layoutSelect.value);
   saveSettings({ layoutId: activeLayout.id });
   applyActiveLayout();
 });
+
+zoneCountSlider?.addEventListener('input', () => {
+  updateActiveZoneCount(zoneCountSlider.value);
+});
+
+if (sidebarBroadenFilter) {
+  sidebarBroadenFilter.checked = broadenPickerFilter;
+  sidebarBroadenFilter.addEventListener('change', () => {
+    broadenPickerFilter = sidebarBroadenFilter.checked;
+    saveSettings({ broadenPickerFilter });
+    tweaksDrawer.render();
+  });
+}
 
 connectBtn.addEventListener('click', async () => {
   if (manager.connected) {
@@ -585,8 +957,23 @@ connectBtn.addEventListener('click', async () => {
 brightSlider.addEventListener('input', () => {
   brightVal.textContent = brightSlider.value;
   saveSettings({ brightness: Number(brightSlider.value) });
-  if (!anyLiveActive() && !activePattern.animated && currentTab === 'software') {
-    pushCurrentSoftwareFrame(0);
+  if (currentTab === 'software') {
+    if (!anyLiveActive()) {
+      if (!activePattern.animated) {
+        pushCurrentSoftwareFrame(0);
+      } else {
+        const previewColors = evaluatePattern(activePattern, activeLayout, {
+          brightness: Number(brightSlider.value) / 100,
+          timeSec: (performance.now() - animStartMs) / 1000
+        });
+        previewRenderer.updateColors(previewColors);
+      }
+    }
+  } else if (currentTab === 'custom') {
+    const scaled = customPanel.refreshBrightness();
+    previewRenderer.updateColors(scaled);
+  } else if (currentTab === 'hardware') {
+    hardwarePanel.setBrightnessFromPercent(Number(brightSlider.value));
   }
 });
 

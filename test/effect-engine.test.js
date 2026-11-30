@@ -2,13 +2,14 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LAYOUTS } from '../src/layouts/index.js';
+import { LAYOUTS, getLayout } from '../src/layouts/index.js';
 import {
   PATTERNS,
   PATTERN_CATEGORIES,
   evaluatePattern,
   samplePatternStops,
   generateCustomPreset,
+  evaluateHardwarePreview,
   GENERATOR_STYLES,
   GENERATOR_DIRECTIONS
 } from '../src/effects/index.js';
@@ -24,8 +25,8 @@ import { filterPatterns } from '../src/ui/software-panel.js';
 import { createBackgroundLoop, backgroundSleep } from '../src/core/bg-ticker.js';
 import { MemoryStorage } from './mocks/mock-hid.js';
 
-test('all 5 layouts have valid normalized bounds and unique ids', () => {
-  assert.equal(LAYOUTS.length, 5);
+test('all 8 layouts have valid normalized bounds and unique ids', () => {
+  assert.equal(LAYOUTS.length, 8);
   for (const layout of LAYOUTS) {
     assert.ok(layout.nodes.length >= 8);
     for (const node of layout.nodes) {
@@ -33,6 +34,12 @@ test('all 5 layouts have valid normalized bounds and unique ids', () => {
       assert.ok(node.ny >= 0 && node.ny <= 1, `${layout.id}:${node.id} ny out of bounds`);
     }
   }
+  const strip120 = getLayout('ledstrip', { zoneCount: 120 });
+  assert.equal(strip120.nodes.length, 120);
+  assert.equal(strip120.nodes[119].ledIndex, 119);
+  const pad48 = getLayout('mousepad', { zoneCount: 48 });
+  assert.equal(pad48.nodes.length, 48);
+  assert.equal(pad48.nodes[47].ledIndex, 47);
 });
 
 test('all patterns have unique ids/names across full catalog and valid category tabs', () => {
@@ -172,5 +179,66 @@ test('createBackgroundLoop takes over seamlessly when requestAnimationFrame stal
     loop.stop();
     globalThis.requestAnimationFrame = prevRaf;
     globalThis.cancelAnimationFrame = prevCancel;
+  }
+});
+
+test('evaluateHardwarePreview renders valid bounded MK1300 V2 animations for Tide, Meteor, Spin, Cross, and Sudoku', () => {
+  const kb = getLayout('ansi-60');
+  const sumRgb = (c) => (c?.r || 0) + (c?.g || 0) + (c?.b || 0);
+
+  // Off should stay black
+  const off = evaluateHardwarePreview({ modeLabel: 'Light Off', speed: 2, brightness: 4, colorMode: 0 }, kb, 1.0);
+  assert.equal(sumRgb(off.ESC), 0);
+
+  // Tide rises bottom-to-top from dark trough to full board crest and back
+  const tideTrough = evaluateHardwarePreview({ modeLabel: 'Tide', speed: 1, brightness: 4, colorMode: 1, colorHex: '#ff0040' }, kb, 0.0);
+  const tideRise = evaluateHardwarePreview({ modeLabel: 'Tide', speed: 1, brightness: 4, colorMode: 1, colorHex: '#ff0040' }, kb, 0.65);
+  const tideCrest = evaluateHardwarePreview({ modeLabel: 'Tide', speed: 1, brightness: 4, colorMode: 1, colorHex: '#ff0040' }, kb, 1.9);
+  assert.equal(sumRgb(tideTrough.ESC), 0);
+  assert.equal(sumRgb(tideTrough.SPACE), 0);
+  assert.ok(sumRgb(tideRise.SPACE) > sumRgb(tideRise.ESC), 'Tide rising must light bottom rows before top corners');
+  assert.ok(sumRgb(tideCrest.ESC) > 150 && sumRgb(tideCrest.SPACE) > 150, 'Tide crest should illuminate full keyboard');
+
+  // Meteor shoots short comets with pure dark space around unlit keys
+  const meteorFrame = evaluateHardwarePreview({ modeLabel: 'Meteor', speed: 2, brightness: 4, colorMode: 1, colorHex: '#ff0040' }, kb, 1.25);
+  const litKeys = Object.values(meteorFrame).filter(c => sumRgb(c) > 0).length;
+  const darkKeys = kb.nodes.length - litKeys;
+  assert.ok(litKeys > 0 && darkKeys > 10, `Meteor should leave dark background gaps (lit=${litKeys}, dark=${darkKeys})`);
+
+  // Spin breathes cleanly and switches color across breath cycles
+  const spinC0 = evaluateHardwarePreview({ modeLabel: 'Spin', speed: 2, brightness: 4, colorMode: 1, colorHex: '#ff0000' }, kb, 1.05);
+  const spinC1 = evaluateHardwarePreview({ modeLabel: 'Spin', speed: 2, brightness: 4, colorMode: 1, colorHex: '#ff0000' }, kb, 3.15);
+  assert.ok(sumRgb(spinC0.G) > 100 && sumRgb(spinC1.G) > 100);
+  assert.notDeepEqual(spinC0.G, spinC1.G, 'Spin should step to a new color on next breath cycle');
+
+  // Cross flows diagonally top-left -> bottom-right
+  const cross = evaluateHardwarePreview({ modeLabel: 'Cross', speed: 2, brightness: 4, colorMode: 1, colorHex: '#00ff88' }, kb, 0.4);
+  assert.notDeepEqual(cross.ESC, cross.ENTER);
+
+  // Sudoku splashes pressed key (J) and immediate neighbors while leaving far keys dark
+  const keyJ = kb.nodes.find(n => n.id === 'J');
+  const sudoku = evaluateHardwarePreview(
+    { modeLabel: 'Sudoku', speed: 2, brightness: 4, colorMode: 1, colorHex: '#00e5ff' },
+    kb,
+    0.5,
+    { triggers: [{ id: keyJ.id, nx: keyJ.nx, ny: keyJ.ny, ageSec: 0.1, hue: 190 }] }
+  );
+  assert.ok(sumRgb(sudoku.J) > 200);
+  assert.ok(sumRgb(sudoku.H) > 80 && sumRgb(sudoku.K) > 80 && sumRgb(sudoku.U) > 50, 'Sudoku should splash neighbor keys around J');
+  assert.equal(sumRgb(sudoku.ESC), 0, 'Sudoku localized splash should not light far ESC key');
+
+  // Sanity check across all layouts & representative labels
+  const sampleModes = ['Static', 'Breath', 'Swing', 'Spin', 'Stream', 'Bloom', 'Up-Down Wave', 'Cross', 'Rain', 'Meteor', 'Trigger Spread', 'Trigger Spread Reverse', 'Trigger Single', 'Sudoku', 'Tide', 'UserLight', 'Alpha Mod', 'Typing Heatmap', 'Reactive Line'];
+  for (const layout of LAYOUTS) {
+    for (const modeLabel of sampleModes) {
+      const frame = evaluateHardwarePreview({ modeLabel, speed: 2, brightness: 4, colorMode: 0, colorHex: 'multi' }, layout, 0.9);
+      assert.equal(Object.keys(frame).length, layout.nodes.length);
+      for (const node of layout.nodes) {
+        const c = frame[node.id];
+        for (const ch of ['r', 'g', 'b']) {
+          assert.ok(Number.isInteger(c[ch]) && c[ch] >= 0 && c[ch] <= 255);
+        }
+      }
+    }
   }
 });

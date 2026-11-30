@@ -7,6 +7,7 @@
   --card: #19191b;
   --raised: #232325;
   --tray: #0b0b0c;
+  --tray-accessory: #2d2e33;
   --hairline: rgba(237, 237, 237, 0.08);
   --hairline-strong: rgba(237, 237, 237, 0.16);
   --text: #ededed;
@@ -42,6 +43,7 @@
   --card: #fdfbf7;
   --raised: #efe9df;
   --tray: #111112;
+  --tray-accessory: #36373d;
   --hairline: rgba(31, 27, 22, 0.09);
   --hairline-strong: rgba(31, 27, 22, 0.18);
   --text: #1f1b16;
@@ -59,6 +61,7 @@
   --card: #ffffff;
   --raised: #f4f4f5;
   --tray: #111112;
+  --tray-accessory: #36373d;
   --hairline: rgba(23, 23, 23, 0.08);
   --hairline-strong: rgba(23, 23, 23, 0.16);
   --text: #171717;

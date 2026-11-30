@@ -2,7 +2,7 @@
 
 import { DriverRegistry } from '../core/driver-registry.js';
 import { VIRTUAL_DRIVER } from './virtual-driver.js';
-import { MK1300_V2_DRIVER } from './mk1300-v2.js';
+import { MK1300_V2_DRIVER } from './mk1300-v2.js?v=4';
 import { QMK_RAW_HID_DRIVER } from './qmk-raw-hid.js';
 import { WOOTING_DRIVER } from './wooting.js';
 import { EVISION_SONIX_DRIVER } from './evision-sonix.js';
@@ -13,10 +13,14 @@ import { ASUS_AURA_USB_DRIVER } from './asus-aura-usb.js';
 import { HYPERX_HID_DRIVER } from './hyperx-hid.js';
 import { STEELSERIES_HID_DRIVER } from './steelseries-hid.js';
 import { ROCCAT_HID_DRIVER } from './roccat-hid.js';
+import { RAZER_HID_DRIVER } from './razer-hid.js';
+import { SINOWEALTH_HID_DRIVER } from './sinowealth-hid.js';
 
 export const DRIVERS = Object.freeze([
   MK1300_V2_DRIVER,
   QMK_RAW_HID_DRIVER,
+  RAZER_HID_DRIVER,
+  SINOWEALTH_HID_DRIVER,
   WOOTING_DRIVER,
   EVISION_SONIX_DRIVER,
   LOGITECH_HIDPP_DRIVER,
@@ -45,5 +49,7 @@ export {
   ASUS_AURA_USB_DRIVER,
   HYPERX_HID_DRIVER,
   STEELSERIES_HID_DRIVER,
-  ROCCAT_HID_DRIVER
+  ROCCAT_HID_DRIVER,
+  RAZER_HID_DRIVER,
+  SINOWEALTH_HID_DRIVER
 };

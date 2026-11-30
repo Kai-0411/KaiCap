@@ -34,9 +34,14 @@ export const QMK_RAW_HID_DRIVER = defineDriver({
   defaultLayoutId: 'ansi-tkl-87',
   filters: [
     { usagePage: 0xff60, usage: 0x61 },
-    { vendorId: 0x3434, usagePage: 0xff60, usage: 0x61 },
-    { vendorId: 0x2e8a, usagePage: 0xff60, usage: 0x61 },
-    { vendorId: 0x20a0, usagePage: 0xff60, usage: 0x61 }
+    { usagePage: 0xff60 },
+    { vendorId: 0x3434, usagePage: 0xff60, usage: 0x61 }, // Keychron
+    { vendorId: 0x2e8a, usagePage: 0xff60, usage: 0x61 }, // RP2040 QMK
+    { vendorId: 0x20a0, usagePage: 0xff60, usage: 0x61 }, // QMK / Claymore
+    { vendorId: 0xfeed, usagePage: 0xff60, usage: 0x61 }, // QMK default
+    { vendorId: 0x320f, usagePage: 0xff60, usage: 0x61 }, // Glorious / MonsGeek / Akko
+    { vendorId: 0x19f5, usagePage: 0xff60, usage: 0x61 }, // NuPhy / OEM QMK
+    { vendorId: 0x04d8, usagePage: 0xff60, usage: 0x61 }
   ],
   defaultTransport: {
     usagePage: 0xff60,

@@ -3,6 +3,7 @@
 import { DeviceUnsupportedError, HidTransportError } from './errors.js';
 import { WebHIDTransport, inspectDeviceCollections } from './hid-transport.js';
 import { TweakStore } from './tweaks-store.js';
+import { remapFrameForDevice, buildSlotProbeFrame } from './key-remap.js';
 
 const DEFAULT_HID = (() => {
   try {
@@ -103,6 +104,12 @@ export class DeviceManager {
     return devices.find(d =>
       Array.isArray(d.collections) &&
       d.collections.some(c => c.usagePage === targetPage && (targetUsage === undefined || c.usage === targetUsage))
+    ) || devices.find(d =>
+      Array.isArray(d.collections) &&
+      d.collections.some(c => c.usagePage === targetPage)
+    ) || devices.find(d =>
+      Array.isArray(d.collections) &&
+      d.collections.some(c => c.usagePage >= 0xff00 && ((c.outputReports?.length || 0) > 0 || (c.featureReports?.length || 0) > 0))
     ) || devices[0];
   }
 
@@ -131,10 +138,40 @@ export class DeviceManager {
     return this.transport.config;
   }
 
+  getKeyMap(layoutId) {
+    if (!this.activeDevice || !layoutId) return {};
+    return this.tweakStore.getKeyMap(this.activeDevice.vendorId, this.activeDevice.productId, layoutId);
+  }
+
+  setKeyMap(layoutId, keyMap) {
+    if (!this.activeDevice || !layoutId) return {};
+    const updated = this.tweakStore.setKeyMap(this.activeDevice.vendorId, this.activeDevice.productId, layoutId, keyMap);
+    return updated.keyMaps?.[layoutId] || {};
+  }
+
   async setLeds(colorsById, layout) {
     if (!this.connected || !this.activeDriver?.setLeds) return;
     const ctx = this._buildContext();
-    await this.activeDriver.setLeds(colorsById, layout, ctx);
+    const activeKeyMap = this.activeDevice
+      ? (ctx.rawTweaks?.keyMaps?.[layout?.id] || null)
+      : null;
+    const { colorsById: targetColors, layout: targetLayout } = remapFrameForDevice(
+      colorsById,
+      layout,
+      activeKeyMap,
+      this.activeDriver
+    );
+    await this.activeDriver.setLeds(targetColors, targetLayout, ctx);
+  }
+
+  /**
+   * Pulse a single raw physical hardware slot index, bypassing any custom key remap.
+   */
+  async probeHardwareSlot(slotIndex, color, layout) {
+    if (!this.connected || !this.activeDriver?.setLeds) return;
+    const ctx = this._buildContext();
+    const { colorsById, layout: probeLayout } = buildSlotProbeFrame(slotIndex, color, layout, this.activeDriver);
+    await this.activeDriver.setLeds(colorsById, probeLayout, ctx);
   }
 
   async setHardwareMode(modeConfig) {

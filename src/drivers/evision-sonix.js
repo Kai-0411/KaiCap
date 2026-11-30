@@ -2,11 +2,35 @@
 // Ported from OpenRGB Controllers/EVisionKeyboardController (GPL-2.0-or-later)
 
 import { defineDriver } from './driver-interface.js';
-import { mapChannelTuple } from '../core/color-codec.js';
+import { mapChannelTuple, hexToRgb } from '../core/color-codec.js';
 
 const EVISION_CMD_BEGIN = 0x01;
 const EVISION_CMD_END = 0x02;
+const EVISION_CMD_SET_PARAMETER = 0x06;
 const EVISION_CMD_COLOR = 0x11;
+const EVISION_SPEED_BY_STEP = [5, 4, 3, 1, 0];
+
+const EVISION_HW_MODES = [
+  { id: 0x06, label: 'Static' },
+  { id: 0x05, label: 'Breathing' },
+  { id: 0x04, label: 'Spectrum Cycle' },
+  { id: 0x01, label: 'Color Wave (Short)' },
+  { id: 0x02, label: 'Color Wave (Long)' },
+  { id: 0x03, label: 'Color Wheel' },
+  { id: 0x07, label: 'Reactive' },
+  { id: 0x08, label: 'Reactive Ripple' },
+  { id: 0x09, label: 'Reactive Line' },
+  { id: 0x0a, label: 'Starlight' },
+  { id: 0x0f, label: 'Starlight (Slow)' },
+  { id: 0x0b, label: 'Blooming' },
+  { id: 0x0c, label: 'Vertical Rainbow' },
+  { id: 0x0d, label: 'Hurricane' },
+  { id: 0x0e, label: 'Accumulate' },
+  { id: 0x10, label: 'Visor' },
+  { id: 0x11, label: 'Surmount' },
+  { id: 0x12, label: 'Rainbow Circle' },
+  { id: 0x14, label: 'Custom (Per-LED)' }
+];
 
 /**
  * Compute 16-bit LE additive checksum across bytes [2..62] of the 63-byte body
@@ -53,7 +77,7 @@ export const EVISION_SONIX_DRIVER = defineDriver({
   capabilities: {
     softwareSync: true,
     customPainter: true,
-    hardwareModes: []
+    hardwareModes: EVISION_HW_MODES
   },
 
   async connect(ctx) {
@@ -90,5 +114,33 @@ export const EVISION_SONIX_DRIVER = defineDriver({
       }
       await ctx.transport.sendRaw(buildEvisionPacket(EVISION_CMD_END));
     });
+  },
+
+  async setHardwareMode(cfg, ctx) {
+    const mode = Number(cfg.modeId ?? 0x06) & 0xff;
+    const brightness = Math.max(0, Math.min(4, Math.round(Number(cfg.brightness ?? 4))));
+    const speedIdx = Math.max(0, Math.min(4, Math.round(Number(cfg.speed ?? 2))));
+    const speed = EVISION_SPEED_BY_STEP[speedIdx] ?? 3;
+    const direction = Number(cfg.direction ?? 0) & 0xff;
+    const randomFlag = cfg.colorHex === 'multi' ? 1 : 0;
+    const rgb = cfg.colorHex && cfg.colorHex !== 'multi'
+      ? hexToRgb(cfg.colorHex)
+      : { r: 59, g: 130, b: 246 };
+    const [c0, c1, c2] = mapChannelTuple(rgb.r, rgb.g, rgb.b, ctx.tweaks.colorOrder);
+
+    await ctx.transport.send(buildEvisionPacket(EVISION_CMD_SET_PARAMETER, [
+      8,
+      0x00,
+      0x00,
+      0x00,
+      mode,
+      brightness,
+      speed,
+      direction,
+      randomFlag,
+      c0,
+      c1,
+      c2
+    ]));
   }
 });
