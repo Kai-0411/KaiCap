@@ -18,7 +18,7 @@ import {
 } from './core/key-remap.js';
 import { initSoftwarePanel } from './ui/software-panel.js?v=2';
 import { initHardwarePanel } from './ui/hardware-panel.js?v=4';
-import { initCustomPanel } from './ui/custom-panel.js?v=2';
+import { initCustomPanel } from './ui/custom-panel.js?v=7';
 import { initAudioVisualizer } from './ui/audio-viz.js';
 import { initScreenAmbilight } from './ui/screen-ambilight.js';
 import { initTypingReactive, findNodeByKeyboardEvent } from './ui/typing-reactive.js';
@@ -323,6 +323,9 @@ const customPanel = initCustomPanel({
   selectCountEl: document.getElementById('custom-select-count'),
   colorPicker: document.getElementById('custom-color-picker'),
   swatchesEl: document.getElementById('custom-swatches'),
+  paintBrightSlider: document.getElementById('custom-paint-bright'),
+  paintBrightVal: document.getElementById('custom-paint-bright-val'),
+  paintBrightPreview: document.getElementById('custom-paint-preview'),
   fillBtn: document.getElementById('custom-fill'),
   importSyncBtn: document.getElementById('custom-import'),
   clearBtn: document.getElementById('custom-clear'),
@@ -344,17 +347,27 @@ const customPanel = initCustomPanel({
   profileExportBtn: document.getElementById('profile-export'),
   profileImportInput: document.getElementById('profile-import'),
   profileListEl: document.getElementById('profile-list'),
+  animAddBtn: document.getElementById('anim-add-frame'),
+  animDupBtn: document.getElementById('anim-dup-frame'),
+  animDelBtn: document.getElementById('anim-del-frame'),
+  animPlayBtn: document.getElementById('anim-play-btn'),
+  animFpsSlider: document.getElementById('anim-fps-slider'),
+  animFpsVal: document.getElementById('anim-fps-val'),
+  animFrameBrightSlider: document.getElementById('anim-frame-bright'),
+  animFrameBrightVal: document.getElementById('anim-frame-bright-val'),
+  animFrameMeta: document.getElementById('anim-frame-meta'),
+  animFramesStrip: document.getElementById('anim-frames-strip'),
   getLayout: () => activeLayout,
   getSyncColors: () => evaluatePattern(activePattern, activeLayout, {
     brightness: 1,
     timeSec: 0
   }),
   getMasterBrightness: () => Number(brightSlider.value) / 100,
-  onPushColors: async (colorsById) => {
-    previewRenderer.updateColors(colorsById);
+  onPushColors: async (hwColors, previewColors = hwColors) => {
+    previewRenderer.updateColors(previewColors);
     if (manager.connected) {
       try {
-        await manager.setLeds(colorsById, activeLayout);
+        await manager.setLeds(hwColors, activeLayout);
       } catch (err) {
         logger.log(`LED sync failed: ${err.message}`);
       }
@@ -491,6 +504,10 @@ function saveActiveKeyMap(nextMap, layoutId = activeLayout.id) {
 }
 
 function restoreActiveLighting() {
+  if (currentTab !== 'custom') {
+    customPanel?.stopAnimation();
+  }
+
   if (currentTab === 'software') {
     if (!anyLiveActive()) startOrApplySoftwarePattern();
   } else if (currentTab === 'custom') {
@@ -679,6 +696,10 @@ function applyActiveLayout() {
   keyRemapper.render();
   const unitLabel = activeLayout.kind === 'keyboard' ? 'keys' : (activeLayout.kind === 'ledstrip' ? 'LEDs' : 'zones');
   driverSpecMeta.textContent = `${activeLayout.nodes.length} ${unitLabel}`;
+  if (currentTab !== 'custom') {
+    customPanel?.stopAnimation();
+  }
+
   if (currentTab === 'software') {
     if (!anyLiveActive()) startOrApplySoftwarePattern();
   } else if (currentTab === 'custom') {
@@ -875,6 +896,10 @@ async function switchTab(tab, { syncHardware = true } = {}) {
   document.getElementById('hardware-panel').classList.toggle('active', currentTab === 'hardware');
   document.getElementById('custom-panel').classList.toggle('active', currentTab === 'custom');
 
+  if (currentTab !== 'custom') {
+    customPanel?.stopAnimation();
+  }
+
   if (currentTab === 'software') {
     if (syncHardware) await ensureUserLightSlot();
     if (seq !== tabSwitchSeq || currentTab !== 'software') return;
@@ -957,6 +982,10 @@ connectBtn.addEventListener('click', async () => {
 brightSlider.addEventListener('input', () => {
   brightVal.textContent = brightSlider.value;
   saveSettings({ brightness: Number(brightSlider.value) });
+  if (currentTab !== 'custom') {
+    customPanel?.stopAnimation();
+  }
+
   if (currentTab === 'software') {
     if (!anyLiveActive()) {
       if (!activePattern.animated) {

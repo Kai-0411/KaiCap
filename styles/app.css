@@ -1215,6 +1215,53 @@ dialog.remap-dialog {
   overflow-x: auto;
 }
 
+.anim-frames-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.anim-frame-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--raised);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.anim-frame-pill.active {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--accent-soft, rgba(249, 115, 22, 0.14));
+}
+
+.anim-frame-pill.dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.anim-frame-pill.drag-over {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35);
+}
+
+.anim-frame-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
 .dialog-foot {
   display: flex;
   align-items: center;

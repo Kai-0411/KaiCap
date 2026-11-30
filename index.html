@@ -7,7 +7,7 @@
   <title>Kaicap — Multi-Device WebHID RGB Hub</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles/tokens.css?v=3">
-  <link rel="stylesheet" href="./styles/app.css?v=7">
+  <link rel="stylesheet" href="./styles/app.css?v=9">
 </head>
 
 <body>
@@ -366,6 +366,16 @@
                 <button type="button" class="swatch" data-color="#000000" style="background:#000000" title="Off"></button>
               </div>
             </div>
+            <div style="margin-top:8px; max-width:220px">
+              <div class="section-header">
+                <div class="toggle-help-row" style="margin-top:0">
+                  <label class="field-label" for="custom-paint-bright">Paint brightness</label>
+                  <span id="custom-paint-preview" class="anim-frame-dot" style="width:12px; height:12px; background:#3b82f6"></span>
+                </div>
+                <span class="section-meta"><span id="custom-paint-bright-val">100</span>%</span>
+              </div>
+              <input type="range" id="custom-paint-bright" class="range-input" min="5" max="100" value="100" step="5">
+            </div>
           </div>
 
           <div class="custom-toolbar-col">
@@ -390,6 +400,48 @@
               <button id="custom-push" class="btn btn-primary btn-sm" type="button">Push to device</button>
             </div>
           </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom:8px">
+            <div class="toggle-help-row" style="margin-top:0">
+              <span class="field-label">Frame-by-Frame Animator</span>
+              <button type="button" id="anim-help-btn" class="help-tip-btn" interestfor="anim-help" popovertarget="anim-help" popovertargetaction="show" aria-label="How to create a custom moving animation">?</button>
+              <div id="anim-help" popover="hint" class="help-tip-box">
+                <p class="help-tip-title">Create custom moving animations (e.g. Snake)</p>
+                <ol class="help-tip-steps">
+                  <li>Paint keys on <strong>Frame 1</strong> (e.g. top-left keys).</li>
+                  <li>Click <strong>+ Duplicate</strong> (or <strong>+ Blank</strong>) to add Frame 2 and paint the next step.</li>
+                  <li>Repeat for each step, set <strong>FPS</strong> speed, and click <strong>Play</strong> — it loops on any supported keyboard!</li>
+                </ol>
+                <p class="help-tip-note">Tip: drag and drop any frame pill (<code>F1</code>, <code>F2</code>...) to move it to 1st or in between.</p>
+              </div>
+            </div>
+            <span class="section-meta" id="anim-frame-meta">Frame 1 / 1</span>
+          </div>
+          <div class="custom-push-row" style="margin-bottom:10px">
+            <div class="custom-actions">
+              <button id="anim-add-frame" class="btn btn-secondary btn-sm" type="button">+ Blank</button>
+              <button id="anim-dup-frame" class="btn btn-secondary btn-sm" type="button">+ Duplicate</button>
+              <button id="anim-del-frame" class="btn btn-secondary btn-sm" type="button">Delete</button>
+              <button id="anim-play-btn" class="btn btn-primary btn-sm" type="button">Play</button>
+            </div>
+            <div style="width:140px">
+              <div class="section-header">
+                <label class="field-label" for="anim-fps-slider">Speed</label>
+                <span class="section-meta"><span id="anim-fps-val">6</span> FPS</span>
+              </div>
+              <input type="range" id="anim-fps-slider" class="range-input" min="1" max="20" value="6" step="1">
+            </div>
+            <div style="width:150px">
+              <div class="section-header">
+                <label class="field-label" for="anim-frame-bright">Frame brightness</label>
+                <span class="section-meta"><span id="anim-frame-bright-val">100</span>%</span>
+              </div>
+              <input type="range" id="anim-frame-bright" class="range-input" min="0" max="100" value="100" step="5">
+            </div>
+          </div>
+          <div id="anim-frames-strip" class="anim-frames-strip"></div>
         </div>
 
         <div class="card">
@@ -682,7 +734,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./src/app.js?v=20"></script>
+  <script type="module" src="./src/app.js?v=25"></script>
 </body>
 
 </html>

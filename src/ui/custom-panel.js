@@ -2,6 +2,7 @@
 
 import { hexToRgb, rgbToHex, clampByte } from '../core/color-codec.js';
 import { loadProfiles, saveProfiles, applyProfileToLayout } from '../core/storage.js';
+import { createBackgroundLoop } from '../core/bg-ticker.js';
 import { generateCustomPreset, GENERATOR_STYLES, GENERATOR_DIRECTIONS } from '../effects/index.js';
 import { DeviceRenderer } from './device-renderer.js?v=5';
 
@@ -37,6 +38,9 @@ export function initCustomPanel({
   selectCountEl,
   colorPicker,
   swatchesEl,
+  paintBrightSlider,
+  paintBrightVal,
+  paintBrightPreview,
   fillBtn,
   importSyncBtn,
   clearBtn,
@@ -58,16 +62,52 @@ export function initCustomPanel({
   profileExportBtn,
   profileImportInput,
   profileListEl,
+  animAddBtn,
+  animDupBtn,
+  animDelBtn,
+  animPlayBtn,
+  animFpsSlider,
+  animFpsVal,
+  animFrameBrightSlider,
+  animFrameBrightVal,
+  animFrameMeta,
+  animFramesStrip,
   getLayout,
   getSyncColors,
   getMasterBrightness = null,
   onPushColors,
   onLog
 }) {
-  let colorsById = {};
+  let frames = [{}];
+  let frameBrightness = [100];
+  let activeFrameIdx = 0;
+  let colorsById = frames[0];
   let undoStack = [];
-  let paintColor = hexToRgb(colorPicker.value);
+  let basePaintColor = hexToRgb(colorPicker.value);
+  let paintColor = { ...basePaintColor };
   let lastSeed = Date.now();
+  let animLoop = null;
+  let animPlaying = false;
+  let dragFromIdx = null;
+
+  function perceptualScale(pct, gamma = 2.0) {
+    const norm = Math.max(0, Math.min(1, Number(pct) / 100));
+    if (norm <= 0) return 0;
+    return Math.pow(norm, gamma);
+  }
+
+  function updatePaintColorFromBase() {
+    const pct = Number(paintBrightSlider?.value ?? 100);
+    const scale = perceptualScale(pct, 1.6);
+    paintColor = {
+      r: basePaintColor.r > 0 ? Math.max(1, clampByte(basePaintColor.r * scale)) : 0,
+      g: basePaintColor.g > 0 ? Math.max(1, clampByte(basePaintColor.g * scale)) : 0,
+      b: basePaintColor.b > 0 ? Math.max(1, clampByte(basePaintColor.b * scale)) : 0
+    };
+    if (paintBrightPreview) {
+      paintBrightPreview.style.backgroundColor = `rgb(${paintColor.r}, ${paintColor.g}, ${paintColor.b})`;
+    }
+  }
 
   const renderer = new DeviceRenderer(stageEl, {
     mode: 'painter',
@@ -83,7 +123,12 @@ export function initCustomPanel({
     onPickColor: (id) => {
       const c = colorsById[id];
       if (!c) return;
-      paintColor = { ...c };
+      basePaintColor = { ...c };
+      if (paintBrightSlider && paintBrightVal) {
+        paintBrightSlider.value = '100';
+        paintBrightVal.textContent = '100';
+      }
+      updatePaintColorFromBase();
       colorPicker.value = rgbToHex(c.r, c.g, c.b);
       highlightSwatches();
       onLog(`Sampled ${id}: ${colorPicker.value.toUpperCase()}`);
@@ -95,9 +140,150 @@ export function initCustomPanel({
     if (undoStack.length > 30) undoStack.shift();
   }
 
-  function getScaledColors() {
+  function syncActiveFrameRef() {
+    frames[activeFrameIdx] = colorsById;
+  }
+
+  function pickFramePreviewColor(frameObj) {
+    for (const c of Object.values(frameObj || {})) {
+      if (c && (c.r > 15 || c.g > 15 || c.b > 15)) {
+        return `rgb(${c.r},${c.g},${c.b})`;
+      }
+    }
+    return '#1d1d20';
+  }
+
+  function renderFramesStrip() {
+    if (animFrameMeta) {
+      animFrameMeta.textContent = `Frame ${activeFrameIdx + 1} / ${frames.length}`;
+    }
+    if (animDelBtn) {
+      animDelBtn.disabled = frames.length <= 1;
+    }
+    if (animPlayBtn) {
+      animPlayBtn.textContent = animPlaying ? 'Stop' : 'Play';
+      animPlayBtn.disabled = frames.length <= 1 && !animPlaying;
+    }
+    if (!animFramesStrip) return;
+    animFramesStrip.innerHTML = '';
+    frames.forEach((f, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.draggable = true;
+      btn.className = `anim-frame-pill${idx === activeFrameIdx ? ' active' : ''}`;
+      const dot = document.createElement('span');
+      dot.className = 'anim-frame-dot';
+      dot.style.backgroundColor = pickFramePreviewColor(f);
+      const label = document.createElement('span');
+      label.textContent = `F${idx + 1}`;
+      btn.appendChild(dot);
+      btn.appendChild(label);
+      btn.addEventListener('click', () => {
+        selectFrame(idx);
+      });
+      btn.addEventListener('dragstart', (e) => {
+        dragFromIdx = idx;
+        btn.classList.add('dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(idx));
+        }
+      });
+      btn.addEventListener('dragover', (e) => {
+        if (dragFromIdx === null || dragFromIdx === idx) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        btn.classList.add('drag-over');
+      });
+      btn.addEventListener('dragleave', () => {
+        btn.classList.remove('drag-over');
+      });
+      btn.addEventListener('drop', (e) => {
+        e.preventDefault();
+        btn.classList.remove('drag-over');
+        const from = dragFromIdx;
+        dragFromIdx = null;
+        if (from === null || from === idx || from < 0 || from >= frames.length) return;
+        stopAnimation();
+        const activeRef = frames[activeFrameIdx];
+        const [moved] = frames.splice(from, 1);
+        const [movedBr] = frameBrightness.splice(from, 1);
+        frames.splice(idx, 0, moved);
+        frameBrightness.splice(idx, 0, movedBr ?? 100);
+        const nextActive = frames.indexOf(activeRef);
+        selectFrame(nextActive >= 0 ? nextActive : idx);
+      });
+      btn.addEventListener('dragend', () => {
+        dragFromIdx = null;
+        animFramesStrip.querySelectorAll('.anim-frame-pill').forEach((el) => {
+          el.classList.remove('dragging', 'drag-over');
+        });
+      });
+      animFramesStrip.appendChild(btn);
+    });
+  }
+
+  function syncFrameBrightUi() {
+    const br = Number(frameBrightness[activeFrameIdx] ?? 100);
+    if (animFrameBrightSlider) animFrameBrightSlider.value = String(br);
+    if (animFrameBrightVal) animFrameBrightVal.textContent = String(br);
+  }
+
+  function selectFrame(idx, { push = true } = {}) {
+    if (idx < 0 || idx >= frames.length) return;
+    activeFrameIdx = idx;
+    colorsById = frames[activeFrameIdx];
+    syncFrameBrightUi();
+    renderer.updateColors(getScaledColors());
+    renderFramesStrip();
+    if (push && autoPushCheck.checked && !animPlaying) pushNow();
+  }
+
+  function stopAnimation() {
+    if (animLoop) {
+      animLoop.stop();
+      animLoop = null;
+    }
+    if (animPlaying) {
+      animPlaying = false;
+      renderFramesStrip();
+    }
+  }
+
+  function startAnimation() {
+    stopAnimation();
+    if (frames.length <= 1) {
+      onLog('Add at least 2 frames to play a custom animation');
+      return;
+    }
+    animPlaying = true;
+    renderFramesStrip();
+    const fps = Math.max(1, Math.min(20, Number(animFpsSlider?.value || 6)));
+    const intervalMs = Math.max(40, Math.round(1000 / fps));
+    let lastTick = 0;
+
+    animLoop = createBackgroundLoop((now) => {
+      if (!animPlaying || frames.length <= 1) return;
+      if (now - lastTick < intervalMs) return;
+      lastTick = now;
+      const nextIdx = (activeFrameIdx + 1) % frames.length;
+      activeFrameIdx = nextIdx;
+      colorsById = frames[activeFrameIdx];
+      const hwScaled = getScaledColors({ gamma: 2.0 });
+      const screenScaled = getScaledColors({ gamma: 1.0 });
+      if (typeof document === 'undefined' || !document.hidden) {
+        syncFrameBrightUi();
+        renderer.updateColors(screenScaled);
+        renderFramesStrip();
+      }
+      onPushColors(hwScaled, screenScaled);
+    }, 33);
+  }
+
+  function getScaledColors({ gamma = 1.0 } = {}) {
     const masterScale = typeof getMasterBrightness === 'function' ? Number(getMasterBrightness()) : 1;
-    const scale = (Number(brightSlider.value) / 100) * Math.max(0, Math.min(1, masterScale));
+    const frameScale = perceptualScale(frameBrightness[activeFrameIdx] ?? 100, gamma);
+    const scale = (Number(brightSlider.value) / 100) * frameScale * Math.max(0, Math.min(1, masterScale));
     const out = {};
     for (const node of getLayout().nodes) {
       const c = colorsById[node.id] || { r: 0, g: 0, b: 0 };
@@ -111,7 +297,7 @@ export function initCustomPanel({
   }
 
   function pushNow() {
-    onPushColors(getScaledColors());
+    onPushColors(getScaledColors({ gamma: 2.0 }), getScaledColors({ gamma: 1.0 }));
   }
 
   function highlightSwatches() {
@@ -143,14 +329,18 @@ export function initCustomPanel({
   }
 
   function setLayout(layout) {
-    const next = {};
-    for (const node of layout.nodes) {
-      next[node.id] = colorsById[node.id] ? { ...colorsById[node.id] } : { r: 0, g: 0, b: 0 };
-    }
-    colorsById = next;
+    frames = frames.map((f) => {
+      const next = {};
+      for (const node of layout.nodes) {
+        next[node.id] = f[node.id] ? { ...f[node.id] } : { r: 0, g: 0, b: 0 };
+      }
+      return next;
+    });
+    colorsById = frames[activeFrameIdx] || frames[0];
     renderer.setLayout(layout);
     renderer.updateColors(getScaledColors());
     renderZoneChips();
+    renderFramesStrip();
   }
 
   function formatOptionLabel(val) {
@@ -182,7 +372,9 @@ export function initCustomPanel({
       direction: genDirSelect.value,
       seed
     });
+    syncActiveFrameRef();
     renderer.updateColors(getScaledColors());
+    renderFramesStrip();
     if (autoPushCheck.checked) pushNow();
   }
 
@@ -238,11 +430,31 @@ export function initCustomPanel({
       item.appendChild(del);
 
       item.addEventListener('click', () => {
+        stopAnimation();
         pushUndo();
-        colorsById = applyProfileToLayout(p, getLayout());
+        if (Array.isArray(p.frames) && p.frames.length > 0) {
+          const layout = getLayout();
+          frames = p.frames.map(f => applyProfileToLayout({ ...p, colorsById: f }, layout));
+          frameBrightness = Array.isArray(p.frameBrightness) && p.frameBrightness.length === frames.length
+            ? p.frameBrightness.map(v => Number(v ?? 100))
+            : frames.map(() => 100);
+          activeFrameIdx = 0;
+          colorsById = frames[0];
+          if (p.animFps && animFpsSlider && animFpsVal) {
+            animFpsSlider.value = String(p.animFps);
+            animFpsVal.textContent = String(p.animFps);
+          }
+        } else {
+          colorsById = applyProfileToLayout(p, getLayout());
+          frames = [colorsById];
+          frameBrightness = [100];
+          activeFrameIdx = 0;
+        }
+        syncFrameBrightUi();
         renderer.updateColors(getScaledColors());
+        renderFramesStrip();
         if (autoPushCheck.checked) pushNow();
-        onLog(`Loaded profile: ${p.name}`);
+        onLog(`Loaded profile: ${p.name}${frames.length > 1 ? ` (${frames.length} frames)` : ''}`);
       });
 
       profileListEl.appendChild(item);
@@ -250,7 +462,8 @@ export function initCustomPanel({
   }
 
   colorPicker.addEventListener('input', () => {
-    paintColor = hexToRgb(colorPicker.value);
+    basePaintColor = hexToRgb(colorPicker.value);
+    updatePaintColorFromBase();
     highlightSwatches();
   });
 
@@ -258,8 +471,14 @@ export function initCustomPanel({
     const sw = e.target.closest('.swatch');
     if (!sw) return;
     colorPicker.value = sw.dataset.color;
-    paintColor = hexToRgb(sw.dataset.color);
+    basePaintColor = hexToRgb(sw.dataset.color);
+    updatePaintColorFromBase();
     highlightSwatches();
+  });
+
+  paintBrightSlider?.addEventListener('input', () => {
+    if (paintBrightVal) paintBrightVal.textContent = paintBrightSlider.value;
+    updatePaintColorFromBase();
   });
 
   fillBtn.addEventListener('click', () => {
@@ -290,8 +509,55 @@ export function initCustomPanel({
   undoBtn.addEventListener('click', () => {
     if (undoStack.length === 0) return;
     colorsById = undoStack.pop();
+    syncActiveFrameRef();
     renderer.updateColors(getScaledColors());
+    renderFramesStrip();
     if (autoPushCheck.checked) pushNow();
+  });
+
+  animAddBtn?.addEventListener('click', () => {
+    stopAnimation();
+    const blank = {};
+    for (const node of getLayout().nodes) blank[node.id] = { r: 0, g: 0, b: 0 };
+    frames.splice(activeFrameIdx + 1, 0, blank);
+    frameBrightness.splice(activeFrameIdx + 1, 0, 100);
+    selectFrame(activeFrameIdx + 1);
+  });
+
+  animDupBtn?.addEventListener('click', () => {
+    stopAnimation();
+    const copy = JSON.parse(JSON.stringify(colorsById));
+    frames.splice(activeFrameIdx + 1, 0, copy);
+    frameBrightness.splice(activeFrameIdx + 1, 0, Number(frameBrightness[activeFrameIdx] ?? 100));
+    selectFrame(activeFrameIdx + 1);
+  });
+
+  animDelBtn?.addEventListener('click', () => {
+    if (frames.length <= 1) return;
+    stopAnimation();
+    frames.splice(activeFrameIdx, 1);
+    frameBrightness.splice(activeFrameIdx, 1);
+    const nextIdx = Math.min(activeFrameIdx, frames.length - 1);
+    selectFrame(nextIdx);
+  });
+
+  animFrameBrightSlider?.addEventListener('input', () => {
+    const val = Number(animFrameBrightSlider.value);
+    frameBrightness[activeFrameIdx] = val;
+    if (animFrameBrightVal) animFrameBrightVal.textContent = String(val);
+    const screenScaled = getScaledColors({ gamma: 1.0 });
+    renderer.updateColors(screenScaled);
+    if (autoPushCheck.checked && !animPlaying) onPushColors(getScaledColors({ gamma: 2.0 }), screenScaled);
+  });
+
+  animPlayBtn?.addEventListener('click', () => {
+    if (animPlaying) stopAnimation();
+    else startAnimation();
+  });
+
+  animFpsSlider?.addEventListener('input', () => {
+    if (animFpsVal) animFpsVal.textContent = animFpsSlider.value;
+    if (animPlaying) startAnimation();
   });
 
   brightSlider.addEventListener('input', () => {
@@ -320,11 +586,14 @@ export function initCustomPanel({
     const name = profileNameInput.value.trim() || `Preset ${new Date().toLocaleTimeString()}`;
     const layout = getLayout();
     const profile = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       name,
       layoutId: layout.id,
       deviceKind: layout.kind,
       colorsById: JSON.parse(JSON.stringify(colorsById)),
+      frames: frames.length > 1 ? JSON.parse(JSON.stringify(frames)) : undefined,
+      frameBrightness: frames.length > 1 ? [...frameBrightness] : undefined,
+      animFps: frames.length > 1 ? Number(animFpsSlider?.value || 6) : undefined,
       nodesSnapshot: layout.nodes.map(n => ({ nx: n.nx, ny: n.ny, color: colorsById[n.id] || { r: 0, g: 0, b: 0 } })),
       createdAt: Date.now()
     };
@@ -339,10 +608,13 @@ export function initCustomPanel({
   profileExportBtn.addEventListener('click', () => {
     const layout = getLayout();
     const data = JSON.stringify({
-      schemaVersion: 2,
+      schemaVersion: 3,
       layoutId: layout.id,
       deviceKind: layout.kind,
-      colorsById
+      colorsById,
+      frames: frames.length > 1 ? frames : undefined,
+      frameBrightness: frames.length > 1 ? frameBrightness : undefined,
+      animFps: frames.length > 1 ? Number(animFpsSlider?.value || 6) : undefined
     }, null, 2);
     const blob = new Blob([data], { type: 'application/json' });
     const a = document.createElement('a');
@@ -357,9 +629,29 @@ export function initCustomPanel({
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
+      stopAnimation();
       pushUndo();
-      colorsById = applyProfileToLayout(parsed, getLayout());
+      if (Array.isArray(parsed.frames) && parsed.frames.length > 0) {
+        const layout = getLayout();
+        frames = parsed.frames.map(f => applyProfileToLayout({ ...parsed, colorsById: f }, layout));
+        frameBrightness = Array.isArray(parsed.frameBrightness) && parsed.frameBrightness.length === frames.length
+          ? parsed.frameBrightness.map(v => Number(v ?? 100))
+          : frames.map(() => 100);
+        activeFrameIdx = 0;
+        colorsById = frames[0];
+        if (parsed.animFps && animFpsSlider && animFpsVal) {
+          animFpsSlider.value = String(parsed.animFps);
+          animFpsVal.textContent = String(parsed.animFps);
+        }
+      } else {
+        colorsById = applyProfileToLayout(parsed, getLayout());
+        frames = [colorsById];
+        frameBrightness = [100];
+        activeFrameIdx = 0;
+      }
+      syncFrameBrightUi();
       renderer.updateColors(getScaledColors());
+      renderFramesStrip();
       if (autoPushCheck.checked) pushNow();
       onLog(`Imported profile from ${file.name}`);
     } catch (err) {
@@ -371,13 +663,14 @@ export function initCustomPanel({
   populateGeneratorSelects();
   highlightSwatches();
   renderProfiles();
+  renderFramesStrip();
 
   function refreshBrightness() {
-    const scaled = getScaledColors();
-    renderer.updateColors(scaled);
-    if (autoPushCheck.checked) onPushColors(scaled);
-    return scaled;
+    const screenScaled = getScaledColors({ gamma: 1.0 });
+    renderer.updateColors(screenScaled);
+    if (autoPushCheck.checked && !animPlaying) onPushColors(getScaledColors({ gamma: 2.0 }), screenScaled);
+    return screenScaled;
   }
 
-  return { setLayout, getScaledColors, refreshBrightness };
+  return { setLayout, getScaledColors, refreshBrightness, stopAnimation };
 }
