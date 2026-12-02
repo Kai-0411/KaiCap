@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
 import { clampByte, hslToRgb } from '../core/color-codec.js';
+import { LAYOUT_60_ANSI } from '../layouts/kb-60-ansi.js';
 
 /**
  * Return normalized row index in [0..buckets-1] across 4-row mice, 5-row 60%, or 6-row TKL/104% boards.
@@ -42,11 +43,60 @@ export function lerpStops(stops, t) {
   };
 }
 
+function evaluateFourZoneProjection(pattern, layout, br, timeSec) {
+  const buckets = Array.from({ length: 4 }, () => ({
+    sumR: 0, sumG: 0, sumB: 0, count: 0,
+    peakR: 0, peakG: 0, peakB: 0, peakScore: -1
+  }));
+  for (const keyNode of LAYOUT_60_ANSI.nodes) {
+    const c = pattern.render(keyNode, LAYOUT_60_ANSI.meta, timeSec);
+    const r = c?.r || 0;
+    const g = c?.g || 0;
+    const b = c?.b || 0;
+    const z = Math.max(0, Math.min(3, Math.floor((keyNode.nx ?? 0.5) * 4)));
+    const bucket = buckets[z];
+    bucket.sumR += r;
+    bucket.sumG += g;
+    bucket.sumB += b;
+    bucket.count++;
+    const score = r + g + b;
+    if (score > bucket.peakScore) {
+      bucket.peakScore = score;
+      bucket.peakR = r;
+      bucket.peakG = g;
+      bucket.peakB = b;
+    }
+  }
+
+  const out = {};
+  for (const zoneNode of layout.nodes) {
+    const z = Math.max(0, Math.min(3, zoneNode.ledIndex ?? 0));
+    const bucket = buckets[z];
+    const cnt = Math.max(1, bucket.count);
+    const avgR = bucket.sumR / cnt;
+    const avgG = bucket.sumG / cnt;
+    const avgB = bucket.sumB / cnt;
+    // Blend zone average with peak key highlight so single-row/cross/WASD patterns stay visible on 4-zone boards
+    const r = avgR * 0.4 + bucket.peakR * 0.6;
+    const g = avgG * 0.4 + bucket.peakG * 0.6;
+    const b = avgB * 0.4 + bucket.peakB * 0.6;
+    out[zoneNode.id] = {
+      r: clampByte(r * br),
+      g: clampByte(g * br),
+      b: clampByte(b * br)
+    };
+  }
+  return out;
+}
+
 /**
  * Evaluate a pattern function across any LayoutDescriptor and return Record<nodeId, { r, g, b }>.
  */
 export function evaluatePattern(pattern, layout, { brightness = 1, timeSec = 0 } = {}) {
   const br = Math.max(0, Math.min(1, brightness));
+  if (layout.id === 'laptop-4zone') {
+    return evaluateFourZoneProjection(pattern, layout, br, timeSec);
+  }
   const out = {};
   for (const node of layout.nodes) {
     const c = pattern.render(node, layout.meta, timeSec);
