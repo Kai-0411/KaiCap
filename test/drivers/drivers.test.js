@@ -390,11 +390,11 @@ test('Broaden picker returns empty filter list and DeviceManager prefers vendor 
   assert.equal(picked, vendorDev);
 });
 
-test('Lenovo LOQ ITE 0x048D driver sends 16B Feature Report 90 (0x5A) packets for 4-zone RGB', async () => {
+test('Lenovo LOQ ITE 0x048D:0xC993 driver sends 32B Feature Report 0xCC packets for 4-zone RGB', async () => {
   const dev = new MockHIDDevice({
     vendorId: 0x048d,
-    productId: 0xc996,
-    collections: [{ usagePage: 0xff89, usage: 0x10 }]
+    productId: 0xc993,
+    collections: [{ usagePage: 0xff89, usage: 0x00cc }]
   });
   const manager = setupManager(dev);
   await manager.connect('lenovo-loq-ite');
@@ -405,8 +405,8 @@ test('Lenovo LOQ ITE 0x048D driver sends 16B Feature Report 90 (0x5A) packets fo
     ZONE_4: { r: 255, g: 255, b: 0 }
   }, getLayout('laptop-4zone'));
   assert.equal(dev.sentReports[0].kind, 'feature');
-  assert.equal(dev.sentReports[0].reportId, 90);
-  assert.equal(dev.sentReports[0].data.length, 16);
+  assert.equal(dev.sentReports[0].reportId, 0xcc);
+  assert.equal(dev.sentReports[0].data.length, 32);
   assert.deepEqual(dev.sentReports[0].data.subarray(4, 16), new Uint8Array([
     255, 0, 0,
     0, 255, 0,
