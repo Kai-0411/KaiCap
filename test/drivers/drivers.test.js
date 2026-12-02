@@ -390,7 +390,7 @@ test('Broaden picker returns empty filter list and DeviceManager prefers vendor 
   assert.equal(picked, vendorDev);
 });
 
-test('Lenovo LOQ ITE 0x048D:0xC993 driver sends 32B Feature Report 0xCC packets for 4-zone RGB', async () => {
+test('Lenovo LOQ ITE 0x048D:0xC993 driver sends 32B Feature Report 0xCC packets for 4-zone RGB, rainbow, wave LTR/RTL, and dimming', async () => {
   const dev = new MockHIDDevice({
     vendorId: 0x048d,
     productId: 0xc993,
@@ -407,10 +407,34 @@ test('Lenovo LOQ ITE 0x048D:0xC993 driver sends 32B Feature Report 0xCC packets 
   assert.equal(dev.sentReports[0].kind, 'feature');
   assert.equal(dev.sentReports[0].reportId, 0xcc);
   assert.equal(dev.sentReports[0].data.length, 32);
+  assert.equal(dev.sentReports[0].data[3], 2);
   assert.deepEqual(dev.sentReports[0].data.subarray(4, 16), new Uint8Array([
     255, 0, 0,
     0, 255, 0,
     0, 0, 255,
     255, 255, 0
   ]));
+
+  // Dim setLeds drops hardware brightness to 1 and gamma-dims RGB
+  dev.sentReports.length = 0;
+  await manager.setLeds({ ZONE_1: { r: 64, g: 0, b: 0 } }, getLayout('laptop-4zone'));
+  assert.equal(dev.sentReports[0].data[3], 1);
+  assert.ok(dev.sentReports[0].data[4] < 20);
+
+  // Rainbow static & Wave LTR / RTL
+  dev.sentReports.length = 0;
+  await manager.setHardwareMode({ modeId: 1, brightness: 1, speed: 2, colorMode: 0, colorHex: 'multi' });
+  assert.equal(dev.sentReports[0].data[1], 1);
+  assert.equal(dev.sentReports[0].data[3], 1);
+  assert.notDeepEqual(dev.sentReports[0].data.subarray(4, 7), dev.sentReports[0].data.subarray(13, 16));
+
+  await manager.setHardwareMode({ modeId: 4, brightness: 4, speed: 2, colorMode: 0 });
+  assert.equal(dev.sentReports[1].data[1], 4);
+  assert.equal(dev.sentReports[1].data[17], 1);
+  assert.equal(dev.sentReports[1].data[18], 0);
+
+  await manager.setHardwareMode({ modeId: 5, brightness: 4, speed: 2, colorMode: 0 });
+  assert.equal(dev.sentReports[2].data[1], 4);
+  assert.equal(dev.sentReports[2].data[17], 0);
+  assert.equal(dev.sentReports[2].data[18], 1);
 });

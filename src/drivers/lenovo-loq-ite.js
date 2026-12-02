@@ -2,17 +2,32 @@
 // Clean-room WebHID 4-zone RGB driver for Lenovo LOQ / Legion ITE 0x048D:0xC993 (0xFF89 / 0x00CC)
 
 import { defineDriver } from './driver-interface.js';
-import { mapChannelTuple, hexToRgb } from '../core/color-codec.js';
+import { mapChannelTuple, hexToRgb, clampByte } from '../core/color-codec.js';
 
 const ITE_VID = 0x048d;
 
 const LOQ_HW_MODES = [
-  { id: 0, label: 'Off' },
+  { id: 0, label: 'Light Off' },
   { id: 1, label: 'Static' },
-  { id: 3, label: 'Breathing' },
-  { id: 4, label: 'Wave' },
+  { id: 3, label: 'Breath' },
+  { id: 4, label: 'Wave (Left → Right)' },
+  { id: 5, label: 'Wave (Right → Left)' },
   { id: 6, label: 'Hue Cycle' }
 ];
+
+const LOQ_RAINBOW_ZONES = [
+  [255, 25, 25],
+  [255, 210, 0],
+  [0, 255, 115],
+  [45, 125, 255]
+];
+
+const HW_BRIGHT_SCALE = [0.08, 0.24, 0.48, 0.76, 1.0];
+
+function gammaDimChannel(val) {
+  if (val <= 0) return 0;
+  return Math.max(1, clampByte(Math.pow(val / 255, 2.2) * 255));
+}
 
 function sampleFourZones(colorsById, layout, colorOrder) {
   const zones = [
@@ -34,12 +49,19 @@ function sampleFourZones(colorsById, layout, colorOrder) {
     zones[zIdx].count++;
   }
 
-  return zones.map(z => {
-    const r = z.count > 0 ? Math.round(z.r / z.count) : 0;
-    const g = z.count > 0 ? Math.round(z.g / z.count) : 0;
-    const b = z.count > 0 ? Math.round(z.b / z.count) : 0;
+  let peak = 0;
+  const tuples = zones.map(z => {
+    const rawR = z.count > 0 ? Math.round(z.r / z.count) : 0;
+    const rawG = z.count > 0 ? Math.round(z.g / z.count) : 0;
+    const rawB = z.count > 0 ? Math.round(z.b / z.count) : 0;
+    peak = Math.max(peak, rawR, rawG, rawB);
+    const r = gammaDimChannel(rawR);
+    const g = gammaDimChannel(rawG);
+    const b = gammaDimChannel(rawB);
     return mapChannelTuple(r, g, b, colorOrder);
   });
+
+  return { tuples, peak };
 }
 
 export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
@@ -47,7 +69,7 @@ export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
   name: 'Lenovo LOQ / Legion 4-Zone RGB (ITE 0x048D:0xC993)',
   category: 'keyboard',
   status: 'beta',
-  sourceNote: 'Requires desktop bridge or unblocked ITE 0x048D:0xC993 (0xFF89/0xCC Feature 32B)',
+  sourceNote: 'WebHID ITE 0x048D:0xC993 4-zone RGB (0xFF89/0xCC Feature 32B)',
   layoutIds: ['laptop-4zone', 'ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104'],
   defaultLayoutId: 'laptop-4zone',
   filters: [
@@ -80,14 +102,14 @@ export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
   },
 
   async setLeds(colorsById, layout, ctx) {
-    const zoneTuples = sampleFourZones(colorsById, layout, ctx.tweaks.colorOrder);
+    const { tuples, peak } = sampleFourZones(colorsById, layout, ctx.tweaks.colorOrder);
     const pkt = new Uint8Array(32);
     pkt[0] = 0x16;
-    pkt[1] = 0x01; // Static / Direct
+    pkt[1] = peak === 0 ? 0x00 : 0x01; // Off when pitch black, else Static/Direct
     pkt[2] = 0x01; // Speed
-    pkt[3] = 0x02; // Brightness (1..2)
+    pkt[3] = peak <= 95 ? 0x01 : 0x02; // Drop to Low hardware brightness when dim
     for (let z = 0; z < 4; z++) {
-      const [c0, c1, c2] = zoneTuples[z];
+      const [c0, c1, c2] = tuples[z];
       pkt[4 + z * 3] = c0;
       pkt[5 + z * 3] = c1;
       pkt[6 + z * 3] = c2;
@@ -96,24 +118,39 @@ export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
   },
 
   async setHardwareMode(cfg, ctx) {
-    const modeId = Number(cfg.modeId ?? 1);
-    const speed = Math.max(1, Math.min(4, Number(cfg.speed ?? 2)));
-    const bright = Math.max(1, Math.min(2, Math.round(Number(cfg.brightness ?? 4) / 2) || 1));
-    const rgb = cfg.colorHex && cfg.colorHex !== 'multi'
-      ? hexToRgb(cfg.colorHex)
-      : { r: 0, g: 180, b: 255 };
-    const [c0, c1, c2] = mapChannelTuple(rgb.r, rgb.g, rgb.b, ctx.tweaks.colorOrder);
+    const rawId = Number(cfg.modeId ?? 1);
+    const brightIdx = Math.max(0, Math.min(4, Math.round(Number(cfg.brightness ?? 4))));
+    const speed = Math.max(1, Math.min(4, Number(cfg.speed ?? 2) + 1 > 4 ? 4 : Math.max(1, Number(cfg.speed ?? 2))));
+    const scale = HW_BRIGHT_SCALE[brightIdx] ?? 1.0;
+    const hwBright = brightIdx >= 3 ? 0x02 : 0x01;
+    const isMulti = cfg.colorMode === 0 || cfg.colorHex === 'multi';
+    const singleRgb = !isMulti && cfg.colorHex ? hexToRgb(cfg.colorHex) : { r: 0, g: 180, b: 255 };
 
+    // Map virtual modeId 5 (Wave Right -> Left) to hardware effect 0x04 with RTL byte [18]=1
+    const effectByte = rawId === 5 ? 0x04 : rawId;
     const pkt = new Uint8Array(32);
     pkt[0] = 0x16;
-    pkt[1] = modeId;
+    pkt[1] = effectByte;
     pkt[2] = speed;
-    pkt[3] = modeId === 0 ? 0x00 : bright;
+    pkt[3] = rawId === 0 ? 0x00 : hwBright;
+
     for (let z = 0; z < 4; z++) {
-      pkt[4 + z * 3] = modeId === 0 ? 0 : c0;
-      pkt[5 + z * 3] = modeId === 0 ? 0 : c1;
-      pkt[6 + z * 3] = modeId === 0 ? 0 : c2;
+      const [baseR, baseG, baseB] = isMulti ? LOQ_RAINBOW_ZONES[z] : [singleRgb.r, singleRgb.g, singleRgb.b];
+      const sr = rawId === 0 ? 0 : (baseR > 0 ? Math.max(1, clampByte(baseR * scale)) : 0);
+      const sg = rawId === 0 ? 0 : (baseG > 0 ? Math.max(1, clampByte(baseG * scale)) : 0);
+      const sb = rawId === 0 ? 0 : (baseB > 0 ? Math.max(1, clampByte(baseB * scale)) : 0);
+      const [c0, c1, c2] = mapChannelTuple(sr, sg, sb, ctx.tweaks.colorOrder);
+      pkt[4 + z * 3] = c0;
+      pkt[5 + z * 3] = c1;
+      pkt[6 + z * 3] = c2;
     }
+
+    if (rawId === 4) {
+      pkt[17] = 0x01; // Wave Left -> Right
+    } else if (rawId === 5) {
+      pkt[18] = 0x01; // Wave Right -> Left
+    }
+
     await ctx.transport.send(pkt);
   }
 });

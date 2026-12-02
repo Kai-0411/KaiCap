@@ -129,18 +129,27 @@ export function evaluateHardwarePreview(cfg, layout, timeSec = 0, { triggers = n
         rgb = baseTint;
       }
     } else if (label === 'spin' || label.includes('breath') || label.includes('pulse')) {
-      // MK1300 Spin & Breath: smooth breathing pulse stepping to a new color each cycle
+      // Spin cycles color each breath; multi-color Breath shows rainbow zones or breathes selected color
       const speedMul = label === 'spin' ? 2.2 : 1.85;
       const cycle = (t * speedMul) / (Math.PI * 2);
       const cycleIdx = Math.floor(cycle);
       factor = Math.pow(0.5 - 0.5 * Math.cos(t * speedMul), 1.6);
-      if (isMulti || label === 'spin' || label.includes('random')) {
+      if (label === 'spin' || label.includes('random')) {
         const hue = CYCLE_HUES[((cycleIdx % CYCLE_HUES.length) + CYCLE_HUES.length) % CYCLE_HUES.length];
         rgb = hsvDeg(hue + (label === 'spin' ? nx * 24 : 0), 1, 1);
+      } else if (isMulti) {
+        rgb = hsvDeg(nx * 280, 1, 1);
       }
-    } else if (label.includes('spectrum') || label.includes('color cycle') || label.includes('color shift') || label.includes('cycle all')) {
+    } else if (label.includes('spectrum') || label.includes('color cycle') || label.includes('color shift') || label.includes('cycle all') || label.includes('hue cycle')) {
       rgb = hsvDeg(t * 58, 1, 1);
       factor = 1;
+    } else if (label.includes('right → left') || label.includes('right to left')) {
+      if (isMulti) {
+        rgb = hsvDeg(nx * 280 + ny * 35 + t * 145, 1, 1);
+        factor = 1;
+      } else {
+        factor = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(nx * 6.2 + t * 3.1));
+      }
     } else if (label.includes('swing') || label.includes('visor')) {
       const sway = Math.sin(t * 2.0);
       if (label.includes('visor')) {
