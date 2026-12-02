@@ -6,6 +6,21 @@ import { mapChannelTuple, hexToRgb, clampByte } from '../core/color-codec.js';
 
 const ITE_VID = 0x048d;
 
+// Verified 4-zone ITE RGB PIDs across Lenovo LOQ, Legion 5 / 5 Pro / Slim, and IdeaPad Gaming 3
+const LENOVO_4ZONE_PIDS = [
+  0xc955, // Legion 5 / 5 Pro (2020)
+  0xc963, // IdeaPad Gaming 3 (2021)
+  0xc965, // Legion 5 / 5 Pro (2021)
+  0xc973, // IdeaPad Gaming 3 (2022)
+  0xc975, // Legion 5 / 5 Pro (2022)
+  0xc983, // Lenovo LOQ (2023)
+  0xc984, // Lenovo LOQ / Slim (2023)
+  0xc985, // Legion 5 / Pro 5 (2023)
+  0xc993, // Lenovo LOQ (2024+)
+  0xc994, // Legion Slim / LOQ (2024+)
+  0xc995  // Legion 5 / Pro 5 (2024+)
+];
+
 const LOQ_HW_MODES = [
   { id: 0, label: 'Off' },
   { id: 1, label: 'Static' },
@@ -75,15 +90,15 @@ function sampleFourZones(colorsById, layout, colorOrder) {
 
 export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
   id: 'lenovo-loq-ite',
-  name: 'Lenovo LOQ / Legion 4-Zone RGB (ITE 0x048D:0xC993)',
+  name: 'Lenovo LOQ / Legion 4-Zone RGB (ITE 0x048D)',
   category: 'keyboard',
   status: 'beta',
-  sourceNote: 'WebHID ITE 0x048D:0xC993 4-zone RGB (0xFF89/0xCC Feature 32B)',
+  sourceNote: 'WebHID ITE 0x048D Lenovo LOQ / Legion 4-zone RGB (0xFF89/0xCC Feature 32B)',
   layoutIds: ['laptop-4zone', 'ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104'],
   defaultLayoutId: 'laptop-4zone',
   filters: [
-    { vendorId: ITE_VID, productId: 0xc993, usagePage: 0xff89, usage: 0x00cc },
-    { vendorId: ITE_VID, productId: 0xc993, usagePage: 0xff89, usage: 0x0007 },
+    ...LENOVO_4ZONE_PIDS.map(productId => ({ vendorId: ITE_VID, productId, usagePage: 0xff89, usage: 0x00cc })),
+    ...LENOVO_4ZONE_PIDS.map(productId => ({ vendorId: ITE_VID, productId, usagePage: 0xff89, usage: 0x0007 })),
     { vendorId: ITE_VID, usagePage: 0xff89, usage: 0x00cc }
   ],
   defaultTransport: {

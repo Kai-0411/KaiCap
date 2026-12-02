@@ -4,7 +4,7 @@ import { hexToRgb, rgbToHex, clampByte } from '../core/color-codec.js';
 import { loadProfiles, saveProfiles, applyProfileToLayout } from '../core/storage.js';
 import { createBackgroundLoop } from '../core/bg-ticker.js';
 import { generateCustomPreset, GENERATOR_STYLES, GENERATOR_DIRECTIONS } from '../effects/index.js';
-import { DeviceRenderer } from './device-renderer.js?v=5';
+import { DeviceRenderer } from './device-renderer.js?v=6';
 
 const ROLE_LABELS = {
   alpha: 'Alphas',

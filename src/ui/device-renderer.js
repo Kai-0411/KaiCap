@@ -79,6 +79,8 @@ export class DeviceRenderer {
     this._shapeEls = new Map();
     this._labelEls = new Map();
     this._sublabelEls = new Map();
+    this._zoneSectionEls = new Map();
+    this._zoneLabelEls = new Map();
     this._dragging = false;
     this._lastPaintedId = null;
 
@@ -93,22 +95,27 @@ export class DeviceRenderer {
     this._shapeEls.clear();
     this._labelEls.clear();
     this._sublabelEls.clear();
+    this._zoneSectionEls.clear();
+    this._zoneLabelEls.clear();
     this.selectedIds.clear();
     this.customIds.clear();
     this.probedIds.clear();
 
     const isMouse = layout.kind === 'mouse';
     const isPixel = layout.bounds?.unit === 'px' || layout.kind !== 'keyboard';
+    const isOutlineKeys = layout.chassis?.keyStyle === 'outline';
     this.container.classList.toggle('is-mouse', isMouse);
     this.container.classList.toggle('is-pixel-device', isPixel);
     this.container.classList.toggle('is-headset', layout.kind === 'headset');
     this.container.classList.toggle('is-mousepad', layout.kind === 'mousepad');
     this.container.classList.toggle('is-ledstrip', layout.kind === 'ledstrip');
+    this.container.classList.toggle('is-outline-keys', isOutlineKeys);
     this.container.classList.toggle('is-painter', this.mode === 'painter' || this.mode === 'remapper');
     this.container.classList.toggle('is-remapper', this.mode === 'remapper');
     this.container.classList.toggle('is-preview', this.mode === 'preview');
 
-    const pad = isPixel ? 4 : (this.mode === 'preview' ? 0.06 : 0.25);
+    const hasZones = Boolean(layout.chassis?.zoneSections?.length);
+    const pad = isPixel ? 4 : (hasZones ? 0.18 : (this.mode === 'preview' ? 0.06 : 0.25));
     const vb = `${-pad} ${-pad} ${layout.bounds.width + pad * 2} ${layout.bounds.height + pad * 2}`;
     const svg = createSvgEl('svg', {
       viewBox: vb,
@@ -125,6 +132,29 @@ export class DeviceRenderer {
       (layout.chassis.dividerPaths || []).forEach(d => {
         svg.appendChild(createSvgEl('path', { class: 'chassis-divider', d }));
       });
+    }
+
+    if (hasZones) {
+      for (const sec of layout.chassis.zoneSections) {
+        const secPath = createSvgEl('path', {
+          class: 'zone-section-outline',
+          'data-zone-id': sec.id,
+          d: sec.path
+        });
+        svg.appendChild(secPath);
+        this._zoneSectionEls.set(sec.id, secPath);
+
+        if (sec.label) {
+          const secText = createSvgEl('text', {
+            class: 'zone-section-label',
+            x: sec.badgeX,
+            y: sec.badgeY
+          });
+          secText.textContent = sec.label;
+          svg.appendChild(secText);
+          this._zoneLabelEls.set(sec.id, secText);
+        }
+      }
     }
 
     for (const node of layout.nodes) {
@@ -196,8 +226,10 @@ export class DeviceRenderer {
     this.colorsById = colorsById;
     if (!this.layout) return;
     const isPixel = this.layout.bounds?.unit === 'px' || this.layout.kind !== 'keyboard';
+    const isOutlineKeys = this.layout.chassis?.keyStyle === 'outline';
     const isLightPipe = this.mode === 'preview' && (this.layout.kind === 'ledstrip' || this.layout.kind === 'mousepad' || this.layout.kind === 'headset');
-    const offFill = isPixel ? '#2c2d35' : '#1d1d20';
+    const offFill = isOutlineKeys ? '#161a24' : (isPixel ? '#2c2d35' : '#1d1d20');
+    const zoneAcc = new Map();
 
     for (const node of this.layout.nodes) {
       const shape = this._shapeEls.get(node.id);
@@ -207,19 +239,68 @@ export class DeviceRenderer {
       const g = c?.g ?? 0;
       const b = c?.b ?? 0;
       const hasLight = r > 8 || g > 8 || b > 8;
-      shape.style.fill = hasLight ? `rgb(${r},${g},${b})` : offFill;
-      if (isLightPipe) {
-        shape.style.stroke = hasLight ? `rgba(${r},${g},${b},0.45)` : '';
+
+      if (this._zoneSectionEls.size > 0) {
+        const zId = node.ledIndex ?? 0;
+        const acc = zoneAcc.get(zId) || { r: 0, g: 0, b: 0, n: 0 };
+        acc.r += r;
+        acc.g += g;
+        acc.b += b;
+        acc.n += 1;
+        zoneAcc.set(zId, acc);
       }
 
-      const dark = hasLight && needsDarkText(r, g, b);
+      if (isOutlineKeys) {
+        shape.style.fill = hasLight
+          ? `rgb(${Math.round(18 + r * 0.16)},${Math.round(22 + g * 0.16)},${Math.round(32 + b * 0.16)})`
+          : offFill;
+        shape.style.stroke = hasLight ? `rgb(${r},${g},${b})` : 'rgba(255, 255, 255, 0.24)';
+      } else {
+        shape.style.fill = hasLight ? `rgb(${r},${g},${b})` : offFill;
+        shape.style.stroke = isLightPipe && hasLight ? `rgba(${r},${g},${b},0.45)` : '';
+      }
+
+      const dark = !isOutlineKeys && hasLight && needsDarkText(r, g, b);
       const label = this._labelEls.get(node.id);
       if (label) {
-        label.style.fill = dark ? '#141415' : 'rgba(237, 237, 237, 0.85)';
+        if (isOutlineKeys) {
+          label.style.fill = hasLight
+            ? `rgb(${Math.min(255, Math.round(188 + r * 0.26))},${Math.min(255, Math.round(196 + g * 0.23))},${Math.min(255, Math.round(212 + b * 0.17))})`
+            : 'rgba(226, 232, 240, 0.86)';
+        } else {
+          label.style.fill = dark ? '#141415' : 'rgba(237, 237, 237, 0.85)';
+        }
       }
       const sub = this._sublabelEls.get(node.id);
       if (sub) {
         sub.style.fill = dark ? 'rgba(20, 20, 21, 0.82)' : 'rgba(180, 188, 205, 0.78)';
+      }
+    }
+
+    if (this._zoneSectionEls.size > 0) {
+      const sections = this.layout.chassis?.zoneSections || [];
+      for (const sec of sections) {
+        const pathEl = this._zoneSectionEls.get(sec.id);
+        const textEl = this._zoneLabelEls.get(sec.id);
+        const acc = zoneAcc.get(sec.id);
+        const avgR = acc?.n ? Math.round(acc.r / acc.n) : 0;
+        const avgG = acc?.n ? Math.round(acc.g / acc.n) : 0;
+        const avgB = acc?.n ? Math.round(acc.b / acc.n) : 0;
+        const zoneLit = avgR > 10 || avgG > 10 || avgB > 10;
+        const [dr, dg, db] = sec.defaultColor || [148, 163, 184];
+        const sr = zoneLit ? avgR : dr;
+        const sg = zoneLit ? avgG : dg;
+        const sb = zoneLit ? avgB : db;
+
+        if (pathEl) {
+          pathEl.style.stroke = zoneLit ? `rgba(${sr},${sg},${sb},0.62)` : `rgba(${dr},${dg},${db},0.34)`;
+          pathEl.style.fill = zoneLit ? `rgba(${sr},${sg},${sb},0.05)` : `rgba(${dr},${dg},${db},0.025)`;
+        }
+        if (textEl) {
+          textEl.style.fill = zoneLit
+            ? `rgb(${Math.max(125, sr)},${Math.max(125, sg)},${Math.max(125, sb)})`
+            : `rgba(${dr},${dg},${db},0.78)`;
+        }
       }
     }
   }

@@ -375,6 +375,8 @@ test('Broaden picker keeps explicit driver filters plus vendor usagePages and De
   const registry = createDriverRegistry();
   const broad = registry.getPickerFilters({ driverId: 'qmk-openrgb', broaden: true });
   assert.ok(broad.some(f => f.vendorId === 0x048d && f.productId === 0xc993 && f.usagePage === 0xff89));
+  assert.ok(broad.some(f => f.vendorId === 0x048d && f.productId === 0xc985 && f.usagePage === 0xff89));
+  assert.ok(broad.some(f => f.vendorId === 0x048d && f.productId === 0xc955 && f.usagePage === 0xff89));
   assert.ok(broad.some(f => f.usagePage === 0xff00 && f.vendorId === undefined));
 
   const bootDev = new MockHIDDevice({

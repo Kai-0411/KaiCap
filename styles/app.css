@@ -392,6 +392,41 @@ select:focus-visible {
   stroke-width: 0.9;
 }
 
+.is-outline-keys .led-node-shape {
+  stroke-width: 0.075;
+  transition: fill 60ms linear, stroke 60ms linear;
+}
+
+.is-preview.is-outline-keys .led-node-shape {
+  stroke-width: 0.09;
+}
+
+.is-painter.is-outline-keys .led-node:hover .led-node-shape {
+  stroke: #ffffff !important;
+  stroke-width: 0.105;
+}
+
+.zone-section-outline {
+  fill: rgba(255, 255, 255, 0.02);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 0.048;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: stroke 80ms linear, fill 80ms linear;
+}
+
+.zone-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.21px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+  fill: rgba(203, 213, 225, 0.72);
+}
+
 /* Sliders */
 .range-input {
   -webkit-appearance: none;

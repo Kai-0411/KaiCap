@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { DeviceRenderer } from './device-renderer.js?v=5';
+import { DeviceRenderer } from './device-renderer.js?v=6';
 import {
   MATRIX_PRESETS,
   MAX_HARDWARE_SLOT,

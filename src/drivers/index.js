@@ -15,7 +15,7 @@ import { STEELSERIES_HID_DRIVER } from './steelseries-hid.js';
 import { ROCCAT_HID_DRIVER } from './roccat-hid.js';
 import { RAZER_HID_DRIVER } from './razer-hid.js';
 import { SINOWEALTH_HID_DRIVER } from './sinowealth-hid.js';
-import { LENOVO_LOQ_ITE_DRIVER } from './lenovo-loq-ite.js?v=8';
+import { LENOVO_LOQ_ITE_DRIVER } from './lenovo-loq-ite.js?v=9';
 
 export const DRIVERS = Object.freeze([
   MK1300_V2_DRIVER,
