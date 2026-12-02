@@ -323,7 +323,7 @@ export const KICKTROLL_PATTERNS = Object.freeze([
     n.nx < 0.5 ? hslToRgb(300, 1, 0.52) : hslToRgb(186, 1, 0.52)
   )),
   makeStatic('kt-typeglow', 'Type Glow', 'contrasty', (n) => (
-    isAlpha(n) ? hslToRgb(210, 0.08, 0.92) : isNum(n) ? hslToRgb(210, 0.2, 0.55) : hslToRgb(220, 0.5, 0.06)
+    isAlpha(n) ? hslToRgb(192, 0.95, 0.62) : isNum(n) ? hslToRgb(218, 0.9, 0.48) : hslToRgb(245, 0.75, 0.24)
   )),
   makeStatic('kt-rowneon', 'Row Neon', 'contrasty', (n, meta) => {
     const hues = [0, 60, 120, 200, 280];

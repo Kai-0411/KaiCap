@@ -2,7 +2,7 @@
 
 import { hexToRgb } from '../core/color-codec.js';
 import { hslToRgb, lerpStops, normRow, hashId } from './engine.js';
-import { KICKTROLL_PATTERNS } from './kicktroll-presets.js?v=2';
+import { KICKTROLL_PATTERNS } from './kicktroll-presets.js?v=3';
 import { OPENRGB_ANIMATIONS } from './openrgb-animations.js';
 
 const WASD_IDS = new Set(['W', 'A', 'S', 'D', 'WHEEL']);
