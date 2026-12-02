@@ -146,9 +146,9 @@ export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
     }
 
     if (rawId === 4) {
-      pkt[17] = 0x01; // Wave Left -> Right
+      pkt[18] = 0x01; // Wave Left -> Right on LOQ hardware
     } else if (rawId === 5) {
-      pkt[18] = 0x01; // Wave Right -> Left
+      pkt[17] = 0x01; // Wave Right -> Left on LOQ hardware
     }
 
     await ctx.transport.send(pkt);

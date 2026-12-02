@@ -432,11 +432,11 @@ test('Lenovo LOQ ITE 0x048D:0xC993 driver sends 32B Feature Report 0xCC packets 
 
   await manager.setHardwareMode({ modeId: 4, brightness: 4, speed: 2, colorMode: 0 });
   assert.equal(dev.sentReports[1].data[1], 4);
-  assert.equal(dev.sentReports[1].data[17], 1);
-  assert.equal(dev.sentReports[1].data[18], 0);
+  assert.equal(dev.sentReports[1].data[17], 0);
+  assert.equal(dev.sentReports[1].data[18], 1);
 
   await manager.setHardwareMode({ modeId: 5, brightness: 4, speed: 2, colorMode: 0 });
   assert.equal(dev.sentReports[2].data[1], 4);
-  assert.equal(dev.sentReports[2].data[17], 0);
-  assert.equal(dev.sentReports[2].data[18], 1);
+  assert.equal(dev.sentReports[2].data[17], 1);
+  assert.equal(dev.sentReports[2].data[18], 0);
 });
