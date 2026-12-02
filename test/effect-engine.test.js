@@ -242,3 +242,18 @@ test('evaluateHardwarePreview renders valid bounded MK1300 V2 animations for Tid
     }
   }
 });
+
+test('laptop-4zone projects cross, checkerboard, pinstripe, magma, flame, and storm patterns visibly', () => {
+  const loq = getLayout('laptop-4zone');
+  const ids = ['kt-neoncross', 'kt-spectrumcross', 'kt-checkerboard', 'kt-lavacheck', 'kt-pinstripe', 'kt-magmachamber', 'kt-flamerow', 'kt-vampire', 'kt-storm'];
+  for (const id of ids) {
+    const pat = PATTERNS.find(p => p.id === id);
+    assert.ok(pat, `Pattern ${id} should exist`);
+    let peak = 0;
+    for (const t of [0, 0.35, 0.8]) {
+      const frame = evaluatePattern(pat, loq, { brightness: 1, timeSec: t });
+      for (const c of Object.values(frame)) peak = Math.max(peak, c.r, c.g, c.b);
+    }
+    assert.ok(peak >= 120, `Expected ${id} to render visible colors on laptop-4zone, got peak=${peak}`);
+  }
+});
