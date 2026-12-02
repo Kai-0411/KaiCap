@@ -2,7 +2,7 @@
 
 import { hexToRgb } from '../core/color-codec.js';
 import { hslToRgb, lerpStops, normRow, hashId } from './engine.js';
-import { KICKTROLL_PATTERNS } from './kicktroll-presets.js';
+import { KICKTROLL_PATTERNS } from './kicktroll-presets.js?v=2';
 import { OPENRGB_ANIMATIONS } from './openrgb-animations.js';
 
 const WASD_IDS = new Set(['W', 'A', 'S', 'D', 'WHEEL']);
@@ -113,8 +113,9 @@ const CORE_PATTERNS = [
     category: 'gaming',
     animated: false,
     render(n) {
+      const role = n.keyRole || n.role;
       if (WASD_IDS.has(n.id) || PRIMARY_IDS.has(n.id)) return { r: 245, g: 158, b: 11 };
-      if (n.role === 'mod' || n.role === 'fn' || n.role === 'underglow') return { r: 45, g: 35, b: 20 };
+      if (role === 'mod' || role === 'fn' || role === 'underglow') return { r: 45, g: 35, b: 20 };
       return { r: 18, g: 18, b: 20 };
     }
   },
@@ -124,7 +125,7 @@ const CORE_PATTERNS = [
     category: 'gaming',
     animated: false,
     render(n) {
-      switch (n.role) {
+      switch (n.keyRole || n.role) {
         case 'mod':
         case 'wheel': return { r: 59, g: 130, b: 246 };
         case 'fn':

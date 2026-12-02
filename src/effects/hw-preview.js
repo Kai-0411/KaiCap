@@ -120,7 +120,8 @@ export function evaluateHardwarePreview(cfg, layout, timeSec = 0, { triggers = n
       rgb = isMulti ? hsvDeg(nx * 300 + ny * 40, 1, 1) : baseRgb;
       factor = 1;
     } else if (label.includes('alpha mod')) {
-      const isMod = node.role === 'mod' || node.role === 'space';
+      const role = node.keyRole || node.role;
+      const isMod = role === 'mod' || role === 'space';
       if (isMulti) {
         rgb = isMod ? hsvDeg(200 + t * 20, 0.9, 1) : hsvDeg(32 + t * 20, 0.9, 1);
       } else {

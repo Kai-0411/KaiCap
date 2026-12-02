@@ -7,9 +7,19 @@ const OFF = { r: 0, g: 0, b: 0 };
 
 const row5 = (n, meta) => normRow(n, meta, 5);
 const col15 = (n) => Math.max(0, Math.min(14, Math.floor(n.nx * 15)));
-const isMod = (n) => n.role === 'mod' || n.role === 'space' || n.role === 'fn' || n.role === 'wheel' || n.role === 'dpi';
-const isNum = (n) => n.role === 'num' || n.role === 'numpad';
-const isAlpha = (n) => n.role === 'alpha' || n.role === 'nav' || n.role === 'logo';
+const roleOf = (n) => n.keyRole || n.role;
+const isMod = (n) => {
+  const r = roleOf(n);
+  return r === 'mod' || r === 'space' || r === 'fn' || r === 'wheel' || r === 'dpi';
+};
+const isNum = (n) => {
+  const r = roleOf(n);
+  return r === 'num' || r === 'numpad';
+};
+const isAlpha = (n) => {
+  const r = roleOf(n);
+  return r === 'alpha' || r === 'nav' || r === 'logo';
+};
 
 const WASD_SET = new Set(['W', 'A', 'S', 'D', 'WHEEL']);
 const HOMEROW_SET = new Set(['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'SCLN']);

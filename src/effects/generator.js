@@ -144,9 +144,10 @@ export function generateCustomPreset(layout, { style = 'gradient', direction = '
 
   if (style === 'zoneaccent') {
     for (const n of layout.nodes) {
-      if (n.role === 'mod' || n.role === 'space' || n.role === 'fn' || n.role === 'wheel' || n.role === 'dpi') {
+      const role = n.keyRole || n.role;
+      if (role === 'mod' || role === 'space' || role === 'fn' || role === 'wheel' || role === 'dpi') {
         out[n.id] = stops[0];
-      } else if (n.role === 'num' || n.role === 'numpad' || n.role === 'nav') {
+      } else if (role === 'num' || role === 'numpad' || role === 'nav') {
         out[n.id] = lerpStops(stops, 0.5);
       } else {
         out[n.id] = hslToRgb(baseHue, 0.32, 0.14 + rand() * 0.04);

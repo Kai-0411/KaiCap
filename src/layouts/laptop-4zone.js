@@ -108,6 +108,16 @@ const LOQ_ZONE_SECTIONS = Object.freeze([
   })
 ]);
 
+function loqKeyRole(id) {
+  if (id === 'SPACE') return 'space';
+  if (/^F\d+$/.test(id)) return 'fn';
+  if (id === 'NMLK' || id.startsWith('KP_')) return 'numpad';
+  if (/^(\d|MINUS|EQUAL)$/.test(id)) return 'num';
+  if (/^(INS|PRTSC|DEL|HOME|END|PGUP|PGDN|UP|DOWN|LEFT|RIGHT)$/.test(id)) return 'nav';
+  if (/^(ESC|GRV|BSPC|TAB|BSLS|CAPS|ENTER|LSHIFT|RSHIFT|LCTRL|FN|LWIN|LALT|RALT|RCTRL)$/.test(id)) return 'mod';
+  return 'alpha';
+}
+
 function buildLoqNodes() {
   const nodes = [];
   let maxW = 0;
@@ -124,6 +134,7 @@ function buildLoqNodes() {
         id,
         label,
         role: `zone-${zoneIdx + 1}`,
+        keyRole: loqKeyRole(id),
         row: rowIdx,
         col: colIdx,
         ledIndex: zoneIdx,
