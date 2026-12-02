@@ -401,10 +401,10 @@ test('Lenovo LOQ ITE 0x048D:0xC993 driver sends 32B Feature Report 0xCC packets 
   const manager = setupManager(dev);
   await manager.connect('lenovo-loq-ite');
   await manager.setLeds({
-    ZONE_1: { r: 255, g: 0, b: 0 },
-    ZONE_2: { r: 0, g: 255, b: 0 },
-    ZONE_3: { r: 0, g: 0, b: 255 },
-    ZONE_4: { r: 255, g: 255, b: 0 }
+    ESC: { r: 255, g: 0, b: 0 },
+    T: { r: 0, g: 255, b: 0 },
+    P: { r: 0, g: 0, b: 255 },
+    KP_5: { r: 255, g: 255, b: 0 }
   }, getLayout('laptop-4zone'));
   assert.equal(dev.sentReports[0].kind, 'feature');
   assert.equal(dev.sentReports[0].reportId, 0xcc);
@@ -419,7 +419,7 @@ test('Lenovo LOQ ITE 0x048D:0xC993 driver sends 32B Feature Report 0xCC packets 
 
   // Dim setLeds drops hardware brightness to 1 and gamma-dims RGB
   dev.sentReports.length = 0;
-  await manager.setLeds({ ZONE_1: { r: 64, g: 0, b: 0 } }, getLayout('laptop-4zone'));
+  await manager.setLeds({ ESC: { r: 64, g: 0, b: 0 } }, getLayout('laptop-4zone'));
   assert.equal(dev.sentReports[0].data[3], 1);
   assert.ok(dev.sentReports[0].data[4] < 20);
 

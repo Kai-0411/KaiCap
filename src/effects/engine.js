@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
 import { clampByte, hslToRgb } from '../core/color-codec.js';
-import { LAYOUT_60_ANSI } from '../layouts/kb-60-ansi.js';
 
 /**
  * Return normalized row index in [0..buckets-1] across 4-row mice, 5-row 60%, or 6-row TKL/104% boards.
@@ -48,12 +47,12 @@ function evaluateFourZoneProjection(pattern, layout, br, timeSec) {
     sumR: 0, sumG: 0, sumB: 0, count: 0,
     peakR: 0, peakG: 0, peakB: 0, peakScore: -1
   }));
-  for (const keyNode of LAYOUT_60_ANSI.nodes) {
-    const c = pattern.render(keyNode, LAYOUT_60_ANSI.meta, timeSec);
+  for (const keyNode of layout.nodes) {
+    const c = pattern.render(keyNode, layout.meta, timeSec);
     const r = c?.r || 0;
     const g = c?.g || 0;
     const b = c?.b || 0;
-    const z = Math.max(0, Math.min(3, Math.floor((keyNode.nx ?? 0.5) * 4)));
+    const z = Math.max(0, Math.min(3, keyNode.ledIndex ?? Math.floor((keyNode.nx ?? 0.5) * 4)));
     const bucket = buckets[z];
     bucket.sumR += r;
     bucket.sumG += g;

@@ -26,7 +26,11 @@ const ROLE_LABELS = {
   'top-edge': 'Top Edge',
   'right-edge': 'Right Edge',
   'bottom-edge': 'Bottom Edge',
-  'left-edge': 'Left Edge'
+  'left-edge': 'Left Edge',
+  'zone-1': 'Zone 1 (Left)',
+  'zone-2': 'Zone 2 (Mid-Left)',
+  'zone-3': 'Zone 3 (Mid-Right)',
+  'zone-4': 'Zone 4 (Numpad)'
 };
 
 /**
@@ -113,7 +117,17 @@ export function initCustomPanel({
     mode: 'painter',
     onPaintStart: () => pushUndo(),
     onPaintNode: (id) => {
-      colorsById[id] = { ...paintColor };
+      const layout = getLayout();
+      if (layout.id === 'laptop-4zone') {
+        const target = layout.nodes.find(n => n.id === id);
+        if (target) {
+          for (const sibling of layout.nodes) {
+            if (sibling.ledIndex === target.ledIndex) colorsById[sibling.id] = { ...paintColor };
+          }
+        }
+      } else {
+        colorsById[id] = { ...paintColor };
+      }
       renderer.updateColors(getScaledColors());
       if (autoPushCheck.checked) pushNow();
     },
