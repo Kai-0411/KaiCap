@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { createDriverRegistry } from './drivers/index.js?v=9';
+import { createDriverRegistry } from './drivers/index.js?v=10';
 import { DeviceManager } from './core/device-manager.js?v=2';
 import { TweakStore } from './core/tweaks-store.js';
 import { DebugLogger } from './core/debug.js';

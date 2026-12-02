@@ -9,11 +9,20 @@ const ITE_VID = 0x048d;
 const LOQ_HW_MODES = [
   { id: 0, label: 'Off' },
   { id: 1, label: 'Static' },
-  { id: 3, label: 'Breath' },
-  { id: 6, label: 'Smooth' },
+  { id: 2, label: 'Breath' },
+  { id: 3, label: 'Smooth' },
   { id: 4, label: 'Wave Right' },
   { id: 5, label: 'Wave Left' }
 ];
+
+const LOQ_EFFECT_BYTE_BY_MODE = {
+  0: 0x00, // Off
+  1: 0x01, // Static
+  2: 0x03, // Breath
+  3: 0x06, // Smooth
+  4: 0x04, // Wave Right (LTR)
+  5: 0x04  // Wave Left (RTL)
+};
 
 const LOQ_RAINBOW_ZONES = [
   [255, 25, 25],
@@ -126,8 +135,8 @@ export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
     const isMulti = cfg.colorMode === 0 || cfg.colorHex === 'multi';
     const singleRgb = !isMulti && cfg.colorHex ? hexToRgb(cfg.colorHex) : { r: 0, g: 180, b: 255 };
 
-    // Map virtual modeId 5 (Wave Right -> Left) to hardware effect 0x04 with RTL byte [18]=1
-    const effectByte = rawId === 5 ? 0x04 : rawId;
+    // Map sequential UI modeId (0..5) to Lenovo EC hardware effect code
+    const effectByte = LOQ_EFFECT_BYTE_BY_MODE[rawId] ?? 0x01;
     const pkt = new Uint8Array(32);
     pkt[0] = 0x16;
     pkt[1] = effectByte;
