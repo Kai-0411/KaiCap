@@ -2,6 +2,11 @@
 
 import { defineDriver } from '../drivers/driver-interface.js';
 
+const BROAD_VENDOR_USAGE_PAGES = [
+  0xff00, 0xff01, 0xff02, 0xff10, 0xff12, 0xff13,
+  0xff55, 0xff60, 0xff89, 0xff90, 0xffa0, 0xffc0, 0xffc2, 0xffff
+];
+
 /**
  * Central registry for WebHID drivers, filter aggregation, and device matching.
  */
@@ -35,8 +40,29 @@ export class DriverRegistry {
    */
   getPickerFilters({ driverId = null, broaden = false } = {}) {
     if (broaden) {
-      // Empty filter list in WebHID opens all wired, 2.4GHz dongle, and exposed Bluetooth HID devices
-      return [];
+      // Combine driver-specific filters (needed for Chrome to list devices like 0x048D:0xC993),
+      // VID-only filters, and common vendor-defined usagePages for wireless/unknown HID devices.
+      const sources = driverId ? [this.get(driverId), ...this._drivers].filter(Boolean) : this._drivers;
+      const seen = new Set();
+      const broad = [];
+      const pushUnique = (f) => {
+        const key = `${f.vendorId ?? ''}:${f.productId ?? ''}:${f.usagePage ?? ''}:${f.usage ?? ''}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          broad.push(f);
+        }
+      };
+
+      for (const d of sources) {
+        for (const f of d.filters) {
+          pushUnique({ ...f });
+          if (f.vendorId !== undefined) pushUnique({ vendorId: f.vendorId });
+        }
+      }
+      for (const usagePage of BROAD_VENDOR_USAGE_PAGES) {
+        pushUnique({ usagePage });
+      }
+      return broad;
     }
 
     const sources = driverId ? [this.get(driverId)].filter(Boolean) : this._drivers;

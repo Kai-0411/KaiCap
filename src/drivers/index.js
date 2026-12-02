@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { DriverRegistry } from '../core/driver-registry.js';
+import { DriverRegistry } from '../core/driver-registry.js?v=2';
 import { VIRTUAL_DRIVER } from './virtual-driver.js';
 import { MK1300_V2_DRIVER } from './mk1300-v2.js?v=4';
 import { QMK_RAW_HID_DRIVER } from './qmk-raw-hid.js';

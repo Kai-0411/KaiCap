@@ -371,9 +371,11 @@ test('Sinowealth OEM driver sends 0x05 0x83 RGB packets and 0x84 hardware FX mod
   assert.equal(dev.sentReports[0].data[2], 3);
 });
 
-test('Broaden picker returns empty filter list and DeviceManager prefers vendor HID collection for wireless/unknown devices', () => {
+test('Broaden picker keeps explicit driver filters plus vendor usagePages and DeviceManager prefers vendor HID collection', () => {
   const registry = createDriverRegistry();
-  assert.deepEqual(registry.getPickerFilters({ driverId: 'qmk-openrgb', broaden: true }), []);
+  const broad = registry.getPickerFilters({ driverId: 'qmk-openrgb', broaden: true });
+  assert.ok(broad.some(f => f.vendorId === 0x048d && f.productId === 0xc993 && f.usagePage === 0xff89));
+  assert.ok(broad.some(f => f.usagePage === 0xff00 && f.vendorId === undefined));
 
   const bootDev = new MockHIDDevice({
     vendorId: 0x9999,
