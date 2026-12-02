@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { createDriverRegistry } from './drivers/index.js?v=15';
-import { DeviceManager } from './core/device-manager.js?v=2';
+import { createDriverRegistry } from './drivers/index.js?v=16';
+import { DeviceManager } from './core/device-manager.js?v=3';
 import { TweakStore } from './core/tweaks-store.js';
 import { DebugLogger } from './core/debug.js';
 import { loadSettings, saveSettings } from './core/storage.js';
@@ -170,6 +170,7 @@ const zoneCountVal = document.getElementById('zone-count-val');
 const zoneCountSlider = document.getElementById('zone-count-slider');
 const zoneQuickPills = document.getElementById('zone-quick-pills');
 const connectBtn = document.getElementById('connect-btn');
+const autoConnectBtn = document.getElementById('auto-connect-btn');
 const sidebarBroadenFilter = document.getElementById('sidebar-broaden-filter');
 const statusDot = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
@@ -908,6 +909,9 @@ function updateConnectionUi() {
 
   connectBtn.textContent = isConn ? 'Disconnect' : (selectedDriver.status === 'virtual' ? 'Start virtual preview' : 'Connect device');
   connectBtn.className = `btn ${isConn ? 'btn-secondary' : 'btn-primary'}`;
+  if (autoConnectBtn) {
+    autoConnectBtn.style.display = isConn ? 'none' : '';
+  }
 
   if (manager.deviceInfo && !isVirt) {
     const vid = manager.deviceInfo.vendorId.toString(16).padStart(4, '0').toUpperCase();
@@ -990,6 +994,15 @@ if (sidebarBroadenFilter) {
   });
 }
 
+async function syncConnectedLighting() {
+  if (currentTab === 'software' && !anyLiveActive()) startOrApplySoftwarePattern();
+  else if (currentTab === 'custom') {
+    await manager.setLeds(customPanel.getScaledColors(), activeLayout);
+  } else if (currentTab === 'hardware') {
+    hardwarePanel.emitChange();
+  }
+}
+
 connectBtn.addEventListener('click', async () => {
   if (manager.connected) {
     await manager.disconnect();
@@ -998,20 +1011,44 @@ connectBtn.addEventListener('click', async () => {
   }
   try {
     connectBtn.disabled = true;
+    if (autoConnectBtn) autoConnectBtn.disabled = true;
     connectBtn.textContent = 'Connecting...';
     await manager.connect(selectedDriver.id, { broaden: broadenPickerFilter });
-    if (currentTab === 'software' && !anyLiveActive()) startOrApplySoftwarePattern();
-    else if (currentTab === 'custom') {
-      await manager.setLeds(customPanel.getScaledColors(), activeLayout);
-    } else if (currentTab === 'hardware') {
-      hardwarePanel.emitChange();
-    }
+    await syncConnectedLighting();
   } catch (err) {
     statusDot.className = 'dot dot-err';
     statusText.textContent = 'Connection failed';
     logger.log(err.message);
   } finally {
     connectBtn.disabled = false;
+    if (autoConnectBtn) autoConnectBtn.disabled = false;
+    updateConnectionUi();
+  }
+});
+
+autoConnectBtn?.addEventListener('click', async () => {
+  try {
+    connectBtn.disabled = true;
+    autoConnectBtn.disabled = true;
+    autoConnectBtn.textContent = 'Detecting...';
+    const info = await manager.connectAuto({ broaden: broadenPickerFilter });
+    if (info.matchedDriverId && manager.activeDriver) {
+      selectedDriver = manager.activeDriver;
+      driverSelect.value = selectedDriver.id;
+      activeLayout = resolveLayoutWithZones(selectedDriver.defaultLayoutId);
+      saveSettings({ driverId: selectedDriver.id, layoutId: activeLayout.id });
+      populateLayoutSelect();
+      applyActiveLayout();
+    }
+    await syncConnectedLighting();
+  } catch (err) {
+    statusDot.className = 'dot dot-err';
+    statusText.textContent = 'Connection failed';
+    logger.log(err.message);
+  } finally {
+    connectBtn.disabled = false;
+    autoConnectBtn.disabled = false;
+    autoConnectBtn.textContent = 'Auto-detect & connect';
     updateConnectionUi();
   }
 });

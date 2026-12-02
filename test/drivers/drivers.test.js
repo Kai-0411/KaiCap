@@ -469,3 +469,32 @@ test('Lenovo Legion Per-Key Spectrum driver sends 960B Feature Report 0x07 frame
   assert.equal(dev.sentReports[0].data[1], 0xce);
   assert.equal(dev.sentReports[1].data[1], 0x64);
 });
+
+test('Auto-detect driver matching selects LOQ 4-zone, Legion Per-Key, or rejects unknown usagePages cleanly', async () => {
+  const registry = createDriverRegistry();
+  const loqDev = new MockHIDDevice({
+    vendorId: 0x048d,
+    productId: 0xc993,
+    collections: [{ usagePage: 0xff89, usage: 0x00cc }]
+  });
+  const legionDev = new MockHIDDevice({
+    vendorId: 0x048d,
+    productId: 0xc968,
+    collections: [{ usagePage: 0xff89, usage: 0x0007 }]
+  });
+  const unknownDev = new MockHIDDevice({
+    vendorId: 0x1234,
+    productId: 0x5678,
+    collections: [{ usagePage: 0x0001, usage: 0x06 }]
+  });
+
+  assert.equal(registry.matchDriver(loqDev)?.id, 'lenovo-loq-ite');
+  assert.equal(registry.matchDriver(legionDev)?.id, 'lenovo-legion-perkey');
+  assert.equal(registry.matchDriver(unknownDev), null);
+
+  const manager = setupManager(loqDev);
+  const res = await manager.connectAuto();
+  assert.equal(res.matchedDriverId, 'lenovo-loq-ite');
+  assert.equal(manager.activeDriver.id, 'lenovo-loq-ite');
+  assert.ok(loqDev.opened);
+});

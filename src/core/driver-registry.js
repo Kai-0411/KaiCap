@@ -76,6 +76,7 @@ export class DriverRegistry {
           const hasCol = cols.some(c =>
             c.usagePage === f.usagePage && (f.usage === undefined || c.usage === f.usage)
           );
+          if (cols.length > 0 && !hasCol) continue;
           if (hasCol) score += 3;
         }
         if (score > bestScore) {

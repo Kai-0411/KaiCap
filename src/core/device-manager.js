@@ -39,6 +39,31 @@ export class DeviceManager {
     this.onLog(msg);
   }
 
+  async _openMatchedDevice(list, driver) {
+    const tweaks = this.tweakStore.get(list[0].vendorId, list[0].productId);
+    const chosen = this._pickCollectionDevice(list, driver, tweaks);
+    if (!chosen.opened) {
+      await chosen.open();
+    }
+
+    this.collections = inspectDeviceCollections(chosen);
+    this.activeDriver = driver;
+    this.activeDevice = chosen;
+    this.transport = new WebHIDTransport(chosen, {
+      defaults: driver.defaultTransport,
+      tweaks,
+      globalRules: this.globalRules,
+      driverRules: driver.blockedCommands,
+      onLog: m => this.log(m)
+    });
+    this.transport.attach();
+
+    const ctx = this._buildContext(chosen, tweaks);
+    this.deviceInfo = await driver.connect(ctx);
+    this.log(`Connected: ${this.deviceInfo.productName || driver.name}`);
+    return this.deviceInfo;
+  }
+
   /**
    * Select a virtual driver offline or connect to a physical USB HID device.
    */
@@ -69,28 +94,40 @@ export class DeviceManager {
       throw new HidTransportError('No device selected');
     }
 
-    const tweaks = this.tweakStore.get(list[0].vendorId, list[0].productId);
-    const chosen = this._pickCollectionDevice(list, driver, tweaks);
-    if (!chosen.opened) {
-      await chosen.open();
+    return this._openMatchedDevice(list, driver);
+  }
+
+  /**
+   * Plug-and-play connect: show all supported hardware filters, auto-match driver, and connect.
+   */
+  async connectAuto({ broaden = false } = {}) {
+    await this.disconnect();
+
+    if (!this.hid) {
+      throw new DeviceUnsupportedError('WebHID is unavailable in this browser. Use desktop Chrome, Edge, or Opera.');
     }
 
-    this.collections = inspectDeviceCollections(chosen);
-    this.activeDriver = driver;
-    this.activeDevice = chosen;
-    this.transport = new WebHIDTransport(chosen, {
-      defaults: driver.defaultTransport,
-      tweaks,
-      globalRules: this.globalRules,
-      driverRules: driver.blockedCommands,
-      onLog: m => this.log(m)
-    });
-    this.transport.attach();
+    const filters = this.registry.getPickerFilters({ driverId: null, broaden });
+    this.log('Auto-detecting WebHID RGB device...');
+    const list = await this.hid.requestDevice({ filters });
+    if (!list || list.length === 0) {
+      throw new HidTransportError('No device selected');
+    }
 
-    const ctx = this._buildContext(chosen, tweaks);
-    this.deviceInfo = await driver.connect(ctx);
-    this.log(`Connected: ${this.deviceInfo.productName || driver.name}`);
-    return this.deviceInfo;
+    let matchedDriver = null;
+    for (const dev of list) {
+      matchedDriver = this.registry.matchDriver(dev);
+      if (matchedDriver) break;
+    }
+    if (!matchedDriver) {
+      const hex = (n) => Number(n || 0).toString(16).padStart(4, '0').toUpperCase();
+      throw new DeviceUnsupportedError(
+        `No built-in driver matched ${list[0].productName || 'device'} (${hex(list[0].vendorId)}:${hex(list[0].productId)}). Pick a driver manually or use Probe protocols.`
+      );
+    }
+
+    const info = await this._openMatchedDevice(list, matchedDriver);
+    return { ...info, matchedDriverId: matchedDriver.id };
   }
 
   _pickCollectionDevice(devices, driver, tweaks) {
