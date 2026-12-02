@@ -122,4 +122,25 @@ export function samplePatternStops(pattern, layout) {
   ];
 }
 
+const TEST_ZONE_PALETTE = [
+  { r: 255, g: 0, b: 0 },
+  { r: 0, g: 255, b: 0 },
+  { r: 0, g: 0, b: 255 },
+  { r: 255, g: 200, b: 0 }
+];
+
+/**
+ * Build a distinct diagnostic RGB frame matching 4-zone vs per-key/zone layouts.
+ */
+export function buildTestRgbFrame(layout) {
+  const out = {};
+  if (!layout?.nodes?.length) return out;
+  const is4Zone = layout.id === 'laptop-4zone' || layout.chassis?.modeKind === '4zone';
+  layout.nodes.forEach((node, idx) => {
+    const slot = is4Zone ? Math.max(0, Math.min(3, node.ledIndex ?? 0)) : (idx % 3);
+    out[node.id] = { ...TEST_ZONE_PALETTE[slot] };
+  });
+  return out;
+}
+
 export { hslToRgb };

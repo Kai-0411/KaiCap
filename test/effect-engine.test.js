@@ -8,6 +8,7 @@ import {
   PATTERN_CATEGORIES,
   evaluatePattern,
   samplePatternStops,
+  buildTestRgbFrame,
   generateCustomPreset,
   evaluateHardwarePreview,
   GENERATOR_STYLES,
@@ -281,4 +282,14 @@ test('laptop-perkey preserves per-key colors without 4-zone merging', () => {
   const wSum = frame.W.r + frame.W.g + frame.W.b;
   const ctrlSum = frame.LCTRL.r + frame.LCTRL.g + frame.LCTRL.b;
   assert.ok(wSum > ctrlSum * 2, `Expected independent per-key W brightness (${wSum}) vs LCTRL (${ctrlSum})`);
+
+  // Test RGB diagnostic matches 4 zones on laptop-4zone vs per-key R/G/B on laptop-perkey
+  const test4 = buildTestRgbFrame(getLayout('laptop-4zone'));
+  assert.deepEqual(test4.ESC, { r: 255, g: 0, b: 0 });
+  assert.deepEqual(test4.Q, { r: 255, g: 0, b: 0 });
+  assert.deepEqual(test4.T, { r: 0, g: 255, b: 0 });
+  assert.deepEqual(test4.P, { r: 0, g: 0, b: 255 });
+  assert.deepEqual(test4.KP_5, { r: 255, g: 200, b: 0 });
+  const testPerKey = buildTestRgbFrame(perKey);
+  assert.notDeepEqual(testPerKey.ESC, testPerKey.F1);
 });

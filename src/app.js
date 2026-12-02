@@ -7,7 +7,7 @@ import { DebugLogger } from './core/debug.js';
 import { loadSettings, saveSettings } from './core/storage.js';
 import { createBackgroundLoop } from './core/bg-ticker.js';
 import { getLayout } from './layouts/index.js?v=6';
-import { PATTERNS, evaluatePattern, evaluateHardwarePreview } from './effects/index.js?v=13';
+import { PATTERNS, evaluatePattern, evaluateHardwarePreview, buildTestRgbFrame } from './effects/index.js?v=14';
 import { DeviceRenderer } from './ui/device-renderer.js?v=6';
 import { initTweaksDrawer } from './ui/tweaks-drawer.js?v=2';
 import { initKeyRemapper } from './ui/key-remapper.js?v=2';
@@ -449,12 +449,10 @@ const tweaksDrawer = initTweaksDrawer({
       saveSettings({ broadenPickerFilter: checked });
     },
     onTestLed: async () => {
-      const testColors = {};
-      activeLayout.nodes.forEach((n, idx) => {
-        testColors[n.id] = idx % 3 === 0 ? { r: 255, g: 0, b: 0 }
-          : idx % 3 === 1 ? { r: 0, g: 255, b: 0 }
-            : { r: 0, g: 0, b: 255 };
-      });
+      stopAllLiveModes(false);
+      stopAnimation();
+      customPanel?.stopAnimation();
+      const testColors = buildTestRgbFrame(activeLayout);
       previewRenderer.updateColors(testColors);
       await manager.setLeds(testColors, activeLayout);
       logger.log('Sent RGB test frame to active device');
@@ -464,25 +462,37 @@ const tweaksDrawer = initTweaksDrawer({
         logger.log('Connect a physical device first to probe transport protocols');
         return;
       }
+      const { vendorId, productId } = manager.activeDevice;
+      const prevTweaks = tweakStore.get(vendorId, productId);
+      const hadCustom = Object.keys(prevTweaks).length > 0;
       const candidates = [
+        ...(manager.collections || []).flatMap(col => ([
+          ...(col.outputReports || []).map(r => ({ reportType: 'output', reportId: r.reportId, packetLength: Math.max(1, r.bytes) })),
+          ...(col.featureReports || []).map(r => ({ reportType: 'feature', reportId: r.reportId, packetLength: Math.max(1, r.bytes) }))
+        ])),
         { reportType: 'output', reportId: 0, packetLength: 64 },
         { reportType: 'feature', reportId: 0, packetLength: 64 },
         { reportType: 'feature', reportId: 5, packetLength: 64 },
         { reportType: 'feature', reportId: 0, packetLength: 90 }
       ];
-      const testColors = {};
-      activeLayout.nodes.forEach((n) => {
-        testColors[n.id] = { r: 0, g: 229, b: 255 };
-      });
+      const testColors = buildTestRgbFrame(activeLayout);
       previewRenderer.updateColors(testColors);
+      let matched = null;
       for (const c of candidates) {
         try {
           manager.applyTweaks(c);
           await manager.setLeds(testColors, activeLayout);
+          matched = c;
           logger.log(`Probe OK: ${c.reportType} id=${c.reportId} len=${c.packetLength}B`);
+          break;
         } catch (err) {
           logger.log(`Probe skip (${c.reportType} id=${c.reportId}): ${err.message}`);
         }
+      }
+      if (!matched) {
+        if (hadCustom) manager.applyTweaks(prevTweaks);
+        else manager.resetTweaks();
+        logger.log('No working probe overrides found; restored previous settings');
       }
     },
     onResetTweaks: () => {
