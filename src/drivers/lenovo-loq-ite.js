@@ -7,12 +7,12 @@ import { mapChannelTuple, hexToRgb, clampByte } from '../core/color-codec.js';
 const ITE_VID = 0x048d;
 
 const LOQ_HW_MODES = [
-  { id: 0, label: 'Light Off' },
+  { id: 0, label: 'Off' },
   { id: 1, label: 'Static' },
   { id: 3, label: 'Breath' },
-  { id: 4, label: 'Wave (Left → Right)' },
-  { id: 5, label: 'Wave (Right → Left)' },
-  { id: 6, label: 'Hue Cycle' }
+  { id: 6, label: 'Smooth' },
+  { id: 4, label: 'Wave Right' },
+  { id: 5, label: 'Wave Left' }
 ];
 
 const LOQ_RAINBOW_ZONES = [

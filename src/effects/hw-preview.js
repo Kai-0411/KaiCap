@@ -140,10 +140,10 @@ export function evaluateHardwarePreview(cfg, layout, timeSec = 0, { triggers = n
       } else if (isMulti) {
         rgb = hsvDeg(nx * 280, 1, 1);
       }
-    } else if (label.includes('spectrum') || label.includes('color cycle') || label.includes('color shift') || label.includes('cycle all') || label.includes('hue cycle')) {
+    } else if (label.includes('spectrum') || label.includes('color cycle') || label.includes('color shift') || label.includes('cycle all') || label.includes('hue cycle') || label === 'smooth') {
       rgb = hsvDeg(t * 58, 1, 1);
       factor = 1;
-    } else if (label.includes('right → left') || label.includes('right to left')) {
+    } else if (label.includes('wave left') || label.includes('right → left') || label.includes('right to left')) {
       if (isMulti) {
         rgb = hsvDeg(nx * 280 + ny * 35 + t * 145, 1, 1);
         factor = 1;
