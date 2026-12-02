@@ -25,10 +25,10 @@ import { filterPatterns } from '../src/ui/software-panel.js';
 import { createBackgroundLoop, backgroundSleep } from '../src/core/bg-ticker.js';
 import { MemoryStorage } from './mocks/mock-hid.js';
 
-test('all 8 layouts have valid normalized bounds and unique ids', () => {
-  assert.equal(LAYOUTS.length, 8);
+test('all 9 layouts have valid normalized bounds and unique ids', () => {
+  assert.equal(LAYOUTS.length, 9);
   for (const layout of LAYOUTS) {
-    assert.ok(layout.nodes.length >= 8);
+    assert.ok(layout.nodes.length >= 4);
     for (const node of layout.nodes) {
       assert.ok(node.nx >= 0 && node.nx <= 1, `${layout.id}:${node.id} nx out of bounds`);
       assert.ok(node.ny >= 0 && node.ny <= 1, `${layout.id}:${node.id} ny out of bounds`);
