@@ -47,3 +47,23 @@ Each hardware RGB architecture must stay in its own Driver + Layout pair so **Pr
 ## 5. UX Goal: Plug-and-Play Over Manual Overrides
 - End users should use **`Auto-detect device`** (1-click WebHID match -> auto-select driver + layout + connect) instead of manually editing `Report ID` / `Packet bytes`.
 - **`Compatibility & tweaks`** remains an optional self-service escape hatch (with `Probe protocols` + `Reset tweaks` + `Copy debug`) for diagnosing new or unlisted hardware.
+- Planned beginner-friendly UX upgrades:
+  - Replace raw transport numbers upfront with simple problem-based quick actions (**"Auto-Fix Endpoint"**, **"Swap Colors (RGB/GRB/BGR)"**, **"Fix Key Spots"**), tucking `Report ID / Bytes / Collections` under an **Advanced details** toggle.
+  - Optional **Auto-fill from connected collections** (and/or **Paste `Copy debug` JSON**) so users never have to inspect raw `out=[]` / `feat=[]` strings manually.
+
+---
+
+## 6. Web Bluetooth (`BLE` Strips vs BT Keyboards) & Future Windows `.exe` Bridge Blueprint
+
+Kaicap's effect engines (`Software sync`, `Audio visualizer`, `Screen ambilight`, `Custom preset`) are transport-agnostic (`setLeds(colorsById, layout)`), so future backends can plug right alongside WebHID:
+
+### A. Browser Direct (`Web Bluetooth` — `navigator.bluetooth`, No `.exe` Required)
+- **Bluetooth BLE LED Strips (ELK-BLEDOM, Triones, HappyLighting, Govee BLE):** **Supported in Chrome ✅** — strips use non-HID BLE GATT characteristics (`0xFFF3` / `0xFFE1`), which Chrome allows pairing with directly from the web app.
+- **Bluetooth Keyboards:** **Mostly Blocked ❌** — Chromium blocks the standard Bluetooth HID GATT service (`0x1812`) in Web Bluetooth for security (keylogging protection), and many wireless keyboards disable RGB vendor interfaces over Bluetooth (use USB cable or 2.4GHz USB dongle in WebHID, or the Windows `.exe` bridge).
+
+### B. Optional Companion Helper (`Kaicap-Bridge.exe` on `localhost` WebSocket)
+For devices browsers cannot reach directly due to OS/security boundaries:
+- **PC Cabinet Hardware:** 3-pin 5V Motherboard ARGB strips, fans, RGB RAM, and RGB GPUs (SMBus / I2C / OpenRGB SDK relay).
+- **Wi-Fi Smart Strips:** WLED, Govee LAN, Yeelight, Wiz (local UDP/TCP LAN control).
+- **Locked ACPI / WMI Laptops:** HP Omen / Victus, Acer Predator / Nitro, Alienware internal keyboards, and ACPI-only ASUS TUF / white-backlight EC brightness controls.
+- **Adaptive Legion Per-Key Spectrum:** Auto-inspect `Feature Report 0x07` advertised buffer sizes (`191B` vs `960B`) and read hardware keycode tables (`GetKeyMap`) once tested on live Legion 7 / Pro 7 hardware.
