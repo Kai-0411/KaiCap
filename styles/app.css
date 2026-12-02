@@ -1066,6 +1066,40 @@ select:focus-visible {
 
 .zone-chip:hover { color: var(--text); border-color: var(--hairline-strong); }
 
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--hairline-strong);
+  background: var(--raised);
+  color: var(--text-secondary);
+}
+
+.mode-badge--4zone {
+  border-color: rgba(249, 115, 22, 0.45);
+  background: rgba(249, 115, 22, 0.12);
+  color: #c2410c;
+}
+
+.mode-badge--perkey {
+  border-color: rgba(59, 130, 246, 0.45);
+  background: rgba(59, 130, 246, 0.12);
+  color: #1d4ed8;
+}
+
+[data-ui-theme="dark"] .mode-badge--4zone {
+  color: #fdba74;
+}
+
+[data-ui-theme="dark"] .mode-badge--perkey {
+  color: #93c5fd;
+}
+
 .gen-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

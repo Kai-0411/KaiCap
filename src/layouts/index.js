@@ -8,7 +8,8 @@ import { LAYOUT_MOUSE_8ZONE } from './mouse-8zone.js';
 import { LAYOUT_LEDSTRIP, LAYOUT_LEDSTRIP_24, createLedStripLayout } from './ledstrip.js';
 import { LAYOUT_MOUSEPAD, LAYOUT_MOUSEPAD_16ZONE, createMousepadLayout } from './mousepad.js';
 import { LAYOUT_HEADSET_STAND } from './headset-stand.js';
-import { LAYOUT_LAPTOP_4ZONE } from './laptop-4zone.js?v=4';
+import { LAYOUT_LAPTOP_4ZONE } from './laptop-4zone.js?v=5';
+import { LAYOUT_LAPTOP_PERKEY } from './laptop-perkey.js';
 
 export const LAYOUTS = Object.freeze([
   LAYOUT_60_ANSI,
@@ -16,6 +17,7 @@ export const LAYOUTS = Object.freeze([
   LAYOUT_TKL_87,
   LAYOUT_FULL_104,
   LAYOUT_LAPTOP_4ZONE,
+  LAYOUT_LAPTOP_PERKEY,
   LAYOUT_MOUSE_8ZONE,
   LAYOUT_LEDSTRIP,
   LAYOUT_MOUSEPAD,
@@ -48,6 +50,7 @@ export {
   LAYOUT_MOUSEPAD_16ZONE,
   LAYOUT_HEADSET_STAND,
   LAYOUT_LAPTOP_4ZONE,
+  LAYOUT_LAPTOP_PERKEY,
   createLedStripLayout,
   createMousepadLayout
 };

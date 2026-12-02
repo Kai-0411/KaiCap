@@ -108,7 +108,7 @@ const LOQ_ZONE_SECTIONS = Object.freeze([
   })
 ]);
 
-function loqKeyRole(id) {
+export function loqKeyRole(id) {
   if (id === 'SPACE') return 'space';
   if (/^F\d+$/.test(id)) return 'fn';
   if (id === 'NMLK' || id.startsWith('KP_')) return 'numpad';
@@ -118,10 +118,11 @@ function loqKeyRole(id) {
   return 'alpha';
 }
 
-function buildLoqNodes() {
+export function buildLenovoLaptopNodes({ perZone = true } = {}) {
   const nodes = [];
   let maxW = 0;
   let maxH = 0;
+  let seqIdx = 0;
 
   LOQ_ROWS.forEach((rowDef, rowIdx) => {
     let x = 0;
@@ -130,14 +131,15 @@ function buildLoqNodes() {
       x += gap;
       const h = customH ?? rowDef.h;
       const y = rowDef.y + yOffset;
+      const semanticRole = loqKeyRole(id);
       nodes.push({
         id,
         label,
-        role: `zone-${zoneIdx + 1}`,
-        keyRole: loqKeyRole(id),
+        role: perZone ? `zone-${zoneIdx + 1}` : semanticRole,
+        keyRole: semanticRole,
         row: rowIdx,
         col: colIdx,
-        ledIndex: zoneIdx,
+        ledIndex: perZone ? zoneIdx : seqIdx++,
         shape: 'rect',
         x: Number(x.toFixed(3)),
         y: Number(y.toFixed(3)),
@@ -154,7 +156,7 @@ function buildLoqNodes() {
   return { nodes, width: Number(maxW.toFixed(2)), height: Number((maxH + 0.1).toFixed(2)) };
 }
 
-const built = buildLoqNodes();
+const built = buildLenovoLaptopNodes({ perZone: true });
 
 export const LAYOUT_LAPTOP_4ZONE = normalizeLayout({
   id: 'laptop-4zone',
@@ -163,6 +165,7 @@ export const LAYOUT_LAPTOP_4ZONE = normalizeLayout({
   bounds: { width: built.width, height: built.height },
   chassis: {
     keyStyle: 'outline',
+    modeKind: '4zone',
     zoneSections: LOQ_ZONE_SECTIONS
   },
   nodes: built.nodes

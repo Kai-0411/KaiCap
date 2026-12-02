@@ -25,8 +25,8 @@ import { filterPatterns } from '../src/ui/software-panel.js';
 import { createBackgroundLoop, backgroundSleep } from '../src/core/bg-ticker.js';
 import { MemoryStorage } from './mocks/mock-hid.js';
 
-test('all 9 layouts have valid normalized bounds and unique ids', () => {
-  assert.equal(LAYOUTS.length, 9);
+test('all 10 layouts have valid normalized bounds and unique ids', () => {
+  assert.equal(LAYOUTS.length, 10);
   for (const layout of LAYOUTS) {
     assert.ok(layout.nodes.length >= 4);
     for (const node of layout.nodes) {
@@ -265,4 +265,20 @@ test('laptop-4zone projects cross, checkerboard, pinstripe, magma, flame, heatzo
     }
     assert.ok(peak >= 120, `Expected ${id} to render visible colors on laptop-4zone, got peak=${peak}`);
   }
+});
+
+test('laptop-perkey preserves per-key colors without 4-zone merging', () => {
+  const perKey = getLayout('laptop-perkey');
+  assert.equal(perKey.nodes.length, 101);
+  assert.equal(perKey.nodes[0].ledIndex, 0);
+  assert.equal(perKey.nodes[100].ledIndex, 100);
+  assert.equal(perKey.chassis?.modeKind, 'perkey');
+
+  const wasdPat = PATTERNS.find(p => p.id === 'kt-wasd');
+  assert.ok(wasdPat);
+  const frame = evaluatePattern(wasdPat, perKey, { brightness: 1, timeSec: 0 });
+  // W (WASD) should glow brightly while LCTRL (same left column, mod) stays dimmer
+  const wSum = frame.W.r + frame.W.g + frame.W.b;
+  const ctrlSum = frame.LCTRL.r + frame.LCTRL.g + frame.LCTRL.b;
+  assert.ok(wSum > ctrlSum * 2, `Expected independent per-key W brightness (${wSum}) vs LCTRL (${ctrlSum})`);
 });

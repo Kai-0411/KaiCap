@@ -443,3 +443,29 @@ test('Lenovo LOQ ITE 0x048D:0xC993 driver sends 32B Feature Report 0xCC packets 
   assert.equal(dev.sentReports[2].data[17], 1);
   assert.equal(dev.sentReports[2].data[18], 0);
 });
+
+test('Lenovo Legion Per-Key Spectrum driver sends 960B Feature Report 0x07 frames with laptop-perkey default', async () => {
+  const dev = new MockHIDDevice({
+    vendorId: 0x048d,
+    productId: 0xc968,
+    collections: [{ usagePage: 0xff89, usage: 0x0007 }]
+  });
+  const manager = setupManager(dev);
+  assert.equal(manager.registry.get('lenovo-legion-perkey').defaultLayoutId, 'laptop-perkey');
+
+  await manager.connect('lenovo-legion-perkey');
+  await manager.setLeds({
+    W: { r: 255, g: 0, b: 0 },
+    A: { r: 0, g: 255, b: 0 }
+  }, getLayout('laptop-perkey'));
+  assert.equal(dev.sentReports[0].kind, 'feature');
+  assert.equal(dev.sentReports[0].reportId, 0x07);
+  assert.equal(dev.sentReports[0].data.length, 960);
+  assert.equal(dev.sentReports[0].data[1], 0xa1);
+
+  dev.sentReports.length = 0;
+  await manager.setHardwareMode({ modeId: 4, brightness: 4, speed: 2, colorMode: 0, colorHex: 'multi' });
+  assert.equal(dev.sentReports.length, 2);
+  assert.equal(dev.sentReports[0].data[1], 0xce);
+  assert.equal(dev.sentReports[1].data[1], 0x64);
+});

@@ -7,7 +7,7 @@
   <title>Kaicap — Multi-Device WebHID RGB Hub</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles/tokens.css?v=3">
-  <link rel="stylesheet" href="./styles/app.css?v=10">
+  <link rel="stylesheet" href="./styles/app.css?v=11">
 </head>
 
 <body>
@@ -470,7 +470,10 @@
 
         <div class="card">
           <div class="section-header" style="margin-bottom:12px">
-            <span class="field-label">Click or drag to paint zones (right-click to sample)</span>
+            <div class="toggle-help-row" style="margin-top:0; gap:8px">
+              <span class="field-label" id="custom-paint-heading">Click or drag to paint zones (right-click to sample)</span>
+              <span id="custom-mode-badge" class="mode-badge">4-Zone Mode</span>
+            </div>
             <span class="section-meta" id="custom-select-count"></span>
           </div>
           <div class="zone-chips" id="zone-chips"></div>
@@ -734,7 +737,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./src/app.js?v=41"></script>
+  <script type="module" src="./src/app.js?v=42"></script>
 </body>
 
 </html>

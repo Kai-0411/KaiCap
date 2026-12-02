@@ -40,6 +40,8 @@ export function initCustomPanel({
   stageEl,
   zoneChipsEl,
   selectCountEl,
+  paintHeadingEl = null,
+  modeBadgeEl = null,
   colorPicker,
   swatchesEl,
   paintBrightSlider,
@@ -339,7 +341,29 @@ export function initCustomPanel({
       });
       zoneChipsEl.appendChild(btn);
     }
-    selectCountEl.textContent = `${layout.nodes.length} zones`;
+
+    const is4Zone = layout.id === 'laptop-4zone' || layout.chassis?.modeKind === '4zone';
+    const isPerKeyKb = layout.kind === 'keyboard' && !is4Zone;
+    if (paintHeadingEl) {
+      paintHeadingEl.textContent = isPerKeyKb
+        ? 'Click or drag individual keys (right-click to sample)'
+        : 'Click or drag to paint zones (right-click to sample)';
+    }
+    if (modeBadgeEl) {
+      modeBadgeEl.classList.remove('mode-badge--4zone', 'mode-badge--perkey');
+      if (is4Zone) {
+        modeBadgeEl.textContent = '4-Zone Mode';
+        modeBadgeEl.classList.add('mode-badge--4zone');
+      } else if (isPerKeyKb) {
+        modeBadgeEl.textContent = `Per-Key Mode (${layout.nodes.length} LEDs)`;
+        modeBadgeEl.classList.add('mode-badge--perkey');
+      } else {
+        modeBadgeEl.textContent = `Zone Mode (${layout.nodes.length} LEDs)`;
+      }
+    }
+    selectCountEl.textContent = is4Zone
+      ? `4 zones · ${layout.nodes.length} keys`
+      : (isPerKeyKb ? `${layout.nodes.length} keys` : `${layout.nodes.length} zones`);
   }
 
   function setLayout(layout) {

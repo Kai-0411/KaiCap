@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { createDriverRegistry } from './drivers/index.js?v=13';
+import { createDriverRegistry } from './drivers/index.js?v=14';
 import { DeviceManager } from './core/device-manager.js?v=2';
 import { TweakStore } from './core/tweaks-store.js';
 import { DebugLogger } from './core/debug.js';
 import { loadSettings, saveSettings } from './core/storage.js';
 import { createBackgroundLoop } from './core/bg-ticker.js';
-import { getLayout } from './layouts/index.js?v=5';
+import { getLayout } from './layouts/index.js?v=6';
 import { PATTERNS, evaluatePattern, evaluateHardwarePreview } from './effects/index.js?v=13';
 import { DeviceRenderer } from './ui/device-renderer.js?v=6';
 import { initTweaksDrawer } from './ui/tweaks-drawer.js?v=2';
@@ -18,7 +18,7 @@ import {
 } from './core/key-remap.js';
 import { initSoftwarePanel } from './ui/software-panel.js?v=2';
 import { initHardwarePanel } from './ui/hardware-panel.js?v=4';
-import { initCustomPanel } from './ui/custom-panel.js?v=9';
+import { initCustomPanel } from './ui/custom-panel.js?v=10';
 import { initAudioVisualizer } from './ui/audio-viz.js';
 import { initScreenAmbilight } from './ui/screen-ambilight.js';
 import { initTypingReactive, findNodeByKeyboardEvent } from './ui/typing-reactive.js';
@@ -345,6 +345,8 @@ const customPanel = initCustomPanel({
   stageEl: document.getElementById('custom-stage'),
   zoneChipsEl: document.getElementById('zone-chips'),
   selectCountEl: document.getElementById('custom-select-count'),
+  paintHeadingEl: document.getElementById('custom-paint-heading'),
+  modeBadgeEl: document.getElementById('custom-mode-badge'),
   colorPicker: document.getElementById('custom-color-picker'),
   swatchesEl: document.getElementById('custom-swatches'),
   paintBrightSlider: document.getElementById('custom-paint-bright'),
