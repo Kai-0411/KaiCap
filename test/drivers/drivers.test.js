@@ -371,13 +371,14 @@ test('Sinowealth OEM driver sends 0x05 0x83 RGB packets and 0x84 hardware FX mod
   assert.equal(dev.sentReports[0].data[2], 3);
 });
 
-test('Broaden picker keeps explicit driver filters plus vendor usagePages and DeviceManager prefers vendor HID collection', () => {
+test('Broaden picker returns empty filter list while strict picker keeps LOQ/Legion 4-zone filters and prefers vendor HID collection', () => {
   const registry = createDriverRegistry();
-  const broad = registry.getPickerFilters({ driverId: 'qmk-openrgb', broaden: true });
-  assert.ok(broad.some(f => f.vendorId === 0x048d && f.productId === 0xc993 && f.usagePage === 0xff89));
-  assert.ok(broad.some(f => f.vendorId === 0x048d && f.productId === 0xc985 && f.usagePage === 0xff89));
-  assert.ok(broad.some(f => f.vendorId === 0x048d && f.productId === 0xc955 && f.usagePage === 0xff89));
-  assert.ok(broad.some(f => f.usagePage === 0xff00 && f.vendorId === undefined));
+  assert.deepEqual(registry.getPickerFilters({ driverId: 'qmk-openrgb', broaden: true }), []);
+
+  const loqStrict = registry.getPickerFilters({ driverId: 'lenovo-loq-ite', broaden: false });
+  assert.ok(loqStrict.some(f => f.vendorId === 0x048d && f.productId === 0xc993 && f.usagePage === 0xff89 && f.usage === 0x00cc));
+  assert.ok(loqStrict.some(f => f.vendorId === 0x048d && f.productId === 0xc985 && f.usagePage === 0xff89));
+  assert.ok(loqStrict.some(f => f.vendorId === 0x048d && f.productId === 0xc955 && f.usagePage === 0xff89));
 
   const bootDev = new MockHIDDevice({
     vendorId: 0x9999,
