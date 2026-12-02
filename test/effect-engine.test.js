@@ -228,7 +228,7 @@ test('evaluateHardwarePreview renders valid bounded MK1300 V2 animations for Tid
   assert.equal(sumRgb(sudoku.ESC), 0, 'Sudoku localized splash should not light far ESC key');
 
   // Sanity check across all layouts & representative labels
-  const sampleModes = ['Static', 'Breath', 'Swing', 'Spin', 'Stream', 'Bloom', 'Up-Down Wave', 'Cross', 'Rain', 'Meteor', 'Trigger Spread', 'Trigger Spread Reverse', 'Trigger Single', 'Sudoku', 'Tide', 'UserLight', 'Alpha Mod', 'Typing Heatmap', 'Reactive Line'];
+  const sampleModes = ['Static', 'Breath', 'Swing', 'Spin', 'Stream', 'Bloom', 'Up-Down Wave', 'Cross', 'Rain', 'Meteor', 'Trigger Spread', 'Trigger Spread Reverse', 'Trigger Single', 'Sudoku', 'Tide', 'UserLight', 'Alpha Mod', 'Typing Heatmap', 'Reactive Line', 'Wave Right', 'Wave Left'];
   for (const layout of LAYOUTS) {
     for (const modeLabel of sampleModes) {
       const frame = evaluateHardwarePreview({ modeLabel, speed: 2, brightness: 4, colorMode: 0, colorHex: 'multi' }, layout, 0.9);
@@ -240,6 +240,15 @@ test('evaluateHardwarePreview renders valid bounded MK1300 V2 animations for Tid
         }
       }
     }
+  }
+
+  // Single-color Wave Right / Wave Left varies zone brightness while preserving chosen hue
+  const loqLayout = getLayout('laptop-4zone');
+  for (const modeLabel of ['Wave Right', 'Wave Left']) {
+    const singleFrame = evaluateHardwarePreview({ modeLabel, speed: 2, brightness: 4, colorMode: 1, colorHex: '#00ff88' }, loqLayout, 0.4);
+    assert.equal(singleFrame.ESC.r, 0);
+    assert.equal(singleFrame.KP_ENTER.r, 0);
+    assert.notDeepEqual(singleFrame.ESC, singleFrame.KP_ENTER, `${modeLabel} should animate different brightness across zones in single-color mode`);
   }
 });
 

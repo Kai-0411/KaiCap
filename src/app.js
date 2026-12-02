@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { createDriverRegistry } from './drivers/index.js?v=10';
+import { createDriverRegistry } from './drivers/index.js?v=11';
 import { DeviceManager } from './core/device-manager.js?v=2';
 import { TweakStore } from './core/tweaks-store.js';
 import { DebugLogger } from './core/debug.js';
@@ -111,6 +111,18 @@ function usesSwingAnimationFallback(cfg) {
     && Number(cfg?.modeId) === 3;
 }
 
+function usesLoqCustomWaveFallback(cfg) {
+  return manager.activeDriver?.id === 'lenovo-loq-ite'
+    && (Number(cfg?.modeId) === 4 || Number(cfg?.modeId) === 5)
+    && cfg?.colorMode !== 0
+    && Boolean(cfg?.colorHex)
+    && cfg.colorHex !== 'multi';
+}
+
+function usesHardwareStreamFallback(cfg) {
+  return usesSwingAnimationFallback(cfg) || usesLoqCustomWaveFallback(cfg);
+}
+
 function applyHardwareSelection(cfg) {
   if (usesSwingAnimationFallback(cfg)) {
     saveSettings({
@@ -128,6 +140,17 @@ function applyHardwareSelection(cfg) {
       speed: cfg.speed,
       colorMode: 0
     });
+  }
+  if (usesLoqCustomWaveFallback(cfg)) {
+    // LOQ ITE firmware ignores custom RGB on hardware wave 0x04; startHardwarePreviewLoop streams 4-zone custom waves via setLeds.
+    hwPendingCfg = null;
+    saveSettings({
+      hwMode: cfg.modeId,
+      hwSpeed: cfg.speed,
+      hwBright: cfg.brightness,
+      hwColor: cfg.colorHex
+    });
+    return hwLoopPromise || Promise.resolve();
   }
   return applyHardwareModeSerialized(cfg, { persist: true });
 }
@@ -784,10 +807,11 @@ function startHardwarePreviewLoop(cfg) {
     if (typeof document === 'undefined' || !document.hidden) {
       previewRenderer.updateColors(colors);
     }
-    if (usesSwingAnimationFallback(hwCfg) && manager.connected && now - lastDeviceFrameMs >= 75) {
+    const streamIntervalMs = usesLoqCustomWaveFallback(hwCfg) ? 55 : 75;
+    if (usesHardwareStreamFallback(hwCfg) && manager.connected && now - lastDeviceFrameMs >= streamIntervalMs) {
       lastDeviceFrameMs = now;
       manager.setLeds(colors, activeLayout).catch((err) => {
-        logger.log(`Swing color sync error: ${err.message}`);
+        logger.log(`Hardware FX color sync error: ${err.message}`);
       });
     }
   }, 33);

@@ -116,7 +116,7 @@ export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
     pkt[0] = 0x16;
     pkt[1] = peak === 0 ? 0x00 : 0x01; // Off when pitch black, else Static/Direct
     pkt[2] = 0x01; // Speed
-    pkt[3] = peak <= 95 ? 0x01 : 0x02; // Drop to Low hardware brightness when dim
+    pkt[3] = peak <= 75 ? 0x01 : 0x02; // Drop to Low hardware brightness when dim without mid-wave flicker
     for (let z = 0; z < 4; z++) {
       const [c0, c1, c2] = tuples[z];
       pkt[4 + z * 3] = c0;
