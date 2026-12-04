@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
 import { DeviceUnsupportedError, HidTransportError } from './errors.js';
-import { WebHIDTransport, inspectDeviceCollections } from './hid-transport.js';
+import { WebHIDTransport, inspectDeviceCollections } from './hid-transport.js?v=2';
 import { TweakStore } from './tweaks-store.js';
 import { remapFrameForDevice, buildSlotProbeFrame } from './key-remap.js';
 

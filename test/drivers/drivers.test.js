@@ -498,3 +498,25 @@ test('Auto-detect driver matching selects LOQ 4-zone, Legion Per-Key, or rejects
   assert.equal(manager.activeDriver.id, 'lenovo-loq-ite');
   assert.ok(loqDev.opened);
 });
+
+test('Lenovo Legion Per-Key adapts automatically to 191B Feature Report 0x07 by chunking frames', async () => {
+  const dev191 = new MockHIDDevice({
+    vendorId: 0x048d,
+    productId: 0xc986,
+    collections: [{
+      usagePage: 0xff89,
+      usage: 0x0007,
+      featureReports: [{ reportId: 0x07, items: [{ reportSize: 8, reportCount: 191 }] }]
+    }]
+  });
+  const manager = setupManager(dev191);
+  await manager.connect('lenovo-legion-perkey');
+  await manager.setLeds({ W: { r: 255, g: 0, b: 0 } }, getLayout('laptop-perkey'));
+  // 191B fits 45 keys/chunk -> 101 keys spans 3 chunks
+  assert.equal(dev191.sentReports.length, 3);
+  assert.equal(dev191.sentReports[0].data.length, 191);
+  assert.equal(dev191.sentReports[1].data.length, 191);
+  assert.equal(dev191.sentReports[2].data.length, 191);
+  assert.equal(dev191.sentReports[0].data[5], 0);
+  assert.equal(dev191.sentReports[2].data[5], 2);
+});

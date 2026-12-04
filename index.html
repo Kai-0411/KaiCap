@@ -619,21 +619,33 @@
       <div id="tweaks-guardrails" class="section-meta"></div>
     </div>
 
+    <details class="dialog-section">
+      <summary class="field-label" style="cursor:pointer">Paste Copy debug / tweaks JSON (auto-extract VID:PID &amp; report settings)</summary>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+        <textarea id="tweak-debug-input" class="text-input mono" rows="4" placeholder="Paste full Copy debug JSON or Copy JSON tweaks here..." style="resize:vertical; width:100%"></textarea>
+        <div style="display:flex; justify-content:flex-end">
+          <button id="tweak-apply-debug" class="btn btn-secondary btn-sm" type="button">Apply pasted JSON</button>
+        </div>
+      </div>
+    </details>
+
     <div class="dialog-foot" style="flex-direction:column; align-items:stretch; gap:8px">
       <div class="toggle-help-row" style="margin-top:0">
         <span class="field-label">Tools &amp; actions</span>
-        <button type="button" id="tweaks-help-btn" class="help-tip-btn" interestfor="tweaks-help" popovertarget="tweaks-help" popovertargetaction="show" aria-label="About Test RGB, Probe protocols, Remap keys, Copy JSON, and Reset">?</button>
+        <button type="button" id="tweaks-help-btn" class="help-tip-btn" interestfor="tweaks-help" popovertarget="tweaks-help" popovertargetaction="show" aria-label="About Auto-fill, Test RGB, Probe protocols, Remap keys, Copy JSON, and Reset">?</button>
         <div id="tweaks-help" popover="hint" class="help-tip-box">
           <p class="help-tip-title">Tools &amp; actions</p>
           <ol class="help-tip-steps">
+            <li><strong>Auto-fill:</strong> Read your connected device's collections and set Report type, ID, and Bytes automatically.</li>
             <li><strong>Test RGB:</strong> Send a quick R/G/B test frame using current settings.</li>
-            <li><strong>Probe protocols:</strong> Safely try Output/Feature &amp; 64B/90B formats on an unknown device.</li>
+            <li><strong>Probe protocols:</strong> Safely try advertised Output/Feature &amp; fallback packet formats.</li>
             <li><strong>Remap keys / Copy JSON / Reset tweaks:</strong> Fix swapped key positions, export tweaks, or restore defaults.</li>
           </ol>
         </div>
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
         <div class="custom-actions">
+          <button id="tweak-auto-fill" class="btn btn-primary btn-sm" type="button">Auto-fill</button>
           <button id="tweak-test-led" class="btn btn-secondary btn-sm" type="button">Test RGB</button>
           <button id="tweak-probe-protocols" class="btn btn-secondary btn-sm" type="button">Probe protocols</button>
           <button id="tweaks-open-remap" class="btn btn-secondary btn-sm" type="button">Remap keys</button>
@@ -738,7 +750,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./src/app.js?v=45"></script>
+  <script type="module" src="./src/app.js?v=46"></script>
 </body>
 
 </html>

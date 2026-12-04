@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { createDriverRegistry } from './drivers/index.js?v=16';
-import { DeviceManager } from './core/device-manager.js?v=3';
-import { TweakStore } from './core/tweaks-store.js';
+import { createDriverRegistry } from './drivers/index.js?v=17';
+import { DeviceManager } from './core/device-manager.js?v=4';
+import { pickTransportFromCollections, parseDebugPayload } from './core/hid-transport.js?v=2';
+import { TweakStore, normalizeUsbId } from './core/tweaks-store.js';
 import { DebugLogger } from './core/debug.js';
 import { loadSettings, saveSettings } from './core/storage.js';
 import { createBackgroundLoop } from './core/bg-ticker.js';
 import { getLayout } from './layouts/index.js?v=6';
 import { PATTERNS, evaluatePattern, evaluateHardwarePreview, buildTestRgbFrame } from './effects/index.js?v=14';
 import { DeviceRenderer } from './ui/device-renderer.js?v=6';
-import { initTweaksDrawer } from './ui/tweaks-drawer.js?v=2';
+import { initTweaksDrawer } from './ui/tweaks-drawer.js?v=3';
 import { initKeyRemapper } from './ui/key-remapper.js?v=2';
 import {
   findLogicalNodesForSlot,
@@ -420,9 +421,12 @@ const tweaksDrawer = initTweaksDrawer({
     colorOrder: document.getElementById('tweak-color-order'),
     userLightSlot: document.getElementById('tweak-userlight-slot'),
     userLightSlotWrap: document.getElementById('tweak-userlight-wrap'),
-    broadenFilter: document.getElementById('tweak-broaden-filter')
+    broadenFilter: document.getElementById('tweak-broaden-filter'),
+    debugInput: document.getElementById('tweak-debug-input')
   },
   actions: {
+    autoFillBtn: document.getElementById('tweak-auto-fill'),
+    applyDebugBtn: document.getElementById('tweak-apply-debug'),
     testLedBtn: document.getElementById('tweak-test-led'),
     probeProtocolsBtn: document.getElementById('tweak-probe-protocols'),
     resetBtn: document.getElementById('tweak-reset'),
@@ -443,6 +447,48 @@ const tweaksDrawer = initTweaksDrawer({
       } else {
         logger.log('Connect a physical device to save per-VID:PID tweaks');
       }
+    },
+    onAutoFill: () => {
+      if (!manager.activeDevice) {
+        logger.log('Connect a physical USB device first to auto-fill from HID collections');
+        return;
+      }
+      const picked = pickTransportFromCollections(manager.collections);
+      if (!picked) {
+        logger.log('No writable Output/Feature HID collection found on this device');
+        return;
+      }
+      manager.applyTweaks({
+        reportType: picked.reportType,
+        reportId: picked.reportId,
+        packetLength: picked.packetLength
+      });
+      logger.log(`Auto-filled from collections: ${picked.reportType} id=${picked.reportId} (${picked.packetLength}B)`);
+    },
+    onApplyDebugJson: (rawText) => {
+      const parsed = parseDebugPayload(rawText);
+      const vidHex = normalizeUsbId(parsed.vendorId);
+      const pidHex = normalizeUsbId(parsed.productId);
+      tweakStore.set(parsed.vendorId, parsed.productId, parsed.tweaks);
+      if (manager.activeDevice &&
+        normalizeUsbId(manager.activeDevice.vendorId) === vidHex &&
+        normalizeUsbId(manager.activeDevice.productId) === pidHex) {
+        manager.applyTweaks(parsed.tweaks);
+      }
+      if (parsed.driverId && registry.get(parsed.driverId) && !manager.connected) {
+        selectedDriver = registry.get(parsed.driverId);
+        driverSelect.value = selectedDriver.id;
+        saveSettings({ driverId: selectedDriver.id });
+        populateLayoutSelect();
+        applyActiveLayout();
+        updateConnectionUi();
+      }
+      logger.log(
+        `Applied ${parsed.source} for ${vidHex}:${pidHex}` +
+        (parsed.productName ? ` (${parsed.productName})` : '') +
+        ` → ${parsed.tweaks.reportType || 'default'} id=${parsed.tweaks.reportId ?? 0} ${parsed.tweaks.packetLength ?? '?'}B`
+      );
+      return true;
     },
     onToggleBroaden: (checked) => {
       broadenPickerFilter = checked;
@@ -474,6 +520,8 @@ const tweaksDrawer = initTweaksDrawer({
         { reportType: 'output', reportId: 0, packetLength: 64 },
         { reportType: 'feature', reportId: 0, packetLength: 64 },
         { reportType: 'feature', reportId: 5, packetLength: 64 },
+        { reportType: 'feature', reportId: 7, packetLength: 191 },
+        { reportType: 'feature', reportId: 7, packetLength: 960 },
         { reportType: 'feature', reportId: 0, packetLength: 90 }
       ];
       const testColors = buildTestRgbFrame(activeLayout);

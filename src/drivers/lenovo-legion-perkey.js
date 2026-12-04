@@ -3,8 +3,28 @@
 
 import { defineDriver } from './driver-interface.js';
 import { mapChannelTuple, hexToRgb } from '../core/color-codec.js';
+import { inspectDeviceCollections } from '../core/hid-transport.js?v=2';
 
 const ITE_VID = 0x048d;
+const DEFAULT_SPECTRUM_LEN = 960;
+
+/**
+ * Resolve advertised Feature Report 0x07 size (e.g. 191B vs 960B) or honor explicit tweak override.
+ */
+export function resolveSpectrumPacketLength(ctx) {
+  const rawLen = Number(ctx?.rawTweaks?.packetLength);
+  if (Number.isFinite(rawLen) && rawLen >= 32) {
+    return rawLen;
+  }
+  const cols = inspectDeviceCollections(ctx?.device);
+  for (const col of cols) {
+    if (col.usagePage !== 0xff89) continue;
+    const feat07 = (col.featureReports || []).find(r => r.reportId === 0x07 && r.bytes >= 32);
+    if (feat07) return feat07.bytes;
+  }
+  const tweakLen = Number(ctx?.tweaks?.packetLength);
+  return Number.isFinite(tweakLen) && tweakLen >= 32 ? tweakLen : DEFAULT_SPECTRUM_LEN;
+}
 
 // Per-key Legion 7 / Pro 7 / Slim 7 Spectrum PIDs (excludes 4-zone LOQ/Legion PIDs and 0xC996 hotkey)
 const LEGION_SPECTRUM_PIDS = [
@@ -55,7 +75,7 @@ export const LENOVO_LEGION_PERKEY_DRIVER = defineDriver({
     reportType: 'feature',
     reportId: 0x07,
     packetLength: 960,
-    minPacketLength: 960,
+    minPacketLength: 32,
     packetDelayMs: 12,
     colorOrder: 'RGB'
   },
@@ -74,34 +94,42 @@ export const LENOVO_LEGION_PERKEY_DRIVER = defineDriver({
   },
 
   async setLeds(colorsById, layout, ctx) {
-    // Spectrum direct per-key stream header inside 960B Feature Report 0x07
-    const pkt = new Uint8Array(960);
-    pkt[0] = 0x07;
-    pkt[1] = 0xa1; // Direct live frame op
-    pkt[2] = 0xc0;
-    pkt[3] = 0x03;
+    // Spectrum direct per-key stream header inside adaptive Feature Report 0x07 (e.g. 191B or 960B)
+    const pktLen = resolveSpectrumPacketLength(ctx);
+    const maxEntries = Math.max(1, Math.floor((pktLen - 8) / 4));
+    const total = layout.nodes.length;
 
-    const maxEntries = Math.floor((960 - 8) / 4);
-    const count = Math.min(maxEntries, layout.nodes.length);
-    pkt[4] = count & 0xff;
+    await ctx.transport.enqueueFrame(async () => {
+      for (let start = 0; start < total; start += maxEntries) {
+        const count = Math.min(maxEntries, total - start);
+        const pkt = new Uint8Array(pktLen);
+        pkt[0] = 0x07;
+        pkt[1] = 0xa1; // Direct live frame op
+        pkt[2] = 0xc0;
+        pkt[3] = 0x03;
+        pkt[4] = count & 0xff;
+        pkt[5] = Math.floor(start / maxEntries) & 0xff;
 
-    let offset = 8;
-    for (let i = 0; i < count; i++) {
-      const node = layout.nodes[i];
-      const c = colorsById[node.id] || { r: 0, g: 0, b: 0 };
-      const [c0, c1, c2] = mapChannelTuple(c.r, c.g, c.b, ctx.tweaks.colorOrder);
-      const slot = Math.max(1, (node.ledIndex ?? i) + 1);
-      pkt[offset] = slot & 0xff;
-      pkt[offset + 1] = c0;
-      pkt[offset + 2] = c1;
-      pkt[offset + 3] = c2;
-      offset += 4;
-    }
+        let offset = 8;
+        for (let i = 0; i < count; i++) {
+          const node = layout.nodes[start + i];
+          const c = colorsById[node.id] || { r: 0, g: 0, b: 0 };
+          const [c0, c1, c2] = mapChannelTuple(c.r, c.g, c.b, ctx.tweaks.colorOrder);
+          const slot = Math.max(1, (node.ledIndex ?? (start + i)) + 1);
+          pkt[offset] = slot & 0xff;
+          pkt[offset + 1] = c0;
+          pkt[offset + 2] = c1;
+          pkt[offset + 3] = c2;
+          offset += 4;
+        }
 
-    await ctx.transport.enqueueFrame(() => ctx.transport.sendRaw(pkt));
+        await ctx.transport.sendRaw(pkt, { packetLength: pktLen });
+      }
+    });
   },
 
   async setHardwareMode(cfg, ctx) {
+    const pktLen = resolveSpectrumPacketLength(ctx);
     const modeId = Number(cfg.modeId ?? 1);
     const brightIdx = Math.max(0, Math.min(4, Math.round(Number(cfg.brightness ?? 4))));
     const speed = Math.max(1, Math.min(4, Number(cfg.speed ?? 2)));
@@ -110,14 +138,14 @@ export const LENOVO_LEGION_PERKEY_DRIVER = defineDriver({
     const [c0, c1, c2] = mapChannelTuple(rgb.r, rgb.g, rgb.b, ctx.tweaks.colorOrder);
 
     // 1. Set global Spectrum brightness (0xCE, 0..9)
-    const brightPkt = new Uint8Array(960);
+    const brightPkt = new Uint8Array(pktLen);
     brightPkt[0] = 0x07;
     brightPkt[1] = 0xce;
     brightPkt[2] = modeId === 0 ? 0 : Math.min(9, brightIdx * 2 + 1);
-    await ctx.transport.send(brightPkt);
+    await ctx.transport.send(brightPkt, { packetLength: pktLen });
 
     // 2. Apply onboard Spectrum effect (0x64 EffectChange)
-    const fxPkt = new Uint8Array(960);
+    const fxPkt = new Uint8Array(pktLen);
     fxPkt[0] = 0x07;
     fxPkt[1] = 0x64;
     fxPkt[2] = 0x01; // Profile 1
@@ -128,6 +156,6 @@ export const LENOVO_LEGION_PERKEY_DRIVER = defineDriver({
     fxPkt[7] = c0;
     fxPkt[8] = c1;
     fxPkt[9] = c2;
-    await ctx.transport.send(fxPkt);
+    await ctx.transport.send(fxPkt, { packetLength: pktLen });
   }
 });

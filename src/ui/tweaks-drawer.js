@@ -112,6 +112,25 @@ export function initTweaksDrawer({
     render();
   });
 
+  actions.autoFillBtn?.addEventListener('click', () => {
+    try {
+      actions.onAutoFill?.();
+      render();
+    } catch (err) {
+      onLog(`Auto-fill failed: ${err.message}`);
+    }
+  });
+
+  actions.applyDebugBtn?.addEventListener('click', () => {
+    try {
+      const ok = actions.onApplyDebugJson?.(inputs.debugInput?.value || '');
+      if (ok && inputs.debugInput) inputs.debugInput.value = '';
+      render();
+    } catch (err) {
+      onLog(`Debug paste failed: ${err.message}`);
+    }
+  });
+
   actions.testLedBtn?.addEventListener('click', async () => {
     try {
       await actions.onTestLed();

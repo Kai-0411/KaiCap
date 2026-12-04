@@ -2,7 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WebHIDTransport, inspectDeviceCollections } from '../src/core/hid-transport.js';
+import { WebHIDTransport, inspectDeviceCollections, pickTransportFromCollections, parseDebugPayload } from '../src/core/hid-transport.js';
 import { MockHIDDevice } from './mocks/mock-hid.js';
 
 test('WebHIDTransport routes output vs feature reports with exact packetLength and reportId', async () => {
@@ -59,4 +59,41 @@ test('inspectDeviceCollections summarizes advertised report sizes', () => {
   const cols = inspectDeviceCollections(device);
   assert.equal(cols[0].usagePageHex, '0xff60');
   assert.equal(cols[0].outputReports[0].bytes, 32);
+});
+
+test('pickTransportFromCollections and parseDebugPayload extract Lenovo LOQ and standard USB settings cleanly', () => {
+  const loqCols = [
+    { usagePage: 0x0001, usage: 0x06, outputReports: [], featureReports: [] },
+    { usagePage: 0xff89, usage: 0x10, outputReports: [], featureReports: [{ reportId: 90, bytes: 16 }] },
+    { usagePage: 0xff89, usage: 0xcc, outputReports: [], featureReports: [{ reportId: 204, bytes: 32 }] }
+  ];
+  const picked = pickTransportFromCollections(loqCols);
+  assert.deepEqual(picked, {
+    reportType: 'feature',
+    reportId: 204,
+    packetLength: 32,
+    usagePage: 0xff89,
+    usage: 0xcc
+  });
+
+  const debugJson = JSON.stringify({
+    driverId: 'lenovo-loq-ite',
+    deviceInfo: { vendorId: 0x048d, productId: 0xc993, productName: 'ITE Device(8295)' },
+    collections: loqCols,
+    effectiveConfig: { colorOrder: 'RGB', packetDelayMs: 6 }
+  });
+  const parsed = parseDebugPayload(debugJson);
+  assert.equal(parsed.vendorId, 0x048d);
+  assert.equal(parsed.productId, 0xc993);
+  assert.equal(parsed.tweaks.reportType, 'feature');
+  assert.equal(parsed.tweaks.reportId, 204);
+  assert.equal(parsed.tweaks.packetLength, 32);
+
+  const exportParsed = parseDebugPayload(JSON.stringify({
+    vid: '0x048D',
+    pid: '0xC993',
+    tweaks: { reportType: 'feature', reportId: 204, packetLength: 32 }
+  }));
+  assert.equal(exportParsed.source, 'tweaks-export');
+  assert.equal(exportParsed.tweaks.reportId, 204);
 });
