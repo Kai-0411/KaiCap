@@ -62,6 +62,7 @@ select:focus-visible {
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .resize-handle {
@@ -127,6 +128,8 @@ select:focus-visible {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--dim);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Controls */
@@ -184,13 +187,37 @@ select:focus-visible {
 
 .btn-split {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
 }
 
 .btn-split-left {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.btn-split-left > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar .toggle-help-row {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.sidebar .toggle-label {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .select-input,
@@ -204,6 +231,21 @@ select:focus-visible {
   font-size: 13px;
   outline: none;
   transition: border-color 150ms var(--ease);
+}
+
+.select-input {
+  height: auto;
+  min-height: 36px;
+  padding: 7px 10px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.select-input-sm {
+  min-height: 32px;
+  height: 32px;
+  padding: 5px 10px;
+  font-size: 12.5px;
 }
 
 .select-input:hover, .text-input:hover { border-color: var(--hairline-strong); }
@@ -373,6 +415,11 @@ select:focus-visible {
 .led-node.is-probed .led-node-shape {
   stroke: #00e5ff;
   stroke-width: 0.08;
+}
+
+.is-remapper .led-node.is-selected .led-node-shape {
+  stroke: var(--accent);
+  stroke-width: 0.11;
 }
 
 .is-mouse .led-node.is-custom-mapped .led-node-shape,
@@ -743,7 +790,7 @@ select:focus-visible {
 
 .sync-controls-bar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
   padding: 16px 20px;
 }
@@ -751,7 +798,12 @@ select:focus-visible {
 .sync-control-item {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.sync-control-item > .section-header {
+  min-height: 20px;
 }
 
 .cat-strip {
@@ -962,6 +1014,12 @@ select:focus-visible {
   flex-wrap: wrap;
 }
 
+.section-header > .toggle-help-row {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 6px;
+}
+
 .help-tip-btn {
   width: 20px;
   height: 20px;
@@ -1069,12 +1127,16 @@ select:focus-visible {
 .mode-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   height: 22px;
   padding: 0 9px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1;
   letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
   border: 1px solid var(--hairline-strong);
   background: var(--raised);
   color: var(--text-secondary);
@@ -1105,6 +1167,20 @@ select:focus-visible {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
   margin: 12px 0;
+}
+
+.gen-toggle-btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.gen-toggle-btn:hover .field-label,
+.gen-toggle-btn:focus-visible .field-label {
+  color: var(--text);
 }
 
 .gen-group {
@@ -1166,6 +1242,37 @@ dialog.tweaks-dialog::backdrop {
 
 dialog.remap-dialog {
   max-width: 940px;
+  padding: 16px 22px 18px;
+}
+
+dialog.remap-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+}
+
+dialog.remap-dialog .dialog-head,
+dialog.remap-dialog .remap-foot {
+  flex-shrink: 0;
+}
+
+dialog.remap-dialog .remap-foot {
+  padding-top: 12px;
+  margin-top: 6px;
+}
+
+dialog.remap-dialog > .dialog-section {
+  flex-shrink: 0;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+dialog.remap-dialog > .remap-stage-section {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: visible;
+  margin-bottom: 0;
 }
 
 .remap-toolbar {
@@ -1234,7 +1341,16 @@ dialog.remap-dialog {
 }
 
 .remap-stage {
-  padding: 12px;
+  padding: 10px;
+  overflow: visible;
+}
+
+.remap-stage svg {
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(180px, 34vh, 275px);
+  height: auto;
+  margin: 0 auto;
 }
 
 .remap-foot {
@@ -1373,4 +1489,50 @@ dialog.remap-dialog {
   }
   .resize-handle { display: none; }
   .main { padding: 16px; }
+}
+
+.quickstart-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.quickstart-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.quickstart-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quickstart-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quickstart-close {
+  flex-shrink: 0;
+  line-height: 1;
 }

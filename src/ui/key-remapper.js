@@ -227,11 +227,14 @@ export function initKeyRemapper({
     const colorsById = {};
     const customIds = [];
     const sublabels = {};
+    const selectedSet = new Set([selectedNodeId, swapSourceId].filter(Boolean));
     for (const e of entries) {
       if (e.overridden) customIds.push(e.node.id);
       sublabels[e.node.id] = `#${e.effectiveSlot}`;
       if (probedNodeIds.includes(e.node.id)) {
         colorsById[e.node.id] = { r: 0, g: 229, b: 255 };
+      } else if (selectedSet.has(e.node.id)) {
+        colorsById[e.node.id] = { r: 194, g: 75, b: 14 };
       } else if (e.overridden) {
         colorsById[e.node.id] = { r: 30, g: 75, b: 55 };
       } else {

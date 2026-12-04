@@ -33,13 +33,11 @@ export function inspectDeviceCollections(device) {
 }
 
 /**
- * Pick the highest-priority vendor RGB transport settings from advertised HID collections.
+ * Rank all writable vendor/HID output & feature report candidates from advertised collections.
  */
-export function pickTransportFromCollections(collections = []) {
-  if (!Array.isArray(collections) || collections.length === 0) return null;
+export function rankTransportCandidates(collections = []) {
+  if (!Array.isArray(collections) || collections.length === 0) return [];
 
-  let best = null;
-  let bestScore = -1;
   const preferredUsages = new Map([
     [0x00cc, 18],
     [0x0061, 15],
@@ -48,6 +46,7 @@ export function pickTransportFromCollections(collections = []) {
     [0x0001, 8]
   ]);
   const standardSizes = new Set([32, 64, 90, 191, 960]);
+  const byKey = new Map();
 
   for (const col of collections) {
     const up = Number(col.usagePage ?? 0);
@@ -75,31 +74,55 @@ export function pickTransportFromCollections(collections = []) {
       if (standardSizes.has(cand.packetLength)) score += 4;
       if (cand.reportType === 'output') score += 2;
 
-      if (score > bestScore) {
-        bestScore = score;
-        best = {
-          reportType: cand.reportType,
-          reportId: Number(cand.reportId) & 0xff,
-          packetLength: cand.packetLength,
-          usagePage: up,
-          usage: u
-        };
+      const entry = {
+        reportType: cand.reportType,
+        reportId: Number(cand.reportId) & 0xff,
+        packetLength: cand.packetLength,
+        usagePage: up,
+        usage: u,
+        score
+      };
+      const key = `${entry.reportType}:${entry.reportId}:${entry.packetLength}`;
+      const existing = byKey.get(key);
+      if (!existing || entry.score > existing.score) {
+        byKey.set(key, entry);
       }
     }
   }
 
-  return best;
+  return Array.from(byKey.values())
+    .sort((a, b) => b.score - a.score)
+    .map(({ score: _score, ...rest }) => rest);
+}
+
+/**
+ * Pick the highest-priority vendor RGB transport settings from advertised HID collections.
+ */
+export function pickTransportFromCollections(collections = []) {
+  return rankTransportCandidates(collections)[0] || null;
 }
 
 /**
  * Parse a Kaicap Copy-debug JSON payload or exported tweaks JSON into normalized VID:PID transport tweaks.
  */
 export function parseDebugPayload(rawText) {
+  const trimmed = String(rawText || '').trim();
   let parsed;
   try {
-    parsed = JSON.parse(String(rawText || '').trim());
+    parsed = JSON.parse(trimmed);
   } catch {
-    throw new HidTransportError('Invalid JSON — paste the full output from Copy debug or Copy JSON');
+    const firstBrace = trimmed.indexOf('{');
+    const lastBrace = trimmed.lastIndexOf('}');
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      try {
+        parsed = JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
+      } catch {
+        parsed = null;
+      }
+    }
+    if (!parsed) {
+      throw new HidTransportError('Invalid JSON — paste the full output from Copy debug or Copy JSON');
+    }
   }
   if (!parsed || typeof parsed !== 'object') {
     throw new HidTransportError('Invalid JSON object');
@@ -313,4 +336,110 @@ export class WebHIDTransport {
     const view = await this.device.receiveFeatureReport(reportId);
     return new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
   }
+}
+
+const LED_PLACEHOLDER_RE = /^\{(R|G|B|I|I1)\}$/i;
+
+function resolvePrimaryColor(colorsById = {}, layout = null) {
+  const keys = Array.isArray(layout?.keys) ? layout.keys : [];
+  for (const k of keys) {
+    const c = colorsById[k.id];
+    if (c && (c.r || c.g || c.b)) return c;
+  }
+  if (keys.length > 0 && colorsById[keys[0].id]) {
+    return colorsById[keys[0].id];
+  }
+  const first = Object.values(colorsById)[0];
+  return first || { r: 0, g: 0, b: 0 };
+}
+
+function parseTemplateToken(token, rgb, index, chkIndices, outPos) {
+  const upper = token.toUpperCase();
+  if (upper === '{R}') return Math.max(0, Math.min(255, Math.round(rgb.r || 0))) & 0xff;
+  if (upper === '{G}') return Math.max(0, Math.min(255, Math.round(rgb.g || 0))) & 0xff;
+  if (upper === '{B}') return Math.max(0, Math.min(255, Math.round(rgb.b || 0))) & 0xff;
+  if (upper === '{I}') return index & 0xff;
+  if (upper === '{I1}') return (index + 1) & 0xff;
+  if (upper === '{CHK}') {
+    chkIndices.push(outPos);
+    return 0;
+  }
+  const hex = upper.startsWith('0X') ? upper.slice(2) : upper;
+  if (/^[0-9A-F]{1,2}$/.test(hex)) {
+    return parseInt(hex, 16) & 0xff;
+  }
+  return 0;
+}
+
+/**
+ * Build a fixed-length HID packet from a user hex template with {R},{G},{B},{I},{I1},{CHK} tokens.
+ */
+export function buildPacketFromTemplate(templateCfg, colorsById = {}, layout = null, { packetLength = 64 } = {}) {
+  const len = Math.max(1, Math.min(1024, Number(packetLength) || 64));
+  const out = new Uint8Array(len);
+  const tokens = String(templateCfg?.template || '')
+    .trim()
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return out;
+
+  const chkIndices = [];
+  let pos = 0;
+  const writeTokens = (slice, rgb, index) => {
+    for (const tok of slice) {
+      if (pos >= len) break;
+      out[pos] = parseTemplateToken(tok, rgb, index, chkIndices, pos);
+      pos += 1;
+    }
+  };
+
+  if (templateCfg?.repeatPerLed) {
+    const firstLedIdx = tokens.findIndex(t => LED_PLACEHOLDER_RE.test(t));
+    let lastLedIdx = -1;
+    for (let i = tokens.length - 1; i >= 0; i -= 1) {
+      if (LED_PLACEHOLDER_RE.test(tokens[i])) {
+        lastLedIdx = i;
+        break;
+      }
+    }
+    if (firstLedIdx >= 0 && lastLedIdx >= firstLedIdx) {
+      const header = tokens.slice(0, firstLedIdx);
+      const body = tokens.slice(firstLedIdx, lastLedIdx + 1);
+      const footer = tokens.slice(lastLedIdx + 1);
+      const keys = Array.isArray(layout?.keys) && layout.keys.length > 0
+        ? layout.keys
+        : [{ id: 'led0' }];
+
+      writeTokens(header, { r: 0, g: 0, b: 0 }, 0);
+      for (let idx = 0; idx < keys.length && pos < len; idx += 1) {
+        const rgb = colorsById[keys[idx].id] || { r: 0, g: 0, b: 0 };
+        writeTokens(body, rgb, idx);
+      }
+      writeTokens(footer, { r: 0, g: 0, b: 0 }, keys.length);
+    } else {
+      writeTokens(tokens, resolvePrimaryColor(colorsById, layout), 0);
+    }
+  } else {
+    writeTokens(tokens, resolvePrimaryColor(colorsById, layout), 0);
+  }
+
+  const checksum = templateCfg?.checksum || 'none';
+  if (checksum === 'sum8' || checksum === 'xor') {
+    const calc = (endPos) => {
+      let acc = 0;
+      for (let i = 0; i < endPos; i += 1) {
+        acc = checksum === 'sum8' ? (acc + out[i]) & 0xff : (acc ^ out[i]) & 0xff;
+      }
+      return acc;
+    };
+    if (chkIndices.length > 0) {
+      for (const idx of chkIndices) {
+        out[idx] = calc(idx);
+      }
+    } else if (len >= 2) {
+      out[len - 1] = calc(len - 1);
+    }
+  }
+
+  return out;
 }

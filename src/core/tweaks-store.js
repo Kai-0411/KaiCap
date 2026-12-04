@@ -92,6 +92,21 @@ export function sanitizeTweaks(raw = {}) {
     }
   }
 
+  if (raw.customTemplate && typeof raw.customTemplate === 'object') {
+    const tpl = raw.customTemplate;
+    const checksum = ['none', 'sum8', 'xor'].includes(tpl.checksum) ? tpl.checksum : 'none';
+    const template = typeof tpl.template === 'string' ? tpl.template.trim().slice(0, 512) : '';
+    const enabled = Boolean(tpl.enabled) && template.length > 0;
+    if (enabled || template.length > 0 || tpl.repeatPerLed || checksum !== 'none') {
+      clean.customTemplate = Object.freeze({
+        enabled,
+        template,
+        repeatPerLed: Boolean(tpl.repeatPerLed),
+        checksum
+      });
+    }
+  }
+
   return clean;
 }
 
@@ -112,7 +127,8 @@ export function resolveTransportConfig(defaults = {}, tweaks = {}) {
     readTimeoutMs: defaults.readTimeoutMs ?? 1000,
     userLightSlot: safeTweaks.userLightSlot ?? defaults.userLightSlot ?? 16,
     broadenPickerFilter: safeTweaks.broadenPickerFilter ?? false,
-    collection: safeTweaks.collection ?? { mode: 'auto' }
+    collection: safeTweaks.collection ?? { mode: 'auto' },
+    customTemplate: safeTweaks.customTemplate ?? null
   });
 }
 

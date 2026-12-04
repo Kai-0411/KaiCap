@@ -2,7 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WebHIDTransport, inspectDeviceCollections, pickTransportFromCollections, parseDebugPayload } from '../src/core/hid-transport.js';
+import { WebHIDTransport, inspectDeviceCollections, pickTransportFromCollections, rankTransportCandidates, parseDebugPayload, buildPacketFromTemplate } from '../src/core/hid-transport.js';
 import { MockHIDDevice } from './mocks/mock-hid.js';
 
 test('WebHIDTransport routes output vs feature reports with exact packetLength and reportId', async () => {
@@ -96,4 +96,43 @@ test('pickTransportFromCollections and parseDebugPayload extract Lenovo LOQ and 
   }));
   assert.equal(exportParsed.source, 'tweaks-export');
   assert.equal(exportParsed.tweaks.reportId, 204);
+});
+
+test('parseDebugPayload extracts JSON wrapped in chat/log text and rankTransportCandidates orders by priority', () => {
+  const cols = [
+    { usagePage: 0xff89, usage: 0x10, outputReports: [], featureReports: [{ reportId: 90, bytes: 16 }] },
+    { usagePage: 0xff89, usage: 0xcc, outputReports: [], featureReports: [{ reportId: 204, bytes: 32 }] }
+  ];
+  const ranked = rankTransportCandidates(cols);
+  assert.equal(ranked.length, 2);
+  assert.equal(ranked[0].reportId, 204);
+  assert.equal(ranked[1].reportId, 90);
+
+  const wrapped = `User pasted from log:\n${JSON.stringify({
+    deviceInfo: { vendorId: 0x048d, productId: 0xc993 },
+    collections: cols
+  })}\n-- end of log --`;
+  const parsed = parseDebugPayload(wrapped);
+  assert.equal(parsed.vendorId, 0x048d);
+  assert.equal(parsed.tweaks.reportId, 204);
+});
+
+test('buildPacketFromTemplate formats single, per-LED repeat, sum8 and xor checksums', () => {
+  const single = buildPacketFromTemplate(
+    { template: '07 01 {R} {G} {B}', repeatPerLed: false, checksum: 'sum8' },
+    { k0: { r: 10, g: 20, b: 30 } },
+    { keys: [{ id: 'k0' }] },
+    { packetLength: 8 }
+  );
+  assert.deepEqual(single, new Uint8Array([0x07, 0x01, 10, 20, 30, 0, 0, (0x07 + 0x01 + 10 + 20 + 30) & 0xff]));
+
+  const repeated = buildPacketFromTemplate(
+    { template: 'AA {I} {R} {G} {B} {CHK}', repeatPerLed: true, checksum: 'xor' },
+    { k0: { r: 1, g: 2, b: 3 }, k1: { r: 4, g: 5, b: 6 } },
+    { keys: [{ id: 'k0' }, { id: 'k1' }] },
+    { packetLength: 12 }
+  );
+  // Header AA (0xAA), led0: 0 1 2 3, led1: 1 4 5 6, footer {CHK} at index 9
+  const expectedXor = 0xAA ^ 0 ^ 1 ^ 2 ^ 3 ^ 1 ^ 4 ^ 5 ^ 6;
+  assert.deepEqual(repeated, new Uint8Array([0xAA, 0, 1, 2, 3, 1, 4, 5, 6, expectedXor, 0, 0]));
 });

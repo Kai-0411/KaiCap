@@ -68,3 +68,31 @@ test('TweakStore persists, sanitizes, exports, and resets per-layout keyMaps', (
   store.importJson(exported);
   assert.deepEqual(store.getKeyMap(0x0c45, 0x5004, 'ansi-60'), { ESC: 21, F1: 511 });
 });
+
+test('TweakStore sanitizes and persists customTemplate across export/import', () => {
+  const store = new TweakStore(new MemoryStorage());
+  store.set(0x1234, 0x5678, {
+    reportType: 'output',
+    reportId: 0,
+    packetLength: 64,
+    customTemplate: {
+      enabled: true,
+      template: '  07 01 {R} {G} {B}  ',
+      repeatPerLed: true,
+      checksum: 'sum8'
+    }
+  });
+
+  const saved = store.get(0x1234, 0x5678);
+  assert.deepEqual(saved.customTemplate, {
+    enabled: true,
+    template: '07 01 {R} {G} {B}',
+    repeatPerLed: true,
+    checksum: 'sum8'
+  });
+
+  const json = store.exportJson(0x1234, 0x5678);
+  store.reset(0x1234, 0x5678);
+  store.importJson(json);
+  assert.equal(store.get(0x1234, 0x5678).customTemplate.checksum, 'sum8');
+});

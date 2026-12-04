@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
 import { DeviceUnsupportedError, HidTransportError } from './errors.js';
-import { WebHIDTransport, inspectDeviceCollections } from './hid-transport.js?v=2';
-import { TweakStore } from './tweaks-store.js';
+import { WebHIDTransport, inspectDeviceCollections, buildPacketFromTemplate } from './hid-transport.js?v=3';
+import { TweakStore } from './tweaks-store.js?v=2';
 import { remapFrameForDevice, buildSlotProbeFrame } from './key-remap.js';
 
 const DEFAULT_HID = (() => {
@@ -198,6 +198,16 @@ export class DeviceManager {
       activeKeyMap,
       this.activeDriver
     );
+    if (ctx.tweaks?.customTemplate?.enabled && ctx.tweaks.customTemplate.template && ctx.transport) {
+      const pkt = buildPacketFromTemplate(
+        ctx.tweaks.customTemplate,
+        targetColors,
+        targetLayout,
+        { packetLength: ctx.tweaks.packetLength }
+      );
+      await ctx.transport.enqueueFrame(() => ctx.transport.sendRaw(pkt));
+      return;
+    }
     await this.activeDriver.setLeds(targetColors, targetLayout, ctx);
   }
 

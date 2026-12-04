@@ -607,9 +607,12 @@ export function initCustomPanel({
   pushBtn.addEventListener('click', pushNow);
 
   genToggle.addEventListener('click', () => {
-    const open = genBody.style.display !== 'none';
-    genBody.style.display = open ? 'none' : 'block';
-    genArrow.textContent = open ? '›' : '⌄';
+    const isOpen = genBody.style.display !== 'none';
+    const nextOpen = !isOpen;
+    genBody.style.display = nextOpen ? 'block' : 'none';
+    genArrow.textContent = nextOpen ? '⌄' : '›';
+    genToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    if (nextOpen) genBody.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
   genBtn.addEventListener('click', () => runGenerator(lastSeed));

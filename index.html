@@ -7,7 +7,7 @@
   <title>Kaicap — Multi-Device WebHID RGB Hub</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles/tokens.css?v=3">
-  <link rel="stylesheet" href="./styles/app.css?v=11">
+  <link rel="stylesheet" href="./styles/app.css?v=25">
 </head>
 
 <body>
@@ -197,6 +197,15 @@
         </div>
       </header>
 
+      <div id="quickstart-bar" class="quickstart-bar" role="region" aria-label="Quick start guide">
+        <div class="quickstart-steps">
+          <span class="quickstart-step"><span class="quickstart-num">1</span> Click <strong>Auto-detect &amp; connect</strong> (close Razer/Corsair/Lenovo apps first)</span>
+          <span class="quickstart-step"><span class="quickstart-num">2</span> If LEDs stay dark, open <strong>Compatibility &amp; tweaks &rarr; Auto-fill</strong></span>
+          <span class="quickstart-step"><span class="quickstart-num">3</span> Pick an effect, <strong>Hardware FX</strong>, or <strong>Custom preset</strong></span>
+        </div>
+        <button id="quickstart-dismiss" class="btn btn-secondary btn-xs quickstart-close" type="button" aria-label="Dismiss quick start guide">&times;</button>
+      </div>
+
       <!-- Software Sync -->
       <section id="software-panel" class="panel active">
         <div class="panel-toolbar">
@@ -238,7 +247,7 @@
           <div class="sync-control-item">
             <div class="section-header">
               <div class="toggle-help-row" style="margin-top:0">
-                <label class="field-label" for="sync-rate-slider">USB sync interval (anti-flicker)</label>
+                <label class="field-label" for="sync-rate-slider">USB sync interval</label>
                 <button type="button" id="sync-rate-help-btn" class="help-tip-btn" interestfor="sync-rate-help" popovertarget="sync-rate-help" popovertargetaction="show" aria-label="About USB sync interval">?</button>
                 <div id="sync-rate-help" popover="hint" class="help-tip-box">
                   <p class="help-tip-title">USB sync interval</p>
@@ -446,10 +455,10 @@
         </div>
 
         <div class="card">
-          <div class="section-header" id="gen-toggle" style="cursor:pointer">
+          <button type="button" class="section-header gen-toggle-btn" id="gen-toggle" aria-expanded="false" aria-controls="gen-body">
             <span class="field-label">Preset generator</span>
             <span class="section-meta" id="gen-arrow">›</span>
-          </div>
+          </button>
           <div id="gen-body" style="display:none">
             <div class="gen-row">
               <div class="gen-group">
@@ -620,6 +629,42 @@
     </div>
 
     <details class="dialog-section">
+      <summary class="field-label" style="cursor:pointer">Custom Packet Template (experimental RGB builder)</summary>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+        <div class="toggle-help-row" style="margin-top:0">
+          <label class="toggle-label">
+            <input type="checkbox" id="tweak-template-enabled">
+            <span>Enable custom template override</span>
+          </label>
+          <button type="button" id="template-help-btn" class="help-tip-btn" interestfor="template-help" popovertarget="template-help" popovertargetaction="show" aria-label="How Custom Packet Template works">?</button>
+          <div id="template-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Custom Packet Template</p>
+            <ol class="help-tip-steps">
+              <li>Works for keyboards, mice, ARGB strips, mousepads &amp; stands using hex bytes + placeholders: <code>{R}</code>, <code>{G}</code>, <code>{B}</code>, <code>{I}</code> (0-based LED index), <code>{I1}</code> (1-based), <code>{CHK}</code> (checksum byte).</li>
+              <li>Enable <strong>Repeat per LED/key</strong> to repeat the RGB slice across every LED in your selected layout.</li>
+              <li><strong>Checksum:</strong> appends <code>Sum-8</code> or <code>XOR</code> at <code>{CHK}</code> (or final byte if omitted). Safety guardrails still block reset/bootloader bytes.</li>
+            </ol>
+          </div>
+        </div>
+        <input id="tweak-template-hex" class="text-input mono" type="text" placeholder="e.g. 07 01 {I} {R} {G} {B}" autocomplete="off" spellcheck="false">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
+          <label class="toggle-label">
+            <input type="checkbox" id="tweak-template-repeat">
+            <span>Repeat {R} {G} {B} per LED/key</span>
+          </label>
+          <label class="field-label" style="display:inline-flex; align-items:center; gap:6px; margin:0">
+            <span>Checksum</span>
+            <select id="tweak-template-checksum" class="select-input select-input-sm" style="width:auto; min-width:96px">
+              <option value="none">None</option>
+              <option value="sum8">Sum-8</option>
+              <option value="xor">XOR</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <details class="dialog-section">
       <summary class="field-label" style="cursor:pointer">Paste Copy debug / tweaks JSON (auto-extract VID:PID &amp; report settings)</summary>
       <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
         <textarea id="tweak-debug-input" class="text-input mono" rows="4" placeholder="Paste full Copy debug JSON or Copy JSON tweaks here..." style="resize:vertical; width:100%"></textarea>
@@ -736,13 +781,13 @@
       </div>
     </div>
 
-    <div class="dialog-section">
+    <div class="dialog-section remap-stage-section">
       <div class="painter-tray remap-stage" id="remap-stage"></div>
     </div>
 
     <div class="dialog-foot remap-foot">
       <div class="custom-actions">
-        <select id="remap-preset-select" class="select-input" aria-label="OpenRGB matrix preset"></select>
+        <select id="remap-preset-select" class="select-input select-input-sm" aria-label="OpenRGB matrix preset"></select>
         <button id="remap-apply-preset" class="btn btn-secondary btn-sm" type="button">Apply preset</button>
         <button id="remap-test-wave" class="btn btn-secondary btn-sm" type="button">Test wave</button>
       </div>
@@ -750,7 +795,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./src/app.js?v=46"></script>
+  <script type="module" src="./src/app.js?v=49"></script>
 </body>
 
 </html>

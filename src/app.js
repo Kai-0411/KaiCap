@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
 import { createDriverRegistry } from './drivers/index.js?v=17';
-import { DeviceManager } from './core/device-manager.js?v=4';
-import { pickTransportFromCollections, parseDebugPayload } from './core/hid-transport.js?v=2';
-import { TweakStore, normalizeUsbId } from './core/tweaks-store.js';
+import { DeviceManager } from './core/device-manager.js?v=5';
+import { pickTransportFromCollections, rankTransportCandidates, parseDebugPayload } from './core/hid-transport.js?v=3';
+import { TweakStore, normalizeUsbId } from './core/tweaks-store.js?v=2';
 import { DebugLogger } from './core/debug.js';
 import { loadSettings, saveSettings } from './core/storage.js';
 import { createBackgroundLoop } from './core/bg-ticker.js';
 import { getLayout } from './layouts/index.js?v=6';
 import { PATTERNS, evaluatePattern, evaluateHardwarePreview, buildTestRgbFrame } from './effects/index.js?v=14';
 import { DeviceRenderer } from './ui/device-renderer.js?v=6';
-import { initTweaksDrawer } from './ui/tweaks-drawer.js?v=3';
-import { initKeyRemapper } from './ui/key-remapper.js?v=2';
+import { initTweaksDrawer } from './ui/tweaks-drawer.js?v=4';
+import { initKeyRemapper } from './ui/key-remapper.js?v=3';
 import {
   findLogicalNodesForSlot,
   loadDriverKeyMaps,
@@ -19,7 +19,7 @@ import {
 } from './core/key-remap.js';
 import { initSoftwarePanel } from './ui/software-panel.js?v=2';
 import { initHardwarePanel } from './ui/hardware-panel.js?v=4';
-import { initCustomPanel } from './ui/custom-panel.js?v=10';
+import { initCustomPanel } from './ui/custom-panel.js?v=11';
 import { initAudioVisualizer } from './ui/audio-viz.js';
 import { initScreenAmbilight } from './ui/screen-ambilight.js';
 import { initTypingReactive, findNodeByKeyboardEvent } from './ui/typing-reactive.js';
@@ -422,7 +422,11 @@ const tweaksDrawer = initTweaksDrawer({
     userLightSlot: document.getElementById('tweak-userlight-slot'),
     userLightSlotWrap: document.getElementById('tweak-userlight-wrap'),
     broadenFilter: document.getElementById('tweak-broaden-filter'),
-    debugInput: document.getElementById('tweak-debug-input')
+    debugInput: document.getElementById('tweak-debug-input'),
+    tplEnabled: document.getElementById('tweak-template-enabled'),
+    tplHex: document.getElementById('tweak-template-hex'),
+    tplRepeat: document.getElementById('tweak-template-repeat'),
+    tplChecksum: document.getElementById('tweak-template-checksum')
   },
   actions: {
     autoFillBtn: document.getElementById('tweak-auto-fill'),
@@ -448,22 +452,43 @@ const tweaksDrawer = initTweaksDrawer({
         logger.log('Connect a physical device to save per-VID:PID tweaks');
       }
     },
-    onAutoFill: () => {
+    onAutoFill: async () => {
       if (!manager.activeDevice) {
         logger.log('Connect a physical USB device first to auto-fill from HID collections');
         return;
       }
-      const picked = pickTransportFromCollections(manager.collections);
-      if (!picked) {
+      const candidates = rankTransportCandidates(manager.collections);
+      if (candidates.length === 0) {
         logger.log('No writable Output/Feature HID collection found on this device');
         return;
       }
-      manager.applyTweaks({
-        reportType: picked.reportType,
-        reportId: picked.reportId,
-        packetLength: picked.packetLength
-      });
-      logger.log(`Auto-filled from collections: ${picked.reportType} id=${picked.reportId} (${picked.packetLength}B)`);
+      const { vendorId, productId } = manager.activeDevice;
+      const prevTweaks = tweakStore.get(vendorId, productId);
+      const hadCustom = Object.keys(prevTweaks).length > 0;
+      stopAllLiveModes(false);
+      stopAnimation();
+      customPanel?.stopAnimation();
+      const testColors = buildTestRgbFrame(activeLayout);
+
+      for (const cand of candidates) {
+        manager.applyTweaks({
+          reportType: cand.reportType,
+          reportId: cand.reportId,
+          packetLength: cand.packetLength
+        });
+        try {
+          await manager.setLeds(testColors, activeLayout);
+          previewRenderer.updateColors(testColors);
+          logger.log(`Auto-filled & verified: ${cand.reportType} id=${cand.reportId} (${cand.packetLength}B)`);
+          return;
+        } catch {
+          // Try next ranked collection candidate
+        }
+      }
+
+      if (hadCustom) manager.applyTweaks(prevTweaks);
+      else manager.resetTweaks();
+      logger.log('No candidate collection accepted a test RGB frame — restored previous settings');
     },
     onApplyDebugJson: (rawText) => {
       const parsed = parseDebugPayload(rawText);
@@ -475,13 +500,29 @@ const tweaksDrawer = initTweaksDrawer({
         normalizeUsbId(manager.activeDevice.productId) === pidHex) {
         manager.applyTweaks(parsed.tweaks);
       }
-      if (parsed.driverId && registry.get(parsed.driverId) && !manager.connected) {
-        selectedDriver = registry.get(parsed.driverId);
+      let matchedDriver = parsed.driverId ? registry.get(parsed.driverId) : null;
+      if (!matchedDriver && typeof registry.matchDriver === 'function') {
+        try {
+          const synthetic = {
+            vendorId: Number(parsed.vendorId),
+            productId: Number(parsed.productId),
+            productName: parsed.productName || '',
+            collections: Array.isArray(parsed.collections) ? parsed.collections : []
+          };
+          matchedDriver = registry.matchDriver(synthetic)?.driver || null;
+        } catch {
+          matchedDriver = null;
+        }
+      }
+      if (matchedDriver && !manager.connected) {
+        selectedDriver = matchedDriver;
         driverSelect.value = selectedDriver.id;
         saveSettings({ driverId: selectedDriver.id });
         populateLayoutSelect();
         applyActiveLayout();
         updateConnectionUi();
+      } else if (!matchedDriver) {
+        logger.log(`No matching driver for ${vidHex}:${pidHex} — pick a compatible driver (QMK / Sinowealth / EVision) or enable Custom Packet Template below`);
       }
       logger.log(
         `Applied ${parsed.source} for ${vidHex}:${pidHex}` +
@@ -960,6 +1001,11 @@ function updateConnectionUi() {
   if (autoConnectBtn) {
     autoConnectBtn.style.display = isConn ? 'none' : '';
   }
+  const quickstartBar = document.getElementById('quickstart-bar');
+  if (quickstartBar) {
+    const dismissed = Boolean(loadSettings().quickstartDismissed);
+    quickstartBar.style.display = (isConn || dismissed) ? 'none' : '';
+  }
 
   if (manager.deviceInfo && !isVirt) {
     const vid = manager.deviceInfo.vendorId.toString(16).padStart(4, '0').toUpperCase();
@@ -971,6 +1017,12 @@ function updateConnectionUi() {
   tweaksDrawer.render();
   keyRemapper.render();
 }
+
+document.getElementById('quickstart-dismiss')?.addEventListener('click', () => {
+  saveSettings({ quickstartDismissed: true });
+  const bar = document.getElementById('quickstart-bar');
+  if (bar) bar.style.display = 'none';
+});
 
 async function switchTab(tab, { syncHardware = true } = {}) {
   currentTab = ['software', 'hardware', 'custom'].includes(tab) ? tab : 'software';
