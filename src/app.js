@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
+if (typeof window !== 'undefined' && window.self !== window.top) {
+  document.documentElement.style.zoom = '0.9';
+}
+
 import { createDriverRegistry } from './drivers/index.js?v=17';
 import { DeviceManager } from './core/device-manager.js?v=5';
 import { pickTransportFromCollections, rankTransportCandidates, parseDebugPayload } from './core/hid-transport.js?v=3';

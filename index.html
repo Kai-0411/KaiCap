@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KaiCap — Browser RGB Keyboard Driver</title>
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="prefetch" href="./driver.html" />
+  <link rel="prefetch" href="./dist/app.bundle.css?v=2" as="style" />
+  <link rel="prefetch" href="./dist/app.bundle.js?v=1" as="script" />
   <style>
     * {
       box-sizing: border-box;
@@ -18,10 +23,17 @@
       min-height: 100%;
       overflow-x: hidden;
       overflow-y: auto;
-      background: radial-gradient(ellipse at 50% 40%, #080c18 0%, #04050a 55%, #020205 100%);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background: #050811;
       color: #e6ecff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       touch-action: pan-y;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
     }
 
     #canvas-wrap {
@@ -282,7 +294,7 @@
     }
 
     body.light-theme {
-      background: radial-gradient(ellipse at 50% 35%, #6a82a6 0%, #526789 55%, #3d4f6c 100%) !important;
+      background: #ffffff !important;
     }
 
     /* ── Corner Hover Glow Overlay ── */
@@ -1087,27 +1099,28 @@
     .scroll-page.page-right {
       align-items: flex-end;
       justify-content: flex-start;
-      padding-top: clamp(36px, 8vh, 84px);
+      padding-top: clamp(72px, 10vh, 96px);
+      padding-right: clamp(24px, 5vw, 76px);
       text-align: right;
     }
 
     .page-card {
+      position: relative;
+      z-index: 2;
       max-width: 390px;
-      background: rgba(13, 15, 20, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(13, 15, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.10);
       border-radius: 14px;
       padding: 20px 22px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
       pointer-events: auto;
       transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .light-theme .page-card {
-      background: rgba(250, 251, 253, 0.78);
-      border-color: rgba(15, 20, 32, 0.09);
-      box-shadow: 0 10px 28px rgba(15, 24, 42, 0.08);
+      background: rgba(252, 253, 255, 0.92);
+      border-color: rgba(15, 20, 32, 0.10);
+      box-shadow: 0 10px 28px rgba(15, 24, 42, 0.10);
     }
 
     .page-kicker {
@@ -1329,18 +1342,35 @@
       z-index: 30;
       width: 100%;
       min-height: 100vh;
-      padding: 28px clamp(16px, 2vw, 32px) 40px;
+      margin-top: 20vh;
+      padding: 20px clamp(16px, 2vw, 32px) clamp(84px, 10vh, 128px);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      background: #0b0d12;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(
+        to bottom,
+        rgba(5, 8, 17, 0) 0px,
+        rgba(5, 8, 17, 0.22) 45px,
+        rgba(5, 8, 17, 0.62) 95px,
+        rgba(5, 8, 17, 0.90) 145px,
+        #050811 185px,
+        #050811 100%
+      );
+      border-top: none;
       pointer-events: auto;
     }
 
     .light-theme .driver-section {
-      background: #f5f7fa;
-      border-top-color: rgba(15, 20, 32, 0.08);
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0.22) 45px,
+        rgba(255, 255, 255, 0.62) 95px,
+        rgba(255, 255, 255, 0.90) 145px,
+        #ffffff 185px,
+        #ffffff 100%
+      );
+      border-top: none;
     }
 
     .driver-showcase {
@@ -1364,15 +1394,12 @@
       width: 100%;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(12, 14, 18, 0.90);
+      background: #14161c;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      overflow: hidden;
     }
 
     .light-theme .driver-window-frame {
-      background: rgba(250, 251, 253, 0.94);
+      background: #f5f2ec;
       border-color: rgba(15, 20, 32, 0.12);
       box-shadow: 0 20px 50px rgba(15, 24, 42, 0.16);
     }
@@ -1414,8 +1441,12 @@
     .driver-iframe {
       display: block;
       width: 100%;
-      height: clamp(680px, 88vh, 920px);
+      height: calc(100vh - 108px);
+      height: calc(100dvh - 108px);
+      min-height: 520px;
+      max-height: 860px;
       border: none;
+      border-radius: 13px;
       background: #f5f2ec;
     }
 
@@ -1650,7 +1681,7 @@
       position: relative;
       width: 100%;
       height: 380px;
-      background: linear-gradient(to bottom, #0b0d12 0%, #191a1d 72px, #191a1d 100%);
+      background: linear-gradient(to bottom, #050811 0%, #191a1d 72px, #191a1d 100%);
       color: #f3f5fa;
       border-top: none;
       border-bottom: none;
@@ -1672,7 +1703,7 @@
     }
 
     .light-theme .footer-crowd-stage {
-      background: linear-gradient(to bottom, #f5f7fa 0%, #ffffff 72px, #ffffff 100%);
+      background: #ffffff;
       color: #111318;
       border-top: none;
       border-bottom: none;
@@ -2011,7 +2042,8 @@
             id="kaicapDriverIframe"
             class="driver-iframe"
             data-src="./driver.html"
-            src="about:blank"
+            src="./driver.html"
+            loading="eager"
             allow="hid"
             title="KaiCap WebHID RGB Driver"
           ></iframe>
@@ -3521,6 +3553,13 @@
             const cornerClone = document.getElementById('corner-glow-overlay')?.cloneNode(true);
             const scrollClone = document.getElementById('scroll-pages')?.cloneNode(true);
             if (scrollClone) {
+              // Never clone live <iframe> (would reload driver.html and cause flicker/shift)
+              scrollClone.querySelectorAll('iframe').forEach((ifr) => {
+                const ph = document.createElement('div');
+                ph.className = ifr.className;
+                ph.style.cssText = 'background:#f5f2ec;';
+                ifr.replaceWith(ph);
+              });
               scrollClone.style.position = 'absolute';
               scrollClone.style.top = '0';
               scrollClone.style.left = '0';
@@ -4647,6 +4686,7 @@
         let lastT = performance.now();
         const startT = lastT;
 
+        let tendrilCanvasDirty = false;
         function tickSymbiote(now) {
           const dt = Math.min((now - lastT) * 0.001, 0.05);
           lastT = now;
@@ -4662,9 +4702,9 @@
           updateTendrils(dt, elapsed, now);
 
           const isDark = currentTheme === 'dark';
-          ctx.clearRect(0, 0, width, height);
-
           if (tendrilSystem.fadeAlpha >= 0.01) {
+            ctx.clearRect(0, 0, width, height);
+            tendrilCanvasDirty = true;
             ctx.save();
             ctx.globalAlpha = tendrilSystem.fadeAlpha;
             updateAndDrawPulseWaves(dt, now, isDark);
@@ -4678,6 +4718,9 @@
             drawDroplets(isDark);
             drawGooCoating(elapsed, isDark);
             ctx.restore();
+          } else if (tendrilCanvasDirty) {
+            ctx.clearRect(0, 0, width, height);
+            tendrilCanvasDirty = false;
           }
 
           requestAnimationFrame(tickSymbiote);
@@ -5024,25 +5067,104 @@
         targetLookAt.copy(_lookA).lerp(_lookB, eased);
       }
 
-      // Silky Lenis-style inertia scroll for mouse wheel & button jumps
+      // Silky Lenis-style inertia scroll for mouse wheel & button jumps + section snap
       let virtualScrollY = window.scrollY;
       let currentScrollY = window.scrollY;
       let isWheelDriving = false;
+      let wheelSnapTimer = 0;
 
       function maxScrollTop() {
         return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       }
 
-      window.addEventListener('wheel', (e) => {
-        if (e.ctrlKey) return; // preserve browser zoom
-        e.preventDefault();
+      const isMacOS = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+
+      function getDriverSnapTop() {
+        const sec = document.getElementById('kaicap-driver-section');
+        if (!sec) return VIEW_ORDER.length * Math.max(1, window.innerHeight);
+        return Math.min(maxScrollTop(), Math.round(sec.getBoundingClientRect().top + window.scrollY));
+      }
+
+      function snapOnlyToDriverHub() {
+        const vh = Math.max(1, window.innerHeight);
+        const secTop = getDriverSnapTop();
+        // Strong entry catch from above (0.58*vh), low/subtle exit hold below (0.14*vh); no end/footer snap
+        if (virtualScrollY >= secTop - vh * 0.58 && virtualScrollY <= secTop + vh * 0.14) {
+          virtualScrollY = secTop;
+        }
+      }
+
+      let iframePointerTimer = 0;
+      let driverHubCaught = false;
+      let driverHubReleaseTimer = 0;
+      function lockIframeDuringPageScroll() {
+        if (kaicapIframeEl) kaicapIframeEl.style.pointerEvents = 'none';
+        clearTimeout(iframePointerTimer);
+        iframePointerTimer = setTimeout(() => {
+          if (kaicapIframeEl) kaicapIframeEl.style.pointerEvents = 'auto';
+        }, 320);
+      }
+
+      if (!isMacOS) {
+        window.addEventListener('wheel', (e) => {
+          if (e.ctrlKey) return; // preserve browser zoom
+          e.preventDefault();
+          if (!isWheelDriving) {
+            currentScrollY = window.scrollY;
+            virtualScrollY = window.scrollY;
+            isWheelDriving = true;
+          }
+          const secTop = getDriverSnapTop();
+          // Hard stop at 0% of KaiCap WebHID RGB Hub for the entire downward flick gesture from above
+          if (e.deltaY > 0 && (currentScrollY < secTop - 6 || driverHubCaught)) {
+            const nextY = Math.min(maxScrollTop(), virtualScrollY + e.deltaY);
+            if (nextY >= secTop || driverHubCaught) {
+              virtualScrollY = secTop;
+              driverHubCaught = true;
+            } else {
+              virtualScrollY = Math.max(0, nextY);
+            }
+          } else {
+            driverHubCaught = false;
+            virtualScrollY = Math.max(0, Math.min(maxScrollTop(), virtualScrollY + e.deltaY));
+          }
+
+          clearTimeout(driverHubReleaseTimer);
+          driverHubReleaseTimer = setTimeout(() => {
+            driverHubCaught = false;
+          }, 220);
+
+          lockIframeDuringPageScroll();
+          clearTimeout(wheelSnapTimer);
+          wheelSnapTimer = setTimeout(() => {
+            snapOnlyToDriverHub();
+            lockIframeDuringPageScroll();
+          }, 160);
+        }, { passive: false });
+      } else {
+        // On macOS: keep native OS smooth trackpad inertia untouched (no double-smoothing)
+        let macSnapTimer = 0;
+        window.addEventListener('wheel', () => {
+          lockIframeDuringPageScroll();
+          clearTimeout(macSnapTimer);
+          macSnapTimer = setTimeout(() => {
+            const vh = Math.max(1, window.innerHeight);
+            const secTop = getDriverSnapTop();
+            const cur = window.scrollY;
+            if (cur >= secTop - vh * 0.34 && cur <= secTop + vh * 0.16 && Math.abs(cur - secTop) > 4) {
+              window.scrollTo({ top: secTop, behavior: 'smooth' });
+            }
+          }, 180);
+        }, { passive: true });
+      }
+
+      window.addEventListener('pointerdown', () => {
+        clearTimeout(wheelSnapTimer);
         if (!isWheelDriving) {
           currentScrollY = window.scrollY;
           virtualScrollY = window.scrollY;
-          isWheelDriving = true;
         }
-        virtualScrollY = Math.max(0, Math.min(maxScrollTop(), virtualScrollY + e.deltaY));
-      }, { passive: false });
+      }, { passive: true });
 
       function setActivePageUI(idx) {
         const viewName = VIEW_ORDER[idx] || 'hero';
@@ -5098,7 +5220,7 @@
       const levaDockEl = document.getElementById('levaDock');
       const canvasWrapEl = document.getElementById('canvas-wrap');
       const kaicapIframeEl = document.getElementById('kaicapDriverIframe');
-      let kaicapIframeLoaded = false;
+      let kaicapIframeLoaded = Boolean(kaicapIframeEl && kaicapIframeEl.getAttribute('src') && kaicapIframeEl.getAttribute('src') !== 'about:blank');
 
       function ensureKaicapIframeLoaded() {
         if (kaicapIframeLoaded || !kaicapIframeEl) return;
@@ -5108,6 +5230,9 @@
           kaicapIframeLoaded = true;
         }
       }
+
+      // Preload driver iframe shortly after initial 3D paint so assets are ready before scrolling down
+      setTimeout(ensureKaicapIframeLoaded, 350);
 
       function onPageScroll() {
         const vh = Math.max(1, window.innerHeight);
@@ -5126,7 +5251,10 @@
         if (pageRailEl) pageRailEl.classList.toggle('rail-hidden', inDriver);
         if (levaDockEl) levaDockEl.classList.toggle('dock-hidden', inDriver);
         if (canvasWrapEl) {
-          canvasWrapEl.style.transform = beyond > 0 ? `translate3d(0, ${-Math.round(beyond * 0.65)}px, 0)` : '';
+          canvasWrapEl.style.transform = '';
+          const fadeT = beyond > vh * 0.12 ? Math.min(1, (beyond - vh * 0.12) / (vh * 0.85)) : 0;
+          const easedFade = fadeT * fadeT * (3 - 2 * fadeT);
+          canvasWrapEl.style.opacity = (1 - easedFade).toFixed(3);
         }
       }
       window.addEventListener('scroll', onPageScroll, { passive: true });
@@ -5285,8 +5413,8 @@
         lastTime = now;
         if (document.hidden) return;
 
-        // If scrolled completely onto the solid Web Driver section, still drive smooth scroll but skip 3D GPU render
-        if (window.scrollY > VIEW_ORDER.length * Math.max(1, window.innerHeight)) {
+        // If scrolled into the opaque Web Driver section, still drive smooth scroll but skip 3D GPU render
+        if (window.scrollY > (VIEW_ORDER.length - 0.25) * Math.max(1, window.innerHeight)) {
           if (isWheelDriving) {
             const diff = virtualScrollY - currentScrollY;
             if (Math.abs(diff) < 0.35) { currentScrollY = virtualScrollY; window.scrollTo(0, currentScrollY); isWheelDriving = false; }
