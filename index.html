@@ -7,7 +7,7 @@
   <title>Kaicap — Multi-Device WebHID RGB Hub</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles/tokens.css?v=3">
-  <link rel="stylesheet" href="./styles/app.css?v=25">
+  <link rel="stylesheet" href="./styles/app.css?v=27">
 </head>
 
 <body>
@@ -199,11 +199,21 @@
 
       <div id="quickstart-bar" class="quickstart-bar" role="region" aria-label="Quick start guide">
         <div class="quickstart-steps">
-          <span class="quickstart-step"><span class="quickstart-num">1</span> Click <strong>Auto-detect &amp; connect</strong> (close Razer/Corsair/Lenovo apps first)</span>
-          <span class="quickstart-step"><span class="quickstart-num">2</span> If LEDs stay dark, open <strong>Compatibility &amp; tweaks &rarr; Auto-fill</strong></span>
-          <span class="quickstart-step"><span class="quickstart-num">3</span> Pick an effect, <strong>Hardware FX</strong>, or <strong>Custom preset</strong></span>
+          <span class="quickstart-step"><span class="quickstart-num">1</span><span>Click <strong>Auto-detect &amp; connect</strong> (close Razer/Corsair/Lenovo apps first)</span></span>
+          <span class="quickstart-step"><span class="quickstart-num">2</span><span>Pick <strong>Software sync</strong>, <strong>Hardware FX</strong>, or <strong>Custom preset</strong></span></span>
+          <span class="quickstart-step quickstart-step--if"><span class="quickstart-num quickstart-num--muted">?</span><span><strong>If your brand/model isn&apos;t listed:</strong> check <strong>Show all USB / Wireless / BT</strong> &rarr; Connect &rarr; <strong>Compatibility &amp; tweaks &rarr; Auto-fill</strong></span></span>
         </div>
-        <button id="quickstart-dismiss" class="btn btn-secondary btn-xs quickstart-close" type="button" aria-label="Dismiss quick start guide">&times;</button>
+        <div style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0">
+          <button type="button" id="quickstart-help-btn" class="help-tip-btn" interestfor="quickstart-help" popovertarget="quickstart-help" popovertargetaction="show" aria-label="Quick start guide for listed vs unlisted devices">?</button>
+          <div id="quickstart-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Listed vs Unlisted devices</p>
+            <ol class="help-tip-steps">
+              <li><strong>Listed brand/model (e.g. MK1300 V2, LOQ, Razer):</strong> Just follow Steps 1 &amp; 2 — no tweaks needed.</li>
+              <li><strong>Unlisted / unknown device:</strong> Enable <strong>Show all USB / Wireless / BT</strong>, connect, then use <strong>Compatibility &amp; tweaks &rarr; Auto-fill</strong> or <strong>Custom Packet Template</strong>.</li>
+            </ol>
+          </div>
+          <button id="quickstart-dismiss" class="btn btn-secondary btn-xs quickstart-close" type="button" aria-label="Dismiss quick start guide">&times;</button>
+        </div>
       </div>
 
       <!-- Software Sync -->
@@ -795,7 +805,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./src/app.js?v=49"></script>
+  <script type="module" src="./src/app.js?v=50"></script>
 </body>
 
 </html>

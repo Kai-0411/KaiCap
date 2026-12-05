@@ -1514,13 +1514,15 @@ dialog.remap-dialog > .remap-stage-section {
 
 .quickstart-step {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.4;
 }
 
 .quickstart-num {
   width: 18px;
   height: 18px;
+  margin-top: 1px;
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
@@ -1530,6 +1532,16 @@ dialog.remap-dialog > .remap-stage-section {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.quickstart-num--muted {
+  background: var(--raised);
+  color: var(--text-secondary);
+  border: 1px solid var(--hairline-strong);
+}
+
+.quickstart-step--if {
+  color: var(--dim);
 }
 
 .quickstart-close {

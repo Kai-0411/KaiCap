@@ -1003,6 +1003,9 @@ function updateConnectionUi() {
   }
   const quickstartBar = document.getElementById('quickstart-bar');
   if (quickstartBar) {
+    if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('quickstart') === '1') {
+      saveSettings({ quickstartDismissed: false });
+    }
     const dismissed = Boolean(loadSettings().quickstartDismissed);
     quickstartBar.style.display = (isConn || dismissed) ? 'none' : '';
   }
