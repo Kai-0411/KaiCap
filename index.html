@@ -6,6 +6,9 @@
   <title>KaiCap — Browser RGB Keyboard Driver</title>
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" />
   <link rel="prefetch" href="./driver.html" />
   <link rel="prefetch" href="./dist/app.bundle.css?v=2" as="style" />
   <link rel="prefetch" href="./dist/app.bundle.js?v=1" as="script" />
@@ -1107,33 +1110,35 @@
     .page-card {
       position: relative;
       z-index: 2;
-      max-width: 390px;
-      background: rgba(13, 15, 20, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-radius: 14px;
-      padding: 20px 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      max-width: 400px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
       pointer-events: auto;
-      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .light-theme .page-card {
-      background: rgba(252, 253, 255, 0.92);
-      border-color: rgba(15, 20, 32, 0.10);
-      box-shadow: 0 10px 28px rgba(15, 24, 42, 0.10);
+      background: transparent;
+      border: none;
+      box-shadow: none;
     }
 
     .page-kicker {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10.5px;
-      letter-spacing: 0.12em;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #8b92a4;
-      margin-bottom: 8px;
+      color: #7dd3fc;
+      text-shadow: 0 2px 12px rgba(5, 8, 17, 0.78);
+      margin-bottom: 10px;
     }
 
     .light-theme .page-kicker {
-      color: #5b6272;
+      color: #2563eb;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
     }
 
     .page-heading {
@@ -1142,56 +1147,70 @@
       letter-spacing: -0.02em;
       line-height: 1.18;
       color: #f4f5f8;
+      text-shadow: 0 2px 16px rgba(5, 8, 17, 0.72);
       margin-bottom: 8px;
     }
 
     .light-theme .page-heading {
       color: #11131a;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.88);
     }
 
     .page-copy {
-      font-size: 13px;
-      line-height: 1.55;
-      color: #a6adbd;
-      margin-bottom: 14px;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.56;
+      color: #d6deef;
+      text-shadow: 0 2px 14px rgba(5, 8, 17, 0.82);
+      margin-bottom: 16px;
     }
 
     .light-theme .page-copy {
-      color: #464d5c;
+      color: #1e293b;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.92);
     }
 
     .page-specs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
       text-align: left;
     }
 
     .light-theme .page-specs {
-      border-top-color: rgba(15, 20, 32, 0.08);
+      border-top-color: rgba(15, 20, 32, 0.14);
     }
 
     .spec-val {
-      font-size: 13px;
-      font-weight: 600;
+      font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      color: #f4f5f8;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(5, 8, 17, 0.8);
     }
 
     .light-theme .spec-val {
-      color: #11131a;
+      color: #0b101b;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
     }
 
     .spec-lbl {
-      font-size: 10.5px;
-      color: #8b92a4;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: #b4bfd4;
+      text-shadow: 0 2px 10px rgba(5, 8, 17, 0.8);
       margin-top: 2px;
     }
 
     .light-theme .spec-lbl {
-      color: #5b6272;
+      color: #334155;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
     }
 
     .page-actions {
@@ -1331,7 +1350,7 @@
 
     @media (max-width: 640px) {
       .page-rail { display: none; }
-      .page-card { max-width: 100%; padding: 14px 16px; }
+      .page-card { max-width: 100%; padding: 0; }
       .scroll-page.page-right { align-items: flex-start; text-align: left; }
       .scroll-page.page-right .page-actions { justify-content: flex-start; }
     }
@@ -1393,9 +1412,9 @@
     .driver-window-frame {
       width: 100%;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       background: #14161c;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
     }
 
     .light-theme .driver-window-frame {
@@ -2096,7 +2115,7 @@
       </div>
 
       <div class="footer-signoff-bar">
-        <p class="footer-signoff-text">See you at the new project.</p>
+        <p class="footer-signoff-text">See you at the next project.</p>
         <button type="button" class="footer-backtop" data-goto-page="0">Back to top ↑</button>
       </div>
 
@@ -3533,22 +3552,30 @@
             const vh = window.innerHeight || 1;
             const aspect = vw / vh;
             const { ox, oy } = resolveInkOrigin(options.origin, options.sourceBtn);
+            const drvSec = document.getElementById('kaicap-driver-section');
+            const inLowerSections = Boolean(drvSec && drvSec.getBoundingClientRect().top <= vh * 0.45);
 
-            // 1. Render fresh frame of old theme & snapshot its WebGL canvas
-            composer.render(0);
-            const snapCanvas = document.createElement('canvas');
-            snapCanvas.className = 'ink-snap-canvas';
-            snapCanvas.width = renderer.domElement.width;
-            snapCanvas.height = renderer.domElement.height;
-            const snapCtx = snapCanvas.getContext('2d');
-            snapCtx.drawImage(renderer.domElement, 0, 0);
+            // 1. Render fresh 3D snapshot only when 3D keyboard is visible
+            let snapCanvas = null;
+            if (!inLowerSections) {
+              composer.render(0);
+              snapCanvas = document.createElement('canvas');
+              snapCanvas.className = 'ink-snap-canvas';
+              snapCanvas.width = renderer.domElement.width;
+              snapCanvas.height = renderer.domElement.height;
+              const snapCtx = snapCanvas.getContext('2d');
+              snapCtx.drawImage(renderer.domElement, 0, 0);
+            }
 
-            // 2. Build fixed overlay holding old 3D snapshot + old UI clones
+            // 2. Build fixed overlay holding old snapshot + old UI clones
             const overlay = document.createElement('div');
             overlay.id = 'theme-ink-overlay';
             if (oldTheme === 'light') overlay.classList.add('light-theme');
+            if (inLowerSections) {
+              overlay.style.background = oldTheme === 'light' ? '#ffffff' : '#050811';
+            }
             overlay.setAttribute('aria-hidden', 'true');
-            overlay.appendChild(snapCanvas);
+            if (snapCanvas) overlay.appendChild(snapCanvas);
 
             const cornerClone = document.getElementById('corner-glow-overlay')?.cloneNode(true);
             const scrollClone = document.getElementById('scroll-pages')?.cloneNode(true);
@@ -3581,10 +3608,10 @@
 
             // 3. Switch the live 3D keyboard & UI underneath immediately
             applyTheme(targetTheme);
-            composer.render(0);
+            if (!inLowerSections) composer.render(0);
 
-            // 4. Configure offscreen WebGL ink mask
-            const maskW = vw >= 900 ? 640 : 480;
+            // 4. Configure offscreen WebGL ink mask (lighter resolution on lower sections for fast 60fps splash)
+            const maskW = inLowerSections ? 360 : (vw >= 900 ? 640 : 480);
             const maskH = Math.max(180, Math.round(maskW / aspect));
             if (maskCanvas.width !== maskW || maskCanvas.height !== maskH) {
               maskCanvas.width = maskW;
@@ -3603,7 +3630,7 @@
               gl.uniform1f(uniforms.u_splatter, inkConfig.splatter);
             }
 
-            const durationMs = inkConfig.duration * 1000;
+            const durationMs = inLowerSections ? Math.min(inkConfig.duration * 1000, 560) : (inkConfig.duration * 1000);
             const startTime = performance.now();
 
             function stepInk(now) {
