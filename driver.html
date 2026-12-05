@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" data-ui-theme="warm">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KaiCap — Multi-Device WebHID RGB Hub</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./dist/app.bundle.css?v=2">
+</head>
+
+<body>
+  <!-- Inline SVG icon sprite (zero external CDNs) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ico-sliders" viewBox="0 0 24 24">
+      <line x1="4" y1="21" x2="4" y2="14"></line>
+      <line x1="4" y1="10" x2="4" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12" y2="3"></line>
+      <line x1="20" y1="21" x2="20" y2="16"></line>
+      <line x1="20" y1="12" x2="20" y2="3"></line>
+      <line x1="1" y1="14" x2="7" y2="14"></line>
+      <line x1="9" y1="8" x2="15" y2="8"></line>
+      <line x1="17" y1="16" x2="23" y2="16"></line>
+    </symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </symbol>
+  </svg>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-name">KaiCap</span>
+        <span class="brand-tag">WebHID</span>
+      </div>
+
+      <div class="s-section">
+        <div class="section-header">
+          <label class="section-label" for="driver-select">Device driver</label>
+          <div class="toggle-help-row" style="gap:6px">
+            <span class="section-meta" id="driver-spec-meta">61 keys</span>
+            <button
+              type="button"
+              id="driver-help-btn"
+              class="help-tip-btn"
+              interestfor="driver-help"
+              popovertarget="driver-help"
+              popovertargetaction="show"
+              aria-label="How device drivers and Hardware FX work"
+            >?</button>
+            <div id="driver-help" popover="hint" class="help-tip-box">
+              <p class="help-tip-title">Device drivers &amp; RGB modes</p>
+              <ol class="help-tip-steps">
+                <li><strong>Software sync</strong> works on every listed driver (live effects from your browser).</li>
+                <li><strong>Hardware FX</strong> only appears if that brand exposes onboard chip effects over USB.</li>
+                <li>Close official apps (Synapse, iCUE, G Hub, NGENUITY) before connecting.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <select id="driver-select" class="select-input"></select>
+
+        <label class="section-label" for="layout-select">Layout</label>
+        <select id="layout-select" class="select-input"></select>
+
+        <div id="zone-count-row" class="zone-count-row" style="display:none">
+          <div class="section-header">
+            <label class="section-label" for="zone-count-slider" id="zone-count-label">LED count</label>
+            <span class="section-meta" id="zone-count-val">60</span>
+          </div>
+          <input type="range" id="zone-count-slider" class="range-input" min="12" max="144" step="1" value="60">
+          <div class="zone-quick-pills" id="zone-quick-pills"></div>
+        </div>
+
+        <button id="connect-btn" class="btn btn-primary" type="button">Start virtual preview</button>
+        <button id="auto-connect-btn" class="btn btn-secondary btn-sm" type="button" style="margin-top:6px; width:100%">Auto-detect &amp; connect</button>
+        <div class="toggle-help-row" style="margin-top:6px">
+          <label class="toggle-label">
+            <input type="checkbox" id="sidebar-broaden-filter">
+            <span>Show all USB / Wireless / BT</span>
+          </label>
+          <button
+            type="button"
+            id="broaden-help-btn"
+            class="help-tip-btn"
+            interestfor="broaden-help"
+            popovertarget="broaden-help"
+            popovertargetaction="show"
+            aria-label="How to connect wireless, Bluetooth, or unlisted devices"
+          >?</button>
+          <div id="broaden-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Can't see your keyboard or mouse?</p>
+            <ol class="help-tip-steps">
+              <li>Check <strong>Show all USB / Wireless / BT</strong> before clicking <strong>Connect</strong>.</li>
+              <li>Chrome will list all wired, 2.4GHz dongle, and exposed Bluetooth HID devices.</li>
+              <li>KaiCap automatically picks the vendor RGB channel if available.</li>
+            </ol>
+            <p class="help-tip-note">Note: if Windows/Chrome blocks a Bluetooth device's RGB channel, use USB cable or 2.4GHz dongle.</p>
+          </div>
+        </div>
+        <div class="status-row">
+          <span id="status-dot" class="dot dot-off"></span>
+          <span id="status-text" class="status-label">Offline</span>
+        </div>
+        <div id="device-info" class="device-meta"></div>
+
+        <button id="tweaks-btn" class="btn btn-secondary btn-sm btn-split" type="button">
+          <span class="btn-split-left">
+            <svg class="icon"><use href="#ico-sliders"></use></svg>
+            <span>Compatibility &amp; tweaks</span>
+          </span>
+          <span class="section-meta" id="tweaks-summary">Default</span>
+        </button>
+
+        <button id="remap-btn" class="btn btn-secondary btn-sm btn-split" type="button">
+          <span class="btn-split-left">
+            <svg class="icon"><use href="#ico-sliders"></use></svg>
+            <span>Key matrix remapper</span>
+          </span>
+          <span class="section-meta" id="remap-summary">Default</span>
+        </button>
+      </div>
+
+      <div class="s-section">
+        <div class="section-header">
+          <span class="section-label">Preview</span>
+          <span class="section-meta" id="pattern-name">Sunset Dusk</span>
+        </div>
+        <div class="device-preview-frame" id="preview-frame"></div>
+      </div>
+
+      <div class="s-section">
+        <div class="section-header">
+          <label class="section-label" for="brightness-slider">Brightness</label>
+          <span class="section-meta"><span id="brightness-val">100</span>%</span>
+        </div>
+        <input type="range" id="brightness-slider" class="range-input" min="0" max="100" value="100">
+      </div>
+
+      <div class="s-section s-section-grow">
+        <div class="section-header">
+          <span class="section-label">Activity log</span>
+          <button id="copy-debug-btn" class="btn btn-secondary btn-xs" type="button">Copy debug</button>
+        </div>
+        <div id="log-panel" class="log-panel"></div>
+      </div>
+
+      <div class="s-section">
+        <div class="section-header">
+          <span class="section-label">Theme</span>
+          <span class="section-meta" id="theme-name-label">Warm (Light)</span>
+        </div>
+        <div class="theme-grid" role="radiogroup" aria-label="Interface theme">
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="default" style="--c1:#3b82f6;--c2:#19191b" title="Graphite"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="matrix" style="--c1:#22c55e;--c2:#19191b" title="Matrix"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="cyan" style="--c1:#06b6d4;--c2:#19191b" title="Cyan"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="amber" style="--c1:#eab308;--c2:#19191b" title="Amber"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="crimson" style="--c1:#ef4444;--c2:#19191b" title="Crimson"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="violet" style="--c1:#818cf8;--c2:#19191b" title="Violet"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="emerald" style="--c1:#4ade80;--c2:#19191b" title="Emerald"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="rose" style="--c1:#f43f5e;--c2:#19191b" title="Rose"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="sky" style="--c1:#38bdf8;--c2:#19191b" title="Sky"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="lime" style="--c1:#84cc16;--c2:#19191b" title="Lime"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="magenta" style="--c1:#d946ef;--c2:#19191b" title="Magenta"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="mono" style="--c1:#ededed;--c2:#19191b" title="Mono"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="true" data-theme="warm" style="--c1:#ea580c;--c2:#f7f4ee" title="Warm (Light)"></button>
+          <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="paper" style="--c1:#2563eb;--c2:#fafafa" title="Paper (Light)"></button>
+        </div>
+      </div>
+
+      <div class="safety-note">
+        Independent GPL-2.0 WebHID tool. Only lighting packets are sent; bootloader and reset opcodes are blocked.
+      </div>
+      <div class="resize-handle" id="resize-handle"></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="toggle-help-row" style="margin-top:0">
+          <nav class="tabs" aria-label="Lighting modes">
+            <button id="tab-software" class="tab-btn active" type="button">Software sync</button>
+            <button id="tab-hardware" class="tab-btn" type="button">Hardware FX</button>
+            <button id="tab-custom" class="tab-btn" type="button">Custom preset</button>
+          </nav>
+          <button type="button" id="modes-help-btn" class="help-tip-btn" interestfor="modes-help" popovertarget="modes-help" popovertargetaction="show" aria-label="About Software sync, Hardware FX, and Custom preset">?</button>
+          <div id="modes-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Lighting modes</p>
+            <ol class="help-tip-steps">
+              <li><strong>Software sync:</strong> Live animations, audio visualizer, screen ambilight, and typing effects from your browser.</li>
+              <li><strong>Hardware FX:</strong> Built-in effects stored on the keyboard/device itself (stays on after closing browser).</li>
+              <li><strong>Custom preset:</strong> Paint individual keys/zones and save profiles.</li>
+            </ol>
+          </div>
+        </div>
+      </header>
+
+      <div id="quickstart-bar" class="quickstart-bar" role="region" aria-label="Quick start guide">
+        <div class="quickstart-steps">
+          <span class="quickstart-step"><span class="quickstart-num">1</span><span>Click <strong>Auto-detect &amp; connect</strong> (close Razer/Corsair/Lenovo apps first)</span></span>
+          <span class="quickstart-step"><span class="quickstart-num">2</span><span>Pick <strong>Software sync</strong>, <strong>Hardware FX</strong>, or <strong>Custom preset</strong></span></span>
+          <span class="quickstart-step quickstart-step--if"><span class="quickstart-num quickstart-num--muted">?</span><span><strong>If your brand/model isn&apos;t listed:</strong> check <strong>Show all USB / Wireless / BT</strong> &rarr; Connect &rarr; <strong>Compatibility &amp; tweaks &rarr; Auto-fill</strong></span></span>
+        </div>
+        <div style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0">
+          <button type="button" id="quickstart-help-btn" class="help-tip-btn" interestfor="quickstart-help" popovertarget="quickstart-help" popovertargetaction="show" aria-label="Quick start guide for listed vs unlisted devices">?</button>
+          <div id="quickstart-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Listed vs Unlisted devices</p>
+            <ol class="help-tip-steps">
+              <li><strong>Listed brand/model (e.g. MK1300 V2, LOQ, Razer):</strong> Just follow Steps 1 &amp; 2 — no tweaks needed.</li>
+              <li><strong>Unlisted / unknown device:</strong> Enable <strong>Show all USB / Wireless / BT</strong>, connect, then use <strong>Compatibility &amp; tweaks &rarr; Auto-fill</strong> or <strong>Custom Packet Template</strong>.</li>
+            </ol>
+          </div>
+          <button id="quickstart-dismiss" class="btn btn-secondary btn-xs quickstart-close" type="button" aria-label="Dismiss quick start guide">&times;</button>
+        </div>
+      </div>
+
+      <!-- Software Sync -->
+      <section id="software-panel" class="panel active">
+        <div class="panel-toolbar">
+          <div class="cat-strip" id="cat-strip"></div>
+          <div class="panel-toolbar-right">
+            <search class="pattern-search">
+              <label for="pattern-search-input" class="visually-hidden">Search presets</label>
+              <input
+                type="search"
+                id="pattern-search-input"
+                name="q"
+                class="search-input"
+                placeholder="Search presets..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="search"
+              >
+              <button
+                type="button"
+                id="pattern-search-clear"
+                class="search-clear-btn"
+                aria-label="Clear preset search"
+                hidden
+              >&times;</button>
+            </search>
+            <div class="section-meta" id="pattern-count" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="card sync-controls-bar">
+          <div class="sync-control-item">
+            <div class="section-header">
+              <label class="field-label" for="sync-speed-slider">Animation speed</label>
+              <span class="section-meta" id="sync-speed-val">1.0x</span>
+            </div>
+            <input type="range" id="sync-speed-slider" class="range-input" min="0.2" max="5.0" step="0.1" value="1.0">
+          </div>
+          <div class="sync-control-item">
+            <div class="section-header">
+              <div class="toggle-help-row" style="margin-top:0">
+                <label class="field-label" for="sync-rate-slider">USB sync interval</label>
+                <button type="button" id="sync-rate-help-btn" class="help-tip-btn" interestfor="sync-rate-help" popovertarget="sync-rate-help" popovertargetaction="show" aria-label="About USB sync interval">?</button>
+                <div id="sync-rate-help" popover="hint" class="help-tip-box">
+                  <p class="help-tip-title">USB sync interval</p>
+                  <p class="help-tip-note">Controls how often frames are sent over USB. Lower (30–60 ms) is smoother; higher (90–150 ms) reduces flicker on slower MCUs.</p>
+                </div>
+              </div>
+              <span class="section-meta" id="sync-rate-val">90 ms</span>
+            </div>
+            <input type="range" id="sync-rate-slider" class="range-input" min="30" max="1000" step="10" value="90">
+          </div>
+          <div class="sync-control-item">
+            <div class="section-header">
+              <span class="field-label">Live reactive</span>
+              <span class="section-meta" id="live-mode-val">Off</span>
+            </div>
+            <div class="custom-actions">
+              <button id="audio-viz-btn" class="btn btn-secondary btn-sm" type="button">Mic</button>
+              <button id="screen-viz-btn" class="btn btn-secondary btn-sm" type="button">Screen</button>
+              <button id="typing-viz-btn" class="btn btn-secondary btn-sm" type="button">Typing</button>
+              <button id="media-viz-btn" class="btn btn-secondary btn-sm" type="button">Media</button>
+              <input id="media-file-input" type="file" accept="image/*,video/*,.gif,.webp,.mp4,.webm" style="display:none">
+            </div>
+            <div class="toggle-help-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="typing-mix-check">
+                <span>Mix typing over preset</span>
+              </label>
+              <button
+                type="button"
+                id="typing-mix-help-btn"
+                class="help-tip-btn"
+                interestfor="typing-mix-help"
+                popovertarget="typing-mix-help"
+                popovertargetaction="show"
+                aria-label="How to use Mix typing over preset"
+              >?</button>
+              <div id="typing-mix-help" popover="hint" class="help-tip-box">
+                <p class="help-tip-title">How to mix typing over a preset</p>
+                <ol class="help-tip-steps">
+                  <li>Click any static or animated preset first.</li>
+                  <li>Check <strong>Mix typing over preset</strong> and click <strong>Typing</strong> (or click the <strong>Typing: Mix Layer</strong> card).</li>
+                  <li>Type while this tab is focused to blend key ripples on top.</li>
+                </ol>
+                <p class="help-tip-note">Tip: selecting another preset changes the base effect underneath; click <strong>Typing</strong> again to resume mixing.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="patterns-grid" class="effects-grid"></div>
+      </section>
+
+      <!-- Hardware FX -->
+      <section id="hardware-panel" class="panel">
+        <div id="hw-unsupported-notice" class="notice-box" style="display:none"></div>
+        <div id="hw-controls" class="card hw-controls">
+          <div class="hw-group">
+            <div class="toggle-help-row" style="margin-top:0; margin-bottom:4px">
+              <label class="field-label" for="hw-mode">Effect mode</label>
+              <button type="button" id="hw-mode-help-btn" class="help-tip-btn" interestfor="hw-mode-help" popovertarget="hw-mode-help" popovertargetaction="show" aria-label="About Hardware FX modes">?</button>
+              <div id="hw-mode-help" popover="hint" class="help-tip-box">
+                <p class="help-tip-title">Onboard Hardware FX</p>
+                <p class="help-tip-note">Select an effect built into your device. For reactive modes like Sudoku or Trigger, type on your keyboard or click keys in the sidebar preview.</p>
+              </div>
+            </div>
+            <select id="hw-mode" class="select-input"></select>
+          </div>
+
+          <div class="hw-group">
+            <div class="section-header">
+              <label class="field-label" for="hw-speed">Animation speed</label>
+              <span class="section-meta" id="hw-speed-val">2</span>
+            </div>
+            <input type="range" id="hw-speed" class="range-input" min="0" max="4" value="2">
+          </div>
+
+          <div class="hw-group">
+            <div class="section-header">
+              <label class="field-label" for="hw-bright">Hardware brightness</label>
+              <span class="section-meta" id="hw-bright-val">4</span>
+            </div>
+            <input type="range" id="hw-bright" class="range-input" min="0" max="4" value="4">
+          </div>
+
+          <div class="hw-group">
+            <div class="field-label">Hardware color</div>
+            <div class="hw-color-panel">
+              <canvas id="hw-color-wheel" class="hw-wheel" width="160" height="160"></canvas>
+              <div class="hw-color-side">
+                <div class="color-row">
+                  <input type="color" id="hw-color-picker" class="color-input" value="#3b82f6">
+                  <button id="hw-random-btn" class="btn btn-secondary btn-sm" type="button">Try your luck</button>
+                </div>
+                <div class="custom-swatches" id="hw-swatches">
+                  <button type="button" class="swatch" data-color="multi" style="background:linear-gradient(135deg,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#d946ef)" title="Multi / Rainbow"></button>
+                  <button type="button" class="swatch" data-color="#ff0000" style="background:#ff0000" title="Red"></button>
+                  <button type="button" class="swatch" data-color="#00ff00" style="background:#00ff00" title="Green"></button>
+                  <button type="button" class="swatch" data-color="#0000ff" style="background:#0000ff" title="Blue"></button>
+                  <button type="button" class="swatch" data-color="#00ffff" style="background:#00ffff" title="Cyan"></button>
+                  <button type="button" class="swatch" data-color="#ff00ff" style="background:#ff00ff" title="Magenta"></button>
+                  <button type="button" class="swatch" data-color="#ffff00" style="background:#ffff00" title="Yellow"></button>
+                  <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Custom Preset -->
+      <section id="custom-panel" class="panel">
+        <div class="card custom-toolbar">
+          <div class="custom-toolbar-col">
+            <div class="field-label">Paint color</div>
+            <div class="color-row">
+              <input type="color" id="custom-color-picker" class="color-input" value="#3b82f6">
+              <div class="custom-swatches" id="custom-swatches">
+                <button type="button" class="swatch" data-color="#ff0000" style="background:#ff0000" title="Red"></button>
+                <button type="button" class="swatch" data-color="#00ff00" style="background:#00ff00" title="Green"></button>
+                <button type="button" class="swatch" data-color="#0000ff" style="background:#0000ff" title="Blue"></button>
+                <button type="button" class="swatch" data-color="#00ffff" style="background:#00ffff" title="Cyan"></button>
+                <button type="button" class="swatch" data-color="#ff00ff" style="background:#ff00ff" title="Magenta"></button>
+                <button type="button" class="swatch" data-color="#ffff00" style="background:#ffff00" title="Yellow"></button>
+                <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+                <button type="button" class="swatch" data-color="#ff8800" style="background:#ff8800" title="Orange"></button>
+                <button type="button" class="swatch" data-color="#8800ff" style="background:#8800ff" title="Purple"></button>
+                <button type="button" class="swatch" data-color="#000000" style="background:#000000" title="Off"></button>
+              </div>
+            </div>
+            <div style="margin-top:8px; max-width:220px">
+              <div class="section-header">
+                <div class="toggle-help-row" style="margin-top:0">
+                  <label class="field-label" for="custom-paint-bright">Paint brightness</label>
+                  <span id="custom-paint-preview" class="anim-frame-dot" style="width:12px; height:12px; background:#3b82f6"></span>
+                </div>
+                <span class="section-meta"><span id="custom-paint-bright-val">100</span>%</span>
+              </div>
+              <input type="range" id="custom-paint-bright" class="range-input" min="5" max="100" value="100" step="5">
+            </div>
+          </div>
+
+          <div class="custom-toolbar-col">
+            <div class="custom-actions">
+              <button id="custom-fill" class="btn btn-secondary btn-sm" type="button">Fill all</button>
+              <button id="custom-import" class="btn btn-secondary btn-sm" type="button">Import from sync</button>
+              <button id="custom-clear" class="btn btn-secondary btn-sm" type="button">Clear</button>
+              <button id="custom-undo" class="btn btn-secondary btn-sm" type="button">Undo</button>
+            </div>
+            <div class="custom-push-row">
+              <div style="width:180px">
+                <div class="section-header">
+                  <label class="field-label" for="custom-bright-slider">Boost / dim</label>
+                  <span class="section-meta"><span id="custom-bright-val">100</span>%</span>
+                </div>
+                <input type="range" id="custom-bright-slider" class="range-input" min="0" max="400" value="100" step="25">
+              </div>
+              <label class="toggle-label">
+                <input type="checkbox" id="custom-autopush" checked>
+                <span>Auto-push</span>
+              </label>
+              <button id="custom-push" class="btn btn-primary btn-sm" type="button">Push to device</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom:8px">
+            <div class="toggle-help-row" style="margin-top:0">
+              <span class="field-label">Frame-by-Frame Animator</span>
+              <button type="button" id="anim-help-btn" class="help-tip-btn" interestfor="anim-help" popovertarget="anim-help" popovertargetaction="show" aria-label="How to create a custom moving animation">?</button>
+              <div id="anim-help" popover="hint" class="help-tip-box">
+                <p class="help-tip-title">Create custom moving animations (e.g. Snake)</p>
+                <ol class="help-tip-steps">
+                  <li>Paint keys on <strong>Frame 1</strong> (e.g. top-left keys).</li>
+                  <li>Click <strong>+ Duplicate</strong> (or <strong>+ Blank</strong>) to add Frame 2 and paint the next step.</li>
+                  <li>Repeat for each step, set <strong>FPS</strong> speed, and click <strong>Play</strong> — it loops on any supported keyboard!</li>
+                </ol>
+                <p class="help-tip-note">Tip: drag and drop any frame pill (<code>F1</code>, <code>F2</code>...) to move it to 1st or in between.</p>
+              </div>
+            </div>
+            <span class="section-meta" id="anim-frame-meta">Frame 1 / 1</span>
+          </div>
+          <div class="custom-push-row" style="margin-bottom:10px">
+            <div class="custom-actions">
+              <button id="anim-add-frame" class="btn btn-secondary btn-sm" type="button">+ Blank</button>
+              <button id="anim-dup-frame" class="btn btn-secondary btn-sm" type="button">+ Duplicate</button>
+              <button id="anim-del-frame" class="btn btn-secondary btn-sm" type="button">Delete</button>
+              <button id="anim-play-btn" class="btn btn-primary btn-sm" type="button">Play</button>
+            </div>
+            <div style="width:140px">
+              <div class="section-header">
+                <label class="field-label" for="anim-fps-slider">Speed</label>
+                <span class="section-meta"><span id="anim-fps-val">6</span> FPS</span>
+              </div>
+              <input type="range" id="anim-fps-slider" class="range-input" min="1" max="20" value="6" step="1">
+            </div>
+            <div style="width:150px">
+              <div class="section-header">
+                <label class="field-label" for="anim-frame-bright">Frame brightness</label>
+                <span class="section-meta"><span id="anim-frame-bright-val">100</span>%</span>
+              </div>
+              <input type="range" id="anim-frame-bright" class="range-input" min="0" max="100" value="100" step="5">
+            </div>
+          </div>
+          <div id="anim-frames-strip" class="anim-frames-strip"></div>
+        </div>
+
+        <div class="card">
+          <button type="button" class="section-header gen-toggle-btn" id="gen-toggle" aria-expanded="false" aria-controls="gen-body">
+            <span class="field-label">Preset generator</span>
+            <span class="section-meta" id="gen-arrow">›</span>
+          </button>
+          <div id="gen-body" style="display:none">
+            <div class="gen-row">
+              <div class="gen-group">
+                <label class="field-label" for="gen-style">Style</label>
+                <select id="gen-style" class="select-input"></select>
+              </div>
+              <div class="gen-group">
+                <label class="field-label" for="gen-direction">Direction</label>
+                <select id="gen-direction" class="select-input"></select>
+              </div>
+            </div>
+            <div class="gen-actions">
+              <button id="gen-generate" class="btn btn-primary btn-sm" type="button">Generate</button>
+              <button id="gen-surprise" class="btn btn-secondary btn-sm" type="button">Surprise me</button>
+              <button id="gen-reroll" class="btn btn-secondary btn-sm" type="button">Reroll</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom:12px">
+            <div class="toggle-help-row" style="margin-top:0; gap:8px">
+              <span class="field-label" id="custom-paint-heading">Click or drag to paint zones (right-click to sample)</span>
+              <span id="custom-mode-badge" class="mode-badge">4-Zone Mode</span>
+            </div>
+            <span class="section-meta" id="custom-select-count"></span>
+          </div>
+          <div class="zone-chips" id="zone-chips"></div>
+          <div class="painter-tray" id="custom-stage"></div>
+        </div>
+
+        <div class="card">
+          <div class="toggle-help-row" style="margin-top:0; margin-bottom:8px">
+            <div class="field-label">Saved profiles</div>
+            <button type="button" id="profiles-help-btn" class="help-tip-btn" interestfor="profiles-help" popovertarget="profiles-help" popovertargetaction="show" aria-label="About Saved profiles">?</button>
+            <div id="profiles-help" popover="hint" class="help-tip-box">
+              <p class="help-tip-title">Custom RGB profiles</p>
+              <p class="help-tip-note">Save your painted key/zone colors locally, export them as <code>.json</code> to share, or import a saved profile file.</p>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <input type="text" id="profile-name" class="text-input" placeholder="Profile name">
+            <button id="profile-save" class="btn btn-secondary btn-sm" type="button">Save</button>
+            <button id="profile-export" class="btn btn-secondary btn-sm" type="button">Export</button>
+            <label class="btn btn-secondary btn-sm">
+              Import
+              <input type="file" id="profile-import" accept=".json" style="display:none">
+            </label>
+          </div>
+          <div id="profile-list" class="profile-list"></div>
+        </div>
+      </section>
+
+      <footer class="footer-bar">
+        <span>KaiCap · GPL-2.0-only · Multi-device WebHID RGB (OpenRGB, Lenovo ITE, QMK &amp; more)</span>
+        <span>Not affiliated with any hardware manufacturer</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Compatibility & Tweaks Dialog -->
+  <dialog id="tweaks-dialog" class="tweaks-dialog">
+      <div class="dialog-head">
+        <h2 class="dialog-title">Compatibility &amp; tweaks</h2>
+        <button id="tweaks-close-btn" class="btn btn-secondary btn-xs" type="button" aria-label="Close">
+          <svg class="icon"><use href="#ico-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="dialog-section">
+        <div class="toggle-help-row" style="margin-top:0">
+          <div class="field-label">Browser environment</div>
+          <button type="button" id="env-help-btn" class="help-tip-btn" interestfor="env-help" popovertarget="env-help" popovertargetaction="show" aria-label="About browser environment flags">?</button>
+          <div id="env-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Browser environment &amp; Chrome flags</p>
+            <p class="help-tip-note">WebHID requires Chrome/Edge/Opera on <code>localhost</code> or <code>https</code>. These optional launch flags keep animations smooth when minimized or unblock restricted HID descriptors.</p>
+          </div>
+        </div>
+        <div id="tweaks-env-status" class="section-meta"></div>
+        <pre class="code-block">chrome.exe --disable-hid-blocklist --disable-background-timer-throttling --disable-renderer-backgrounding</pre>
+      </div>
+
+      <div class="dialog-section">
+        <div class="toggle-help-row" style="margin-top:0">
+          <div class="field-label">Self-service HID transport overrides (saved per VID:PID)</div>
+          <button type="button" id="transport-help-btn" class="help-tip-btn" interestfor="transport-help" popovertarget="transport-help" popovertargetaction="show" aria-label="How HID transport overrides work">?</button>
+          <div id="transport-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Only change these if lights fail or look wrong</p>
+            <ol class="help-tip-steps">
+              <li><strong>Lights not turning on?</strong> Switch <strong>Report type</strong> (Output ↔ Feature) or <strong>Packet bytes</strong> (64 ↔ 90) — or click <strong>Probe protocols</strong> below to test automatically.</li>
+              <li><strong>Wrong colors (Red shows as Green/Blue)?</strong> Change <strong>Channel order</strong> from RGB to GRB or BGR.</li>
+              <li><strong>Flickering or freezing?</strong> Raise <strong>Packet delay (ms)</strong> from 2 to 5–10.</li>
+              <li><strong>Report ID:</strong> Usually 0 (only change if <em>Advertised HID collections</em> below shows a different ID).</li>
+            </ol>
+            <p class="help-tip-note">Tip: if your keyboard already works fine, leave all of these on default.</p>
+          </div>
+        </div>
+      <div class="tweaks-grid">
+        <div class="gen-group">
+          <label class="field-label" for="tweak-report-type">Report type</label>
+          <select id="tweak-report-type" class="select-input">
+            <option value="output">Output (sendReport)</option>
+            <option value="feature">Feature (sendFeatureReport)</option>
+          </select>
+        </div>
+        <div class="gen-group">
+          <label class="field-label" for="tweak-report-id">Report ID</label>
+          <input id="tweak-report-id" class="text-input mono" type="number" min="0" max="255" value="0">
+        </div>
+        <div class="gen-group">
+          <label class="field-label" for="tweak-packet-length">Packet bytes</label>
+          <input id="tweak-packet-length" class="text-input mono" type="number" min="1" max="2048" value="64">
+        </div>
+        <div class="gen-group">
+          <label class="field-label" for="tweak-packet-delay">Packet delay (ms)</label>
+          <input id="tweak-packet-delay" class="text-input mono" type="number" min="0" max="1000" value="2">
+        </div>
+        <div class="gen-group">
+          <label class="field-label" for="tweak-color-order">Channel order</label>
+          <select id="tweak-color-order" class="select-input">
+            <option value="RGB">RGB</option>
+            <option value="GRB">GRB</option>
+            <option value="BGR">BGR</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tweak-userlight-wrap" class="toggle-help-row" style="margin-top:4px">
+        <label class="toggle-label">
+          <input type="checkbox" id="tweak-userlight-slot">
+          <span>MK1300 Rev 2.0 (Use Mode 20 instead of Mode 16)</span>
+        </label>
+        <button type="button" id="userlight-help-btn" class="help-tip-btn" interestfor="userlight-help" popovertarget="userlight-help" popovertargetaction="show" aria-label="About MK1300 Mode 20 vs Mode 16">?</button>
+        <div id="userlight-help" popover="hint" class="help-tip-box">
+          <p class="help-tip-title">MK1300 UserLight slot</p>
+          <p class="help-tip-note">Older MK1300 V2 units use Mode 16 for live Software sync; newer Rev 2.0 boards use Mode 20. Toggle this if Software sync does not light your keys.</p>
+        </div>
+      </div>
+
+      <div class="toggle-help-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="tweak-broaden-filter">
+          <span>Broaden USB picker (include all vendor interfaces if device is hidden)</span>
+        </label>
+        <button type="button" id="tweak-broaden-help-btn" class="help-tip-btn" interestfor="tweak-broaden-help" popovertarget="tweak-broaden-help" popovertargetaction="show" aria-label="About Broaden USB picker">?</button>
+        <div id="tweak-broaden-help" popover="hint" class="help-tip-box">
+          <p class="help-tip-title">Broaden USB / Wireless / BT picker</p>
+          <p class="help-tip-note">Shows all connected HID devices (wired, 2.4GHz dongles, and exposed Bluetooth HID) in Chrome's picker and auto-selects the vendor RGB interface.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-section">
+      <div class="toggle-help-row" style="margin-top:0">
+        <div class="field-label">Advertised HID collections</div>
+        <button type="button" id="collections-help-btn" class="help-tip-btn" interestfor="collections-help" popovertarget="collections-help" popovertargetaction="show" aria-label="How to read advertised HID collections">?</button>
+        <div id="collections-help" popover="hint" class="help-tip-box">
+          <p class="help-tip-title">Reading HID collections</p>
+          <p class="help-tip-note">Shows each USB interface's <code>usagePage</code> and report sizes (<code>out=[id:bytes]</code>, <code>feat=[id:bytes]</code>). Use those exact IDs and byte lengths above if tweaking manually.</p>
+        </div>
+      </div>
+      <div id="tweaks-collections" class="log-panel" style="max-height:112px"></div>
+    </div>
+
+    <div class="dialog-section">
+      <div class="field-label">Locked safety guardrails (read-only)</div>
+      <div id="tweaks-guardrails" class="section-meta"></div>
+    </div>
+
+    <details class="dialog-section">
+      <summary class="field-label" style="cursor:pointer">Custom Packet Template (experimental RGB builder)</summary>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+        <div class="toggle-help-row" style="margin-top:0">
+          <label class="toggle-label">
+            <input type="checkbox" id="tweak-template-enabled">
+            <span>Enable custom template override</span>
+          </label>
+          <button type="button" id="template-help-btn" class="help-tip-btn" interestfor="template-help" popovertarget="template-help" popovertargetaction="show" aria-label="How Custom Packet Template works">?</button>
+          <div id="template-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Custom Packet Template</p>
+            <ol class="help-tip-steps">
+              <li>Works for keyboards, mice, ARGB strips, mousepads &amp; stands using hex bytes + placeholders: <code>{R}</code>, <code>{G}</code>, <code>{B}</code>, <code>{I}</code> (0-based LED index), <code>{I1}</code> (1-based), <code>{CHK}</code> (checksum byte).</li>
+              <li>Enable <strong>Repeat per LED/key</strong> to repeat the RGB slice across every LED in your selected layout.</li>
+              <li><strong>Checksum:</strong> appends <code>Sum-8</code> or <code>XOR</code> at <code>{CHK}</code> (or final byte if omitted). Safety guardrails still block reset/bootloader bytes.</li>
+            </ol>
+          </div>
+        </div>
+        <input id="tweak-template-hex" class="text-input mono" type="text" placeholder="e.g. 07 01 {I} {R} {G} {B}" autocomplete="off" spellcheck="false">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
+          <label class="toggle-label">
+            <input type="checkbox" id="tweak-template-repeat">
+            <span>Repeat {R} {G} {B} per LED/key</span>
+          </label>
+          <label class="field-label" style="display:inline-flex; align-items:center; gap:6px; margin:0">
+            <span>Checksum</span>
+            <select id="tweak-template-checksum" class="select-input select-input-sm" style="width:auto; min-width:96px">
+              <option value="none">None</option>
+              <option value="sum8">Sum-8</option>
+              <option value="xor">XOR</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <details class="dialog-section">
+      <summary class="field-label" style="cursor:pointer">Paste Copy debug / tweaks JSON (auto-extract VID:PID &amp; report settings)</summary>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+        <textarea id="tweak-debug-input" class="text-input mono" rows="4" placeholder="Paste full Copy debug JSON or Copy JSON tweaks here..." style="resize:vertical; width:100%"></textarea>
+        <div style="display:flex; justify-content:flex-end">
+          <button id="tweak-apply-debug" class="btn btn-secondary btn-sm" type="button">Apply pasted JSON</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="dialog-foot" style="flex-direction:column; align-items:stretch; gap:8px">
+      <div class="toggle-help-row" style="margin-top:0">
+        <span class="field-label">Tools &amp; actions</span>
+        <button type="button" id="tweaks-help-btn" class="help-tip-btn" interestfor="tweaks-help" popovertarget="tweaks-help" popovertargetaction="show" aria-label="About Auto-fill, Test RGB, Probe protocols, Remap keys, Copy JSON, and Reset">?</button>
+        <div id="tweaks-help" popover="hint" class="help-tip-box">
+          <p class="help-tip-title">Tools &amp; actions</p>
+          <ol class="help-tip-steps">
+            <li><strong>Auto-fill:</strong> Read your connected device's collections and set Report type, ID, and Bytes automatically.</li>
+            <li><strong>Test RGB:</strong> Send a quick R/G/B test frame using current settings.</li>
+            <li><strong>Probe protocols:</strong> Safely try advertised Output/Feature &amp; fallback packet formats.</li>
+            <li><strong>Remap keys / Copy JSON / Reset tweaks:</strong> Fix swapped key positions, export tweaks, or restore defaults.</li>
+          </ol>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
+        <div class="custom-actions">
+          <button id="tweak-auto-fill" class="btn btn-primary btn-sm" type="button">Auto-fill</button>
+          <button id="tweak-test-led" class="btn btn-secondary btn-sm" type="button">Test RGB</button>
+          <button id="tweak-probe-protocols" class="btn btn-secondary btn-sm" type="button">Probe protocols</button>
+          <button id="tweaks-open-remap" class="btn btn-secondary btn-sm" type="button">Remap keys</button>
+          <button id="tweak-export" class="btn btn-secondary btn-sm" type="button">Copy JSON</button>
+        </div>
+        <button id="tweak-reset" class="btn btn-secondary btn-sm" type="button">Reset tweaks</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Interactive Key Matrix Remapper Dialog -->
+  <dialog id="remap-dialog" class="tweaks-dialog remap-dialog">
+    <div class="dialog-head">
+      <div>
+        <h2 class="dialog-title">Key matrix remapper</h2>
+        <div id="remap-meta" class="section-meta"></div>
+      </div>
+      <div class="dialog-foot-right">
+        <button type="button" id="remap-main-help-btn" class="help-tip-btn" interestfor="remap-main-help" popovertarget="remap-main-help" popovertargetaction="show" aria-label="How Key matrix remapper works">?</button>
+        <div id="remap-main-help" popover="hint" class="help-tip-box">
+          <p class="help-tip-title">Key matrix remapper guide</p>
+          <ol class="help-tip-steps">
+            <li><strong>Select &amp; edit / Swap two keys:</strong> Change a key's slot number or click two keys to swap them.</li>
+            <li><strong>Probe &amp; bind:</strong> Click <strong>Pulse LED</strong> to light 1 physical LED, then click the matching key on screen.</li>
+            <li><strong>Presets / Test wave / Reset:</strong> Load a matrix preset, sweep a wave to verify, or restore defaults.</li>
+          </ol>
+        </div>
+        <button id="remap-close-btn" class="btn btn-secondary btn-xs" type="button" aria-label="Close">
+          <svg class="icon"><use href="#ico-close"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="dialog-section">
+      <div class="remap-toolbar">
+        <div class="tabs" role="group" aria-label="Remapper interaction mode">
+          <button type="button" class="tab-btn active" data-remap-mode="edit" aria-pressed="true">Select &amp; edit</button>
+          <button type="button" class="tab-btn" data-remap-mode="bind" aria-pressed="false">Probe &amp; bind</button>
+          <button type="button" class="tab-btn" data-remap-mode="swap" aria-pressed="false">Swap two keys</button>
+        </div>
+        <div class="remap-legend">
+          <span class="legend-chip"><span class="legend-dot legend-selected"></span>Selected</span>
+          <span class="legend-chip"><span class="legend-dot legend-probed"></span>Probed LED</span>
+          <span class="legend-chip"><span class="legend-dot legend-custom"></span>Remapped</span>
+        </div>
+      </div>
+
+      <div class="remap-cards">
+        <div class="remap-card">
+          <div class="section-header">
+            <span class="field-label" id="remap-selected-label">Selected key</span>
+            <span class="section-meta" id="remap-selected-default">Default #0</span>
+          </div>
+          <div class="remap-slot-row">
+            <button id="remap-slot-dec" class="btn btn-secondary btn-xs" type="button" aria-label="Decrease assigned slot">&minus;</button>
+            <input id="remap-slot-input" class="text-input mono remap-num" type="number" min="0" max="511" value="0" aria-label="Assigned hardware slot">
+            <button id="remap-slot-inc" class="btn btn-secondary btn-xs" type="button" aria-label="Increase assigned slot">+</button>
+            <button id="remap-flash-selected" class="btn btn-secondary btn-sm" type="button">Flash key</button>
+          </div>
+        </div>
+
+        <div class="remap-card">
+          <div class="section-header">
+            <div class="toggle-help-row" style="margin-top:0">
+              <label class="field-label" for="remap-probe-input">Hardware slot probe (LED finder)</label>
+              <button type="button" id="remap-probe-help-btn" class="help-tip-btn" interestfor="remap-probe-help" popovertarget="remap-probe-help" popovertargetaction="show" aria-label="How Hardware slot probe works">?</button>
+              <div id="remap-probe-help" popover="hint" class="help-tip-box">
+                <p class="help-tip-title">Finding a physical LED slot</p>
+                <ol class="help-tip-steps">
+                  <li>Click <strong>Pulse LED</strong> or <strong>Next slot</strong> to light 1 physical LED on your keyboard.</li>
+                  <li>In <strong>Probe &amp; bind</strong> mode, click the matching key on the diagram to assign that slot.</li>
+                  <li>Click <strong>Restore</strong> to return to normal lighting.</li>
+                </ol>
+              </div>
+            </div>
+            <span class="section-meta">0..511</span>
+          </div>
+          <div class="remap-slot-row">
+            <button id="remap-probe-dec" class="btn btn-secondary btn-xs" type="button" aria-label="Previous probe slot">&minus;</button>
+            <input id="remap-probe-input" class="text-input mono remap-num" type="number" min="0" max="511" value="0">
+            <button id="remap-probe-inc" class="btn btn-secondary btn-xs" type="button" aria-label="Next probe slot">+</button>
+            <button id="remap-probe-pulse" class="btn btn-primary btn-sm" type="button">Pulse LED</button>
+            <button id="remap-probe-next" class="btn btn-secondary btn-sm" type="button">Next slot</button>
+            <button id="remap-probe-clear" class="btn btn-secondary btn-sm" type="button">Restore</button>
+          </div>
+          <div id="remap-probe-status" class="section-meta"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-section remap-stage-section">
+      <div class="painter-tray remap-stage" id="remap-stage"></div>
+    </div>
+
+    <div class="dialog-foot remap-foot">
+      <div class="custom-actions">
+        <select id="remap-preset-select" class="select-input select-input-sm" aria-label="OpenRGB matrix preset"></select>
+        <button id="remap-apply-preset" class="btn btn-secondary btn-sm" type="button">Apply preset</button>
+        <button id="remap-test-wave" class="btn btn-secondary btn-sm" type="button">Test wave</button>
+      </div>
+      <button id="remap-reset" class="btn btn-secondary btn-sm" type="button">Reset map</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./dist/app.bundle.js?v=1"></script>
+</body>
+
+</html>
