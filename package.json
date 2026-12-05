@@ -5,9 +5,13 @@
   "type": "module",
   "license": "GPL-2.0-only",
   "scripts": {
-    "test": "node --test test/*.test.js test/**/*.test.js"
+    "test": "node --test test/*.test.js test/**/*.test.js",
+    "build": "node scripts/build.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
