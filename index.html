@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KaiCap — Browser RGB Keyboard Driver</title>
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="prefetch" href="./driver.html" />
-  <link rel="prefetch" href="./dist/app.bundle.css?v=2" as="style" />
-  <link rel="prefetch" href="./dist/app.bundle.js?v=1" as="script" />
+  <link rel="preload" href="./assets/vendor/three-bundle.min.js" as="script" fetchpriority="high" />
+  <link rel="preload" href="./assets/fonts/bruno-ace.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/panchang-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/panchang-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/chakra-petch.woff2" as="font" type="font/woff2" crossorigin />
   <style>
     @font-face {
       font-family: "Bruno Ace";
@@ -824,13 +824,12 @@
 
     .leva-dock {
       position: fixed;
-      left: 50%;
-      bottom: max(144px, calc(env(safe-area-inset-bottom) + 132px));
-      transform: translateX(-50%);
+      left: 18px;
+      bottom: max(18px, env(safe-area-inset-bottom));
       z-index: 10000;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       pointer-events: none;
       font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -839,7 +838,7 @@
 
     .leva-dock.dock-hidden {
       opacity: 0;
-      transform: translate(-50%, 16px);
+      transform: translateY(16px);
       pointer-events: none;
     }
 
@@ -855,7 +854,7 @@
       -webkit-backdrop-filter: blur(8px);
       color: #e4e7ef;
       overflow: hidden;
-      transform-origin: bottom center;
+      transform-origin: bottom left;
       transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease;
     }
 
@@ -1109,55 +1108,40 @@
     .leva-btn:active { transform: scale(0.97); }
 
     .leva-pill {
-      position: relative;
-      z-index: 1;
+      order: 2;
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      margin-left: 2px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: #8b92a4;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background-color: rgba(15, 16, 20, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #e4e7ef;
       font-family: inherit;
+      font-size: 10.5px;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.25s ease, color 0.25s ease;
     }
 
     .light-theme .leva-pill {
-      background: transparent;
-      border-color: transparent;
-      color: #5b6272;
-      box-shadow: none;
+      background-color: rgba(250, 251, 253, 0.82);
+      border-color: rgba(15, 20, 32, 0.09);
+      color: #161922;
+      box-shadow: 0 6px 20px rgba(15, 24, 42, 0.10);
     }
 
     .leva-pill:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #f4f5f8;
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
     }
 
     .light-theme .leva-pill:hover {
-      background: rgba(15, 20, 32, 0.06);
-      border-color: rgba(15, 20, 32, 0.12);
-      color: #161922;
-    }
-
-    .leva-pill[aria-expanded="true"] {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-    }
-
-    .light-theme .leva-pill[aria-expanded="true"] {
-      background: #ffffff;
-      border-color: rgba(15, 20, 32, 0.12);
-      color: #11131a;
-      box-shadow: 0 2px 6px rgba(15, 20, 32, 0.10);
+      border-color: rgba(15, 20, 32, 0.22);
     }
 
     .leva-pill:active {
@@ -1183,6 +1167,9 @@
       .leva-panel {
         transform-origin: top left;
         order: 2;
+      }
+      .leva-pill-label {
+        display: none;
       }
       .leva-pill {
       pointer-events: auto;
@@ -1689,7 +1676,8 @@
       .page-card { max-width: 100%; padding: 0; }
       .scroll-page.page-right { align-items: flex-start; text-align: left; }
       .scroll-page.page-right .page-actions { justify-content: flex-start; }
-      .page-actions { gap: 10px; }
+      .page-actions { flex-wrap: nowrap; gap: 8px; }
+      .page-cta { height: 28px; padding: 0 10px; font-size: 8.5px; white-space: nowrap; }
       .driver-showcase-head { padding-right: 0; }
       .scroll-page.page-hero {
         padding-top: max(76px, calc(env(safe-area-inset-top) + 66px)) !important;
@@ -1715,12 +1703,46 @@
         height: 8px;
       }
       .leva-dock {
+        left: 50%;
+        right: auto;
         bottom: max(168px, calc(env(safe-area-inset-bottom) + 160px));
+        transform: translateX(-50%);
+        align-items: center;
+      }
+      .leva-dock.dock-hidden {
+        transform: translate(-50%, 16px);
+      }
+      .leva-panel {
+        transform-origin: bottom center;
+      }
+      .leva-pill-label {
+        display: none;
       }
       .leva-pill {
         width: 25px;
         height: 25px;
         padding: 0;
+        margin-left: 2px;
+        border-radius: 8px;
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      .light-theme .leva-pill {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+      }
+      .leva-pill[aria-expanded="true"] {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+      .light-theme .leva-pill[aria-expanded="true"] {
+        background: #ffffff;
+        border-color: rgba(15, 20, 32, 0.12);
+        box-shadow: 0 2px 6px rgba(15, 20, 32, 0.10);
       }
       .dock-wrap {
         width: min(96vw, 440px);
@@ -2429,27 +2451,59 @@
     (function () {
       const loader = document.getElementById('pageLoader');
       if (!loader) return;
+      let seen = false;
       try {
-        if (sessionStorage.getItem('kaicap_loader_seen') === '1') {
-          loader.remove();
-          return;
-        }
-        sessionStorage.setItem('kaicap_loader_seen', '1');
+        seen = sessionStorage.getItem('kaicap_loader_seen') === '1';
+        if (!seen) sessionStorage.setItem('kaicap_loader_seen', '1');
       } catch (e) {}
+
       const start = performance.now();
       let dismissed = false;
-      function dismissLoader() {
+      const minAnimMs = seen ? 0 : 2350;
+
+      function finishDismiss() {
         if (dismissed) return;
         dismissed = true;
-        const wait = Math.max(0, 2350 - (performance.now() - start));
+        const wait = Math.max(0, minAnimMs - (performance.now() - start));
         setTimeout(() => {
+          if (loader.style.display === 'none') {
+            loader.remove();
+            return;
+          }
           loader.classList.add('loader-done');
           setTimeout(() => loader.remove(), 600);
         }, wait);
       }
-      if (document.readyState === 'complete') dismissLoader();
-      else window.addEventListener('load', dismissLoader, { once: true });
-      setTimeout(dismissLoader, 4200);
+
+      if (seen) {
+        loader.style.display = 'none';
+        if (window.__kaicap3DReady) {
+          loader.remove();
+          return;
+        }
+        const revealTimer = setTimeout(() => {
+          if (!dismissed && !window.__kaicap3DReady) {
+            loader.style.display = 'flex';
+          }
+        }, 200);
+        window.addEventListener('kaicap:3d-ready', () => {
+          clearTimeout(revealTimer);
+          finishDismiss();
+        }, { once: true });
+        setTimeout(() => {
+          clearTimeout(revealTimer);
+          finishDismiss();
+        }, 5000);
+        return;
+      }
+
+      function tryFirstVisitDismiss() {
+        if (window.__kaicap3DReady) finishDismiss();
+        else window.addEventListener('kaicap:3d-ready', finishDismiss, { once: true });
+      }
+      if (document.readyState === 'complete') tryFirstVisitDismiss();
+      else window.addEventListener('load', tryFirstVisitDismiss, { once: true });
+      setTimeout(finishDismiss, 5000);
     })();
   </script>
   <!-- Corner hover glow overlay – Light Mode only -->
@@ -2583,8 +2637,8 @@
             id="kaicapDriverIframe"
             class="driver-iframe"
             data-src="./driver.html?v=2"
-            src="./driver.html?v=2"
-            loading="eager"
+            src="about:blank"
+            loading="lazy"
             allow="hid"
             title="KaiCap WebHID RGB Driver"
           ></iframe>
@@ -2733,6 +2787,13 @@
         </div>
       </div>
     </div>
+
+    <button type="button" class="leva-pill" id="levaPillBtn" aria-expanded="false" aria-controls="levaPanel" title="Ink Controls" aria-label="Ink Controls">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+      </svg>
+      <span class="leva-pill-label">Ink Controls</span>
+    </button>
   </aside>
 
   <div class="dock-wrap">
@@ -2744,11 +2805,6 @@
       <button class="view-btn" data-view="cable">Cable</button>
       <button class="view-btn" data-view="low">Low</button>
       <button class="view-btn" data-view="side">Side</button>
-      <button type="button" class="leva-pill" id="levaPillBtn" aria-expanded="false" aria-controls="levaPanel" title="Ink Controls" aria-label="Ink Controls">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-        </svg>
-      </button>
     </div>
     <div class="dock" style="position:relative;">
       <div class="color-popover" id="colorPopover" hidden>
@@ -2795,13 +2851,7 @@
     <div class="hint">Hover, touch, or click keys</div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+  <script src="./assets/vendor/three-bundle.min.js"></script>
 
   <script>
     (function () {
@@ -4221,6 +4271,20 @@
           }
         });
 
+        // Place Ink Controls icon inside .view-pills on mobile (<=640px) and in bottom-right #levaDock on desktop
+        (function syncLevaPillPlacement() {
+          const viewPills = document.querySelector('.view-pills');
+          if (!viewPills || !levaDock || !levaPillBtn) return;
+          const mq = window.matchMedia('(max-width: 640px)');
+          function applyPlacement(isMobile) {
+            const target = isMobile ? viewPills : levaDock;
+            if (levaPillBtn.parentElement !== target) target.appendChild(levaPillBtn);
+          }
+          applyPlacement(mq.matches);
+          if (mq.addEventListener) mq.addEventListener('change', (ev) => applyPlacement(ev.matches));
+          else if (mq.addListener) mq.addListener((ev) => applyPlacement(ev.matches));
+        })();
+
         durationSlider.addEventListener('input', (e) => {
           inkConfig.duration = parseFloat(e.target.value);
           durationVal.textContent = `${inkConfig.duration.toFixed(2)}s`;
@@ -5626,6 +5690,24 @@
       let isWheelDriving = false;
       let wheelSnapTimer = 0;
 
+      function snapCameraToCurrentScroll() {
+        const vh = Math.max(1, window.innerHeight);
+        virtualScrollY = window.scrollY;
+        currentScrollY = window.scrollY;
+        smoothedScrollProgress = Math.max(0, Math.min(VIEW_ORDER.length - 1, window.scrollY / vh));
+        applyContinuousScrollCamera(smoothedScrollProgress);
+        camera.position.copy(targetCamPos);
+        currentLookAt.copy(targetLookAt);
+        camera.lookAt(currentLookAt);
+      }
+      snapCameraToCurrentScroll();
+      window.addEventListener('pageshow', snapCameraToCurrentScroll);
+      window.addEventListener('load', () => {
+        if (!isWheelDriving && Math.abs(window.scrollY - currentScrollY) > 4) {
+          snapCameraToCurrentScroll();
+        }
+      }, { once: true });
+
       function maxScrollTop() {
         return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       }
@@ -6176,7 +6258,29 @@
         camera.lookAt(currentLookAt);
 
         composer.render(dt);
+        if (!window.__kaicap3DReady) {
+          window.__kaicap3DReady = true;
+          window.dispatchEvent(new Event('kaicap:3d-ready'));
+        }
       }
+
+      // Hydrate embedded WebHID Driver iframe after 3D keyboard renders its first frame
+      (function hydrateDriverIframe() {
+        const drvFrame = document.getElementById('kaicapDriverIframe');
+        if (!drvFrame || !drvFrame.dataset.src) return;
+        let hydrated = false;
+        function loadDriverFrame() {
+          if (hydrated) return;
+          hydrated = true;
+          drvFrame.src = drvFrame.dataset.src;
+        }
+        if (window.__kaicap3DReady) setTimeout(loadDriverFrame, 120);
+        else window.addEventListener('kaicap:3d-ready', () => setTimeout(loadDriverFrame, 120), { once: true });
+        setTimeout(loadDriverFrame, 3000);
+        document.querySelectorAll('a[href="#kaicap-driver-section"]').forEach((a) => {
+          a.addEventListener('click', loadDriverFrame, { once: true });
+        });
+      })();
 
       /* ── Multi-Style Cartoon & Comic Bust Crowd + Varied Animations + Static Divyansh ── */
       function initFooterWalkingCrowd() {
@@ -6621,8 +6725,33 @@
         });
       }
 
-      initFooterWalkingCrowd();
       animate();
+
+      // Defer 67 footer sprite PNGs until after 3D keyboard is ready AND user scrolls near footer
+      (function deferFooterCrowd() {
+        const footerStage = document.getElementById('footerCrowdStage');
+        let started = false;
+        function startFooter() {
+          if (started) return;
+          started = true;
+          initFooterWalkingCrowd();
+        }
+        function armObserver() {
+          if ('IntersectionObserver' in window && footerStage) {
+            const footerIo = new IntersectionObserver((entries) => {
+              if (entries[0] && entries[0].isIntersecting) {
+                footerIo.disconnect();
+                startFooter();
+              }
+            }, { rootMargin: '800px 0px', threshold: 0.01 });
+            footerIo.observe(footerStage);
+          } else {
+            setTimeout(startFooter, 2500);
+          }
+        }
+        if (window.__kaicap3DReady) armObserver();
+        else window.addEventListener('kaicap:3d-ready', armObserver, { once: true });
+      })();
     })();
   </script>
 </body>

@@ -1,1 +1,74 @@
-# KaiCap
+# KaiCap — Browser RGB Keyboard Driver
+
+**Zero-install WebHID RGB keyboard controller & interactive 3D studio** built for the browser. Control per-key RGB effects, reactive typing/screen/audio modes, hardware profiles, and key matrix remapping directly over USB/WebHID without bloated desktop drivers.
+
+---
+
+## Visual Preview
+
+### Light Studio & Dark Obsidian Modes
+
+| Light Mode (Studio Desk) | Dark Mode (Obsidian + White Pop-Out) |
+| :---: | :---: |
+| ![KaiCap Light Mode Hero](./docs/screenshots/hero-light.png) | ![KaiCap Dark Mode Hero](./docs/screenshots/hero-dark.png) |
+
+### 3D Interactive Scroll Storytelling
+Explore the 61-key 3D keyboard across 6 camera angles (`Hero`, `Close-Up`, `Top`, `Cable`, `Low`, `Side`) with live RGB presets (`Prism Trail`, `Cyber Cyan`, `Neon Magenta`, `Emerald`, plus custom color picker) and interactive key presses.
+
+![KaiCap 3D Scroll Storytelling](./docs/screenshots/scroll-story.png)
+
+### Live WebHID RGB Hub (`driver.html`)
+Full built-in offline virtual preview and live WebHID hardware controller with 219+ presets, Software Sync, Hardware FX, Custom Presets, Compatibility Tweaks, and Key Matrix Remapper.
+
+![KaiCap WebHID RGB Hub](./docs/screenshots/driver-hub.png)
+
+---
+
+## Key Features
+
+- **Interactive 3D Keyboard Studio (`Three.js`):**
+  - 61-key 3D keyboard with per-key spring press physics, cursor tilt wobble, water-ripple RGB waves, and half-resolution `UnrealBloomPass` glow.
+  - WebGL liquid-ink theme transition (`Light` / `Dark`) with customizable shader controls (droplet icon in the bottom view bar).
+  - Session-smart preloader (`#pageLoader`) that plays once per browser session.
+- **Zero-Install WebHID Driver ([driver.html](./driver.html)):**
+  - Works with supported USB / 2.4GHz / WebHID keyboards directly in Chromium-based browsers (Chrome, Edge).
+  - Built-in offline virtual preview across 8 keyboard and accessory layouts.
+  - 219+ RGB patterns, live reactive modes (`Mic`, `Screen`, `Typing`, `Media`), and onboard hardware profile slots.
+- **Performance & Mobile Friendly:**
+  - Automatically pauses 3D WebGL & 2D tendril rendering when the tab is in the background (`document.hidden`) or when scrolled into the Web Driver / Footer sections.
+  - Responsive layout tuned for desktop and mobile viewports (`<= 640px`).
+
+---
+
+## Project Structure
+
+```text
+kaicap/
+├── index.html            # 3D landing experience, scroll storytelling & embedded driver hub
+├── driver.html           # Standalone WebHID RGB driver & virtual preview app
+├── dist/
+│   ├── app.bundle.css    # Driver UI styles & themes
+│   └── app.bundle.js     # WebHID driver logic & presets
+├── assets/
+│   ├── fonts/            # Self-hosted WOFF2 fonts (Bruno Ace, Panchang, Chakra Petch)
+│   └── footer/           # Lazy-loaded editorial footer sprites
+├── docs/
+│   └── screenshots/      # README preview screenshots
+├── favicon.svg
+└── vercel.json           # CSP & static deployment config
+```
+
+---
+
+## Quick Start (Local)
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Kai-0411/KaiCap.git
+   cd KaiCap
+   ```
+2. Serve with any static HTTP server (required for WebHID & local fonts):
+   ```bash
+   python -m http.server 5188
+   ```
+3. Open `http://localhost:5188/` in Chrome or Edge.
