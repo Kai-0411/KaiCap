@@ -69,6 +69,6 @@ kaicap/
    ```
 2. Serve with any static HTTP server (required for WebHID & local fonts):
    ```bash
-   python -m http.server 5188
+   python -m http.server 8000
    ```
-3. Open `http://localhost:5188/` in Chrome or Edge.
+3. Open `http://localhost:8000/` in Chrome or Edge.

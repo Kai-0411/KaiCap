@@ -185,7 +185,7 @@ export function initScreenAmbilight({
       const unsupported = err?.name === 'NotSupportedError' || /not supported/i.test(err?.message || '');
       const denied = err?.name === 'NotAllowedError';
       if (unsupported) {
-        onLog('Screen capture blocked in embedded viewer — open http://localhost:8135/ in desktop Chrome/Edge to use Screen Ambilight.');
+        onLog('Screen capture blocked in embedded viewer — open Full Screen in desktop Chrome/Edge to use Screen Ambilight.');
       } else if (denied) {
         onLog('Screen share cancelled or permission denied.');
       } else {
