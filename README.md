@@ -1,5 +1,7 @@
 # KaiCap — Browser RGB Keyboard Driver
 
+**Live Demo:** https://kaicap.vercel.app/
+
 **Zero-install WebHID RGB keyboard controller & interactive 3D studio** built for the browser. Control per-key RGB effects, reactive typing/screen/audio modes, hardware profiles, and key matrix remapping directly over USB/WebHID without bloated desktop drivers.
 
 ---
