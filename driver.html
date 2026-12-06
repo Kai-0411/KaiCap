@@ -7,6 +7,23 @@
   <title>KaiCap — Multi-Device WebHID RGB Hub</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./dist/app.bundle.css?v=2">
+  <style>
+    @media (min-width: 861px) {
+      html.is-embedded .sidebar {
+        height: calc(100vh / 0.9);
+        height: calc(100dvh / 0.9);
+      }
+      html.is-embedded .layout {
+        min-height: calc(100vh / 0.9);
+        min-height: calc(100dvh / 0.9);
+      }
+    }
+  </style>
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
 </head>
 
 <body>

@@ -6,13 +6,42 @@
   <title>KaiCap — Browser RGB Keyboard Driver</title>
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" />
   <link rel="prefetch" href="./driver.html" />
   <link rel="prefetch" href="./dist/app.bundle.css?v=2" as="style" />
   <link rel="prefetch" href="./dist/app.bundle.js?v=1" as="script" />
   <style>
+    @font-face {
+      font-family: "Bruno Ace";
+      src: url("./assets/fonts/bruno-ace.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Panchang";
+      src: url("./assets/fonts/panchang-500.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Panchang";
+      src: url("./assets/fonts/panchang-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Chakra Petch";
+      src: url("./assets/fonts/chakra-petch.woff2") format("woff2");
+      font-weight: 600 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -30,7 +59,7 @@
       -ms-overflow-style: none;
       background: #050811;
       color: #e6ecff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       touch-action: pan-y;
     }
 
@@ -58,7 +87,7 @@
       bottom: max(16px, env(safe-area-inset-bottom));
       transform: translateX(-50%);
       z-index: 10;
-      width: min(94vw, 500px);
+      width: min(95vw, 575px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -84,8 +113,8 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 14px;
       padding: 8px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
@@ -93,30 +122,40 @@
     }
 
     .presets {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr) auto;
+      position: relative;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 4px;
     }
 
+    @media (max-width: 560px) {
+      .presets {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
     .preset-btn {
+      position: relative;
+      z-index: 1;
       height: 32px;
       background: transparent;
       border: 1px solid transparent;
       color: #9ca3b4;
-      font-size: 12px;
+      font-family: inherit;
+      font-size: 10px;
       font-weight: 500;
-      padding: 0 8px;
+      padding: 0 10px;
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      transition: color 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
     }
 
     .preset-btn:hover {
@@ -124,9 +163,13 @@
       color: #e4e7ef;
     }
 
+    .preset-btn:active {
+      transform: scale(0.95);
+    }
+
     .preset-btn.active {
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 255, 255, 0.12);
+      background: transparent;
+      border-color: transparent;
       color: #f4f5f8;
     }
 
@@ -135,6 +178,11 @@
       height: 6px;
       border-radius: 50%;
       flex-shrink: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+    }
+
+    .preset-btn.active .dot {
+      transform: scale(1.22);
     }
 
     .color-picker-label {
@@ -175,8 +223,8 @@
       background: rgba(18, 20, 26, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.50);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 40;
       display: flex;
       flex-direction: column;
@@ -358,9 +406,9 @@
     }
 
     .light-theme .preset-btn.active {
-      background: #ffffff;
-      border-color: rgba(15, 20, 32, 0.08);
-      box-shadow: 0 1px 3px rgba(15, 20, 32, 0.08);
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
       color: #11131a;
     }
 
@@ -448,9 +496,12 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
       pointer-events: none;
-      width: min(92vw, 640px);
+      width: min(94vw, 860px);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
@@ -464,30 +515,43 @@
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.16em;
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: rgba(241, 245, 255, 0.92);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 4px 11px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
 
     .hero-title {
-      font-size: clamp(22px, 3.8vw, 36px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      display: inline-block;
+      font-family: "Bruno Ace", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(23px, 3.2vw, 35px);
+      font-weight: 400;
+      letter-spacing: 0.05em;
       color: #f1f5ff;
       text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
       line-height: 1.1;
-      margin-bottom: 5px;
+      transform: scaleY(1.22);
+      transform-origin: center;
+      margin-bottom: 10px;
     }
 
     .hero-sub {
-      font-size: clamp(11.5px, 1.6vw, 13.5px);
+      font-size: clamp(11px, 1.4vw, 12px);
       color: rgba(200, 214, 245, 0.72);
       letter-spacing: 0.02em;
+      line-height: 1.45;
+      white-space: nowrap;
+      margin-bottom: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .hero-sub {
+        white-space: normal;
+      }
     }
 
     .light-theme .hero-badge {
@@ -506,6 +570,7 @@
     }
 
     .view-pills {
+      position: relative;
       pointer-events: auto;
       display: inline-flex;
       flex-wrap: wrap;
@@ -517,8 +582,8 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       padding: 4px;
       border-radius: 12px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
@@ -553,16 +618,19 @@
     }
 
     .view-btn {
+      position: relative;
+      z-index: 1;
       height: 28px;
       background: transparent;
       border: 1px solid transparent;
       color: #8b92a4;
-      font-size: 11.5px;
+      font-family: inherit;
+      font-size: 10.5px;
       font-weight: 500;
-      padding: 0 12px;
+      padding: 0 11px;
       border-radius: 8px;
       cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      transition: color 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
     }
 
     .view-btn:hover {
@@ -570,9 +638,13 @@
       background: rgba(255, 255, 255, 0.05);
     }
 
+    .view-btn:active {
+      transform: scale(0.95);
+    }
+
     .view-btn.active {
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 255, 255, 0.12);
+      background: transparent;
+      border-color: transparent;
       color: #f4f5f8;
     }
 
@@ -586,10 +658,33 @@
     }
 
     .light-theme .view-btn.active {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: #11131a;
+    }
+
+    .pill-glider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 0;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.24s ease;
+    }
+
+    .light-theme .pill-glider {
       background: #ffffff;
       border-color: rgba(15, 20, 32, 0.08);
-      box-shadow: 0 1px 3px rgba(15, 20, 32, 0.08);
-      color: #11131a;
+      box-shadow: 0 2px 8px rgba(15, 20, 32, 0.10);
     }
 
     .hint {
@@ -729,34 +824,38 @@
 
     .leva-dock {
       position: fixed;
-      left: 18px;
-      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      bottom: max(144px, calc(env(safe-area-inset-bottom) + 132px));
+      transform: translateX(-50%);
       z-index: 10000;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
       gap: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      pointer-events: none;
+      font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
     .leva-dock.dock-hidden {
       opacity: 0;
-      transform: translateY(16px);
+      transform: translate(-50%, 16px);
       pointer-events: none;
     }
 
     .leva-panel {
+      order: 1;
+      pointer-events: auto;
       width: min(296px, calc(100vw - 36px));
       border-radius: 14px;
       background-color: rgba(15, 16, 20, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: #e4e7ef;
       overflow: hidden;
-      transform-origin: bottom left;
+      transform-origin: bottom center;
       transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease;
     }
 
@@ -1010,37 +1109,59 @@
     .leva-btn:active { transform: scale(0.97); }
 
     .leva-pill {
+      position: relative;
+      z-index: 1;
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 13px;
-      border-radius: 10px;
-      background-color: rgba(15, 16, 20, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      color: #e4e7ef;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      margin-left: 2px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #8b92a4;
       font-family: inherit;
-      font-size: 11.5px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.25s ease, color 0.25s ease;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
 
     .light-theme .leva-pill {
-      background-color: rgba(250, 251, 253, 0.82);
-      border-color: rgba(15, 20, 32, 0.09);
-      color: #161922;
-      box-shadow: 0 6px 20px rgba(15, 24, 42, 0.10);
+      background: transparent;
+      border-color: transparent;
+      color: #5b6272;
+      box-shadow: none;
     }
 
     .leva-pill:hover {
-      border-color: rgba(255, 255, 255, 0.24);
-      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f4f5f8;
     }
 
     .light-theme .leva-pill:hover {
-      border-color: rgba(15, 20, 32, 0.22);
+      background: rgba(15, 20, 32, 0.06);
+      border-color: rgba(15, 20, 32, 0.12);
+      color: #161922;
+    }
+
+    .leva-pill[aria-expanded="true"] {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .light-theme .leva-pill[aria-expanded="true"] {
+      background: #ffffff;
+      border-color: rgba(15, 20, 32, 0.12);
+      color: #11131a;
+      box-shadow: 0 2px 6px rgba(15, 20, 32, 0.10);
+    }
+
+    .leva-pill:active {
+      transform: scale(0.92);
     }
 
     .leva-pill svg {
@@ -1064,6 +1185,7 @@
         order: 2;
       }
       .leva-pill {
+      pointer-events: auto;
         order: 1;
       }
     }
@@ -1096,13 +1218,20 @@
     .scroll-page.page-left {
       align-items: flex-start;
       justify-content: flex-start;
-      padding-top: clamp(36px, 8vh, 84px);
+      padding-top: clamp(20px, 3.5vh, 40px);
+    }
+
+    .scroll-page.page-top {
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: clamp(18px, 3vh, 34px);
+      text-align: center;
     }
 
     .scroll-page.page-right {
       align-items: flex-end;
       justify-content: flex-start;
-      padding-top: clamp(72px, 10vh, 96px);
+      padding-top: clamp(20px, 3.5vh, 40px);
       padding-right: clamp(24px, 5vw, 76px);
       text-align: right;
     }
@@ -1110,13 +1239,18 @@
     .page-card {
       position: relative;
       z-index: 2;
-      max-width: 400px;
+      max-width: 560px;
       background: transparent;
       border: none;
       border-radius: 0;
       padding: 0;
       box-shadow: none;
       pointer-events: auto;
+      will-change: transform, opacity;
+    }
+
+    .scroll-page.page-top .page-card {
+      max-width: 680px;
     }
 
     .light-theme .page-card {
@@ -1125,92 +1259,181 @@
       box-shadow: none;
     }
 
+    /* Soft RGB / luminous backlighting behind scroll text (zero box edges, compositor-safe) */
+    .scroll-page .page-card::before {
+      content: "";
+      position: absolute;
+      inset: -40px -58px;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(58% 58% at 38% 42%, rgba(56, 189, 248, 0.30) 0%, rgba(56, 189, 248, 0.10) 45%, transparent 74%),
+        radial-gradient(52% 54% at 68% 58%, rgba(139, 92, 246, 0.24) 0%, rgba(236, 72, 153, 0.08) 48%, transparent 76%);
+    }
+
+    .light-theme .scroll-page .page-card::before {
+      inset: -36px -54px;
+      background:
+        radial-gradient(62% 62% at 48% 48%, rgba(255, 255, 255, 0.78) 0%, rgba(219, 234, 254, 0.42) 45%, transparent 75%);
+    }
+
+    .scroll-page .page-kicker {
+      font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45), 0 2px 10px rgba(0, 0, 0, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .light-theme .scroll-page .page-kicker {
+      color: #881337;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.78);
+    }
+
     .page-kicker {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
+      font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #7dd3fc;
-      text-shadow: 0 2px 12px rgba(5, 8, 17, 0.78);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .light-theme .page-kicker {
       color: #2563eb;
-      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+    }
+
+    .scroll-page .page-heading {
+      font-family: "Bruno Ace", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(24px, 2.8vw, 34px);
+      font-weight: 700;
+      -webkit-text-stroke: 0.7px currentColor;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.58), 0 0 38px rgba(139, 92, 246, 0.36), 0 4px 16px rgba(0, 0, 0, 0.55);
+      margin-bottom: 9px;
+    }
+
+    .light-theme .scroll-page .page-heading {
+      color: #050811;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.94), 0 0 34px rgba(56, 189, 248, 0.38);
     }
 
     .page-heading {
-      font-size: clamp(20px, 2.6vw, 26px);
-      font-weight: 600;
-      letter-spacing: -0.02em;
+      font-family: "Bruno Ace", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(20px, 2.3vw, 25px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
       line-height: 1.18;
       color: #f4f5f8;
-      text-shadow: 0 2px 16px rgba(5, 8, 17, 0.72);
       margin-bottom: 8px;
     }
 
     .light-theme .page-heading {
       color: #11131a;
-      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.88);
+    }
+
+    .scroll-page .page-copy {
+      font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.54;
+      color: rgba(244, 247, 255, 0.96);
+      text-shadow: 0 0 14px rgba(147, 197, 253, 0.32), 0 2px 10px rgba(0, 0, 0, 0.5);
+      margin-bottom: 12px;
+    }
+
+    .light-theme .scroll-page .page-copy {
+      color: #050811;
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.82), 0 0 24px rgba(191, 219, 254, 0.38);
     }
 
     .page-copy {
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 14.5px;
+      font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11.5px;
       font-weight: 500;
-      line-height: 1.56;
-      color: #d6deef;
-      text-shadow: 0 2px 14px rgba(5, 8, 17, 0.82);
+      line-height: 1.64;
+      color: rgba(226, 232, 240, 0.84);
       margin-bottom: 16px;
     }
 
     .light-theme .page-copy {
-      color: #1e293b;
-      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.92);
+      color: rgba(15, 23, 42, 0.84);
     }
 
     .page-specs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 10px 26px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
       text-align: left;
     }
 
+    .scroll-page.page-top .page-specs {
+      justify-content: center;
+    }
+
+    .scroll-page.page-right .page-specs {
+      justify-content: flex-end;
+    }
+
+    .page-specs > div {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .scroll-page.page-top .page-specs > div {
+      align-items: center;
+      text-align: center;
+    }
+
+    .scroll-page.page-right .page-specs > div {
+      align-items: flex-end;
+      text-align: right;
+    }
+
     .light-theme .page-specs {
-      border-top-color: rgba(15, 20, 32, 0.14);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.68);
     }
 
     .spec-val {
-      font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Chakra Petch", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-weight: 700;
+      letter-spacing: 0.03em;
       font-variant-numeric: tabular-nums;
       color: #ffffff;
-      text-shadow: 0 2px 12px rgba(5, 8, 17, 0.8);
+      text-shadow: 0 0 14px rgba(147, 197, 253, 0.42), 0 2px 10px rgba(0, 0, 0, 0.45);
     }
 
     .light-theme .spec-val {
-      color: #0b101b;
-      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+      color: #fde047;
+      -webkit-text-stroke: 0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.94), 0 4px 16px rgba(0, 0, 0, 0.78);
     }
 
     .spec-lbl {
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 11px;
+      font-family: "Chakra Petch", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
       font-weight: 600;
-      color: #b4bfd4;
-      text-shadow: 0 2px 10px rgba(5, 8, 17, 0.8);
-      margin-top: 2px;
+      letter-spacing: 0.03em;
+      color: rgba(235, 240, 250, 0.94);
+      text-shadow: 0 0 10px rgba(147, 197, 253, 0.25), 0 2px 8px rgba(0, 0, 0, 0.4);
     }
 
     .light-theme .spec-lbl {
-      color: #334155;
-      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+      color: #fef08a;
+      -webkit-text-stroke: 0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92), 0 3px 12px rgba(0, 0, 0, 0.72);
     }
 
     .page-actions {
@@ -1225,43 +1448,156 @@
     }
 
     .page-cta {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      height: 32px;
-      padding: 0 14px;
+      height: 31px;
+      padding: 0 13px;
       border-radius: 8px;
-      font-size: 12px;
+      font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10px;
       font-weight: 500;
+      letter-spacing: 0.03em;
       text-decoration: none;
       cursor: pointer;
       pointer-events: auto;
-      border: 1px solid transparent;
-      background: #f4f5f8;
-      color: #11131a;
-      transition: transform 0.18s ease, opacity 0.18s ease;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: radial-gradient(ellipse at 30% 22%, #ffffff 0%, #e8eefb 55%, #c7d4ee 100%);
+      color: #0b101b;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.22),
+        0 8px 22px rgba(0, 0, 0, 0.48),
+        0 0 14px rgba(147, 197, 253, 0.24);
+      transform: scaleY(1.08);
+      transform-origin: center;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.62s ease, background 0.5s ease, border-color 0.5s ease;
+    }
+
+    /* Wet 3D glossy top dome highlight matching .top-theme-toggle */
+    .page-cta::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 8%;
+      width: 68%;
+      height: 42%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    .page-cta::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 55%;
+      background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transform: translateX(-160%) skewX(-20deg);
+      pointer-events: none;
+      transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .page-cta:hover {
-      transform: translateY(-1px);
-      opacity: 0.92;
+      transform: scale(1.03) scaleY(1.08);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.98),
+        inset 0 -3px 7px rgba(15, 23, 42, 0.28),
+        0 12px 28px rgba(0, 0, 0, 0.52),
+        0 0 20px rgba(147, 197, 253, 0.4);
+    }
+
+    .page-cta:hover::after {
+      transform: translateX(280%) skewX(-20deg);
+    }
+
+    .page-cta:active {
+      transform: scale(0.96) scaleY(1.08);
+      box-shadow:
+        inset 0 2px 5px rgba(15, 23, 42, 0.28),
+        0 2px 8px rgba(0, 0, 0, 0.4);
+      transition-duration: 0.24s;
     }
 
     .light-theme .page-cta {
-      background: #161922;
-      color: #f4f5f8;
+      border-color: rgba(255, 255, 255, 0.14);
+      background: radial-gradient(ellipse at 33% 26%, #343846 0%, #11131a 34%, #050508 72%, #000000 100%);
+      color: #f4f6ff;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 7px rgba(115, 140, 215, 0.22),
+        0 10px 24px rgba(0, 0, 0, 0.42),
+        0 2px 6px rgba(0, 0, 0, 0.30);
+    }
+
+    .light-theme .page-cta::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .light-theme .page-cta:hover {
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.52),
+        inset 0 -3px 7px rgba(115, 140, 215, 0.34),
+        0 14px 28px rgba(0, 0, 0, 0.48),
+        0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .light-theme .page-cta:active {
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.22),
+        0 3px 10px rgba(0, 0, 0, 0.35);
     }
 
     .page-cta-secondary {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.12);
-      color: #e4e7ef;
+      background: radial-gradient(ellipse at 32% 20%, rgba(45, 60, 94, 0.92) 0%, rgba(15, 23, 42, 0.88) 65%, rgba(9, 14, 28, 0.94) 100%);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.28),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.45),
+        0 6px 18px rgba(0, 0, 0, 0.38);
+    }
+
+    .page-cta-secondary::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .page-cta-secondary:hover {
+      background: radial-gradient(ellipse at 32% 20%, rgba(56, 76, 118, 0.96) 0%, rgba(24, 36, 62, 0.92) 65%, rgba(12, 18, 36, 0.96) 100%);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.36),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.5),
+        0 10px 24px rgba(0, 0, 0, 0.48);
     }
 
     .light-theme .page-cta-secondary {
-      background: rgba(15, 20, 32, 0.06);
-      border-color: rgba(15, 20, 32, 0.12);
-      color: #161922;
+      background: radial-gradient(ellipse at 32% 20%, #ffffff 0%, #f1f4fa 65%, #dfe6f2 100%);
+      border-color: rgba(11, 16, 27, 0.22);
+      color: #0b101b;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 5px rgba(15, 23, 42, 0.14),
+        0 6px 18px rgba(11, 16, 27, 0.18);
+    }
+
+    .light-theme .page-cta-secondary::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .light-theme .page-cta-secondary::after {
+      background: linear-gradient(110deg, transparent, rgba(11, 16, 27, 0.12), transparent);
+    }
+
+    .light-theme .page-cta-secondary:hover {
+      background: radial-gradient(ellipse at 32% 20%, #ffffff 0%, #f7f9fc 65%, #e5ebf5 100%);
+      border-color: rgba(11, 16, 27, 0.38);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.98),
+        inset 0 -2px 6px rgba(15, 23, 42, 0.18),
+        0 10px 22px rgba(11, 16, 27, 0.24);
     }
 
     .hero-scroll-btn {
@@ -1353,6 +1689,49 @@
       .page-card { max-width: 100%; padding: 0; }
       .scroll-page.page-right { align-items: flex-start; text-align: left; }
       .scroll-page.page-right .page-actions { justify-content: flex-start; }
+      .page-actions { gap: 10px; }
+      .driver-showcase-head { padding-right: 0; }
+      .scroll-page.page-hero {
+        padding-top: max(76px, calc(env(safe-area-inset-top) + 66px)) !important;
+      }
+      .hero-badge {
+        font-size: 7px;
+        letter-spacing: 0.06em;
+        padding: 3px 9px;
+        white-space: nowrap;
+        max-width: 92vw;
+        margin-bottom: 8px;
+      }
+      .top-theme-toggle {
+        top: max(8px, env(safe-area-inset-top));
+        right: 6px;
+        width: 38px;
+        height: 38px;
+      }
+      .top-theme-toggle::before {
+        top: 4px;
+        left: 7px;
+        width: 17px;
+        height: 8px;
+      }
+      .leva-dock {
+        bottom: max(168px, calc(env(safe-area-inset-bottom) + 160px));
+      }
+      .leva-pill {
+        width: 25px;
+        height: 25px;
+        padding: 0;
+      }
+      .dock-wrap {
+        width: min(96vw, 440px);
+        bottom: max(10px, env(safe-area-inset-bottom));
+        gap: 6px;
+      }
+      .dock { padding: 6px; gap: 6px; }
+      .view-btn { height: 25px; padding: 0 8px; font-size: 9.5px; }
+      .presets { flex-wrap: wrap; justify-content: center; gap: 3px; }
+      .preset-btn { height: 27px; padding: 0 7px; font-size: 9px; gap: 5px; }
+      .hint { font-size: 9.5px; }
     }
 
     /* ── Dedicated Web Driver Window Section (After Page 6, Before Footer) ── */
@@ -1411,16 +1790,28 @@
 
     .driver-window-frame {
       width: 100%;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #14161c;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      padding: 7px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: linear-gradient(145deg, #353b4d 0%, #191d28 50%, #0a0c12 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.48),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.16),
+        0 8px 22px rgba(255, 255, 255, 0.14),
+        0 24px 56px -6px rgba(255, 255, 255, 0.18),
+        0 48px 110px -12px rgba(255, 255, 255, 0.14);
     }
 
     .light-theme .driver-window-frame {
-      background: #f5f2ec;
-      border-color: rgba(15, 20, 32, 0.12);
-      box-shadow: 0 20px 50px rgba(15, 24, 42, 0.16);
+      background: linear-gradient(145deg, #ffffff 0%, #eaedf4 50%, #d4dce8 100%);
+      border-color: rgba(15, 23, 42, 0.28);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.98),
+        inset 0 -4px 8px rgba(15, 23, 42, 0.18),
+        0 8px 18px rgba(11, 16, 27, 0.22),
+        0 28px 56px -6px rgba(11, 16, 27, 0.34),
+        0 58px 116px -12px rgba(11, 16, 27, 0.42);
     }
 
     .driver-box-bar {
@@ -1464,9 +1855,10 @@
       height: calc(100dvh - 108px);
       min-height: 520px;
       max-height: 860px;
-      border: none;
-      border-radius: 13px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 12px;
       background: #f5f2ec;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14);
     }
 
     .driver-fallback-ui {
@@ -1605,9 +1997,10 @@
     }
 
     .footer-brand-title {
+      font-family: "Bruno Ace", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-weight: 400;
+      letter-spacing: 0.03em;
       color: #ffffff;
       margin: 0 0 4px;
     }
@@ -1672,9 +2065,10 @@
     }
 
     .footer-signoff-text {
-      font-size: clamp(20px, 2.5vw, 28px);
-      font-weight: 700;
-      letter-spacing: -0.025em;
+      font-family: "Bruno Ace", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(18px, 2.2vw, 25px);
+      font-weight: 400;
+      letter-spacing: 0.02em;
       color: #ffffff;
       margin: 0;
     }
@@ -1684,7 +2078,7 @@
       border: none;
       padding: 4px 0;
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 500;
       color: #c5c9d4;
       cursor: pointer;
@@ -1927,9 +2321,137 @@
       z-index: 24;
       pointer-events: none;
     }
+
+    /* ── Preloader: All-Black Square Dot -> Shake -> Shift Right & Emit "KaiCap." ── */
+    #pageLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #pageLoader.loader-done {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .loader-stage {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+    }
+
+    .loader-word-wrap {
+      display: inline-block;
+      overflow: hidden;
+      max-width: 0;
+      opacity: 0;
+      vertical-align: bottom;
+      animation: loaderWordReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
+    }
+
+    .loader-word {
+      display: inline-block;
+      font-family: "Bruno Ace", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(28px, 6vw, 48px);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      white-space: nowrap;
+      padding-right: 6px;
+      transform: translateX(26px);
+      filter: blur(4px);
+      animation: loaderWordSlide 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
+    }
+
+    .loader-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+      flex-shrink: 0;
+      transform: scale(0.2);
+      opacity: 0;
+      animation:
+        loaderDotIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards,
+        loaderDotShake 0.48s ease-in-out 0.42s forwards,
+        loaderDotSettle 0.38s cubic-bezier(0.22, 1, 0.36, 1) 1.65s forwards;
+    }
+
+    @keyframes loaderDotIn {
+      0%   { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes loaderDotShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      15% { transform: translate(-4px, 2px) rotate(-9deg) scale(1.08); }
+      30% { transform: translate(4px, -2px) rotate(9deg) scale(1.06); }
+      45% { transform: translate(-3px, -2px) rotate(-7deg) scale(1.1); }
+      60% { transform: translate(3px, 2px) rotate(7deg) scale(1.05); }
+      75% { transform: translate(-2px, 1px) rotate(-4deg) scale(1.02); }
+    }
+
+    @keyframes loaderDotSettle {
+      0%   { width: 11px; height: 11px; box-shadow: 0 0 18px rgba(255, 255, 255, 0.55); }
+      100% { width: 8px; height: 8px; box-shadow: 0 0 10px rgba(255, 255, 255, 0.35); }
+    }
+
+    @keyframes loaderWordReveal {
+      0%   { max-width: 0; opacity: 0; }
+      20%  { opacity: 1; }
+      100% { max-width: 320px; opacity: 1; }
+    }
+
+    @keyframes loaderWordSlide {
+      0%   { transform: translateX(26px); filter: blur(4px); }
+      100% { transform: translateX(0); filter: blur(0); }
+    }
   </style>
 </head>
 <body class="light-theme">
+  <!-- Preloader -->
+  <div id="pageLoader" aria-hidden="true">
+    <div class="loader-stage">
+      <span class="loader-word-wrap"><span class="loader-word">KaiCap</span></span><span class="loader-dot"></span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const loader = document.getElementById('pageLoader');
+      if (!loader) return;
+      try {
+        if (sessionStorage.getItem('kaicap_loader_seen') === '1') {
+          loader.remove();
+          return;
+        }
+        sessionStorage.setItem('kaicap_loader_seen', '1');
+      } catch (e) {}
+      const start = performance.now();
+      let dismissed = false;
+      function dismissLoader() {
+        if (dismissed) return;
+        dismissed = true;
+        const wait = Math.max(0, 2350 - (performance.now() - start));
+        setTimeout(() => {
+          loader.classList.add('loader-done');
+          setTimeout(() => loader.remove(), 600);
+        }, wait);
+      }
+      if (document.readyState === 'complete') dismissLoader();
+      else window.addEventListener('load', dismissLoader, { once: true });
+      setTimeout(dismissLoader, 4200);
+    })();
+  </script>
   <!-- Corner hover glow overlay – Light Mode only -->
   <div id="corner-glow-overlay">
     <div class="cg tl" id="cg-tl"></div>
@@ -1961,7 +2483,7 @@
         <div class="hero-badge">KAICAP WEB DRIVER • ZERO-INSTALL WEBHID</div>
         <h1 class="hero-title">KaiCap RGB Studio</h1>
         <p class="hero-sub">Control per-key RGB, reactive effects &amp; profiles directly from your browser</p>
-        <div class="page-actions" style="justify-content:center; margin-top:14px;">
+        <div class="page-actions" style="justify-content:center; margin-top:12px; gap:10px;">
           <a href="#kaicap-driver-section" class="page-cta">Launch Web Driver →</a>
           <button type="button" class="page-cta page-cta-secondary" data-goto-page="1">Explore Features ↓</button>
         </div>
@@ -1971,27 +2493,27 @@
     <!-- Page 2: Zero-Install WebHID -->
     <section class="scroll-page page-left" data-view="closeup" data-page="1">
       <div class="page-card">
-        <div class="page-kicker">02 / 06 · Zero-Install WebHID</div>
-        <h2 class="page-heading">Connect Straight From Browser</h2>
-        <p class="page-copy">No bloated .exe installers or background daemons. Plug in your RGB keyboard and pair instantly via native WebHID.</p>
+        <div class="page-kicker">02 / 06 · WEBHID</div>
+        <h2 class="page-heading">Zero-Install Pair.</h2>
+        <p class="page-copy">Plug in via USB and control RGB straight from your browser.</p>
         <div class="page-specs">
-          <div><div class="spec-val">0 MB</div><div class="spec-lbl">Install Size</div></div>
-          <div><div class="spec-val">WebHID</div><div class="spec-lbl">Native API</div></div>
-          <div><div class="spec-val">&lt; 1 ms</div><div class="spec-lbl">Pair Latency</div></div>
+          <div><div class="spec-val">0 MB</div><div class="spec-lbl">Install</div></div>
+          <div><div class="spec-val">WebHID</div><div class="spec-lbl">Native</div></div>
+          <div><div class="spec-val">&lt; 1 ms</div><div class="spec-lbl">Sync</div></div>
         </div>
       </div>
     </section>
 
     <!-- Page 3: Live Per-Key RGB Matrix -->
-    <section class="scroll-page page-left" data-view="top" data-page="2">
+    <section class="scroll-page page-top" data-view="top" data-page="2">
       <div class="page-card">
-        <div class="page-kicker">03 / 06 · Live Per-Key Matrix</div>
-        <h2 class="page-heading">Real-Time Color &amp; Effects</h2>
-        <p class="page-copy">Test Prism Trail, Cyber Cyan, Neon Magenta, or any custom hex color in the dock below — every keystroke and ripple syncs live.</p>
+        <div class="page-kicker">03 / 06 · PER-KEY RGB</div>
+        <h2 class="page-heading">Live Color Matrix.</h2>
+        <p class="page-copy">Test Prism, Cyan, or custom hex ripples with instant 3D preview.</p>
         <div class="page-specs">
-          <div><div class="spec-val">16.8M</div><div class="spec-lbl">Hex Colors</div></div>
-          <div><div class="spec-val">Per-Key</div><div class="spec-lbl">LED Matrix</div></div>
-          <div><div class="spec-val">Live</div><div class="spec-lbl">3D Preview</div></div>
+          <div><div class="spec-val">16.8M</div><div class="spec-lbl">Colors</div></div>
+          <div><div class="spec-val">Per-Key</div><div class="spec-lbl">Matrix</div></div>
+          <div><div class="spec-val">Live</div><div class="spec-lbl">Preview</div></div>
         </div>
       </div>
     </section>
@@ -1999,13 +2521,13 @@
     <!-- Page 4: Instant USB-C HID Sync -->
     <section class="scroll-page page-right" data-view="cable" data-page="3">
       <div class="page-card">
-        <div class="page-kicker">04 / 06 · Direct USB Stream</div>
-        <h2 class="page-heading">1000Hz Hardware Sync</h2>
-        <p class="page-copy">KaiCap streams compact HID lighting frames directly over your USB-C cable with zero background CPU overhead.</p>
+        <div class="page-kicker">04 / 06 · USB-C STREAM</div>
+        <h2 class="page-heading">1000Hz Direct Sync.</h2>
+        <p class="page-copy">Streams compact HID frames over USB-C with zero idle CPU load.</p>
         <div class="page-specs">
-          <div><div class="spec-val">1000 Hz</div><div class="spec-lbl">Packet Sync</div></div>
+          <div><div class="spec-val">1000 Hz</div><div class="spec-lbl">Rate</div></div>
           <div><div class="spec-val">0%</div><div class="spec-lbl">Idle CPU</div></div>
-          <div><div class="spec-val">USB-C</div><div class="spec-lbl">Plug &amp; Play</div></div>
+          <div><div class="spec-val">USB-C</div><div class="spec-lbl">Direct</div></div>
         </div>
       </div>
     </section>
@@ -2013,13 +2535,13 @@
     <!-- Page 5: Onboard Profiles -->
     <section class="scroll-page page-left" data-view="low" data-page="4">
       <div class="page-card">
-        <div class="page-kicker">05 / 06 · Onboard Memory</div>
-        <h2 class="page-heading">Save Profiles to Hardware</h2>
-        <p class="page-copy">Write your favorite RGB layers, underglow, and brightness curves directly into keyboard memory — works on any PC.</p>
+        <div class="page-kicker">05 / 06 · ONBOARD MEMORY</div>
+        <h2 class="page-heading">Hardware Profiles.</h2>
+        <p class="page-copy">Save RGB layers and brightness curves straight to keyboard flash.</p>
         <div class="page-specs">
-          <div><div class="spec-val">4 Slots</div><div class="spec-lbl">Onboard Save</div></div>
-          <div><div class="spec-val">Cross-OS</div><div class="spec-lbl">Win / Mac / Linux</div></div>
-          <div><div class="spec-val">Instant</div><div class="spec-lbl">Layer Switch</div></div>
+          <div><div class="spec-val">4 Slots</div><div class="spec-lbl">Memory</div></div>
+          <div><div class="spec-val">Cross-OS</div><div class="spec-lbl">Support</div></div>
+          <div><div class="spec-val">Instant</div><div class="spec-lbl">Switch</div></div>
         </div>
       </div>
     </section>
@@ -2027,13 +2549,13 @@
     <!-- Page 6: Side Profile -->
     <section class="scroll-page page-right" data-view="side" data-page="5">
       <div class="page-card">
-        <div class="page-kicker">06 / 06 · Ready to Customize</div>
-        <h2 class="page-heading">Full Per-Key Control</h2>
-        <p class="page-copy">Pair your RGB keyboard in one click and customize per-key colors, brightness, and reactive effects directly in Chrome or Edge.</p>
+        <div class="page-kicker">06 / 06 · LAUNCH STUDIO</div>
+        <h2 class="page-heading">Full Key Control.</h2>
+        <p class="page-copy">One-click WebHID pairing in Chrome or Edge. No account needed.</p>
         <div class="page-specs">
-          <div><div class="spec-val">WebHID</div><div class="spec-lbl">Chrome / Edge</div></div>
-          <div><div class="spec-val">Free</div><div class="spec-lbl">No Account</div></div>
-          <div><div class="spec-val">Live</div><div class="spec-lbl">Direct Sync</div></div>
+          <div><div class="spec-val">WebHID</div><div class="spec-lbl">Browser</div></div>
+          <div><div class="spec-val">Free</div><div class="spec-lbl">Always</div></div>
+          <div><div class="spec-val">Live</div><div class="spec-lbl">Sync</div></div>
         </div>
         <div class="page-actions">
           <a href="#kaicap-driver-section" class="page-cta">Open Driver Box ↓</a>
@@ -2060,8 +2582,8 @@
           <iframe
             id="kaicapDriverIframe"
             class="driver-iframe"
-            data-src="./driver.html"
-            src="./driver.html"
+            data-src="./driver.html?v=2"
+            src="./driver.html?v=2"
             loading="eager"
             allow="hid"
             title="KaiCap WebHID RGB Driver"
@@ -2157,7 +2679,6 @@
           <span class="leva-dot" aria-hidden="true"></span>
           <span>Ink Shader</span>
         </span>
-        <span class="leva-badge" id="engineBadge">WebGL1</span>
       </div>
 
       <div class="leva-body">
@@ -2212,23 +2733,22 @@
         </div>
       </div>
     </div>
-
-    <button type="button" class="leva-pill" id="levaPillBtn" aria-expanded="false" aria-controls="levaPanel">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-      </svg>
-      <span>Ink Controls</span>
-    </button>
   </aside>
 
   <div class="dock-wrap">
     <div class="view-pills">
+      <span class="pill-glider" aria-hidden="true"></span>
       <button class="view-btn active" data-view="hero">Hero</button>
       <button class="view-btn" data-view="closeup">Close-Up</button>
       <button class="view-btn" data-view="top">Top</button>
       <button class="view-btn" data-view="cable">Cable</button>
       <button class="view-btn" data-view="low">Low</button>
       <button class="view-btn" data-view="side">Side</button>
+      <button type="button" class="leva-pill" id="levaPillBtn" aria-expanded="false" aria-controls="levaPanel" title="Ink Controls" aria-label="Ink Controls">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+        </svg>
+      </button>
     </div>
     <div class="dock" style="position:relative;">
       <div class="color-popover" id="colorPopover" hidden>
@@ -2248,6 +2768,7 @@
         </div>
       </div>
       <div class="presets">
+        <span class="pill-glider" aria-hidden="true"></span>
         <button class="preset-btn active" data-mode="prism">
           <span class="dot" style="background:#57b8ff;"></span>Prism Trail
         </button>
@@ -2368,12 +2889,12 @@
       const _isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
       const isHighTier = !_isMobile && _cores >= 8 && _mem >= 8;
       const KEYCAP_TEX_SCALE = isHighTier ? 0.75 : 0.45;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isHighTier ? 1.5 : 1.25));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isHighTier ? 1.15 : 1.0));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.04;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       container.appendChild(renderer.domElement);
 
       function createDarkStudioEnv() {
@@ -2496,7 +3017,7 @@
       composer.addPass(fgPass);
 
       const bloomPass = new THREE.UnrealBloomPass(
-        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        new THREE.Vector2(Math.max(1, Math.floor(window.innerWidth * 0.5)), Math.max(1, Math.floor(window.innerHeight * 0.5))),
         0.28,
         0.38,
         0.82
@@ -3183,7 +3704,6 @@
         const levaDock = document.getElementById('levaDock');
         const levaPanel = document.getElementById('levaPanel');
         const levaPillBtn = document.getElementById('levaPillBtn');
-        const engineBadge = document.getElementById('engineBadge');
         const durationSlider = document.getElementById('durationSlider');
         const durationVal = document.getElementById('durationVal');
         const warpSlider = document.getElementById('warpSlider');
@@ -3468,7 +3988,6 @@
         useWebGL = initMaskGL();
         if (!useWebGL) {
           fallbackCtx = maskCanvas.getContext('2d');
-          engineBadge.textContent = '2D Fallback';
         }
 
         function easeFluidInk(t) {
@@ -4715,6 +5234,15 @@
 
         let tendrilCanvasDirty = false;
         function tickSymbiote(now) {
+          requestAnimationFrame(tickSymbiote);
+          if (document.hidden || window.scrollY > (VIEW_ORDER.length - 0.25) * Math.max(1, window.innerHeight)) {
+            if (tendrilCanvasDirty) {
+              ctx.clearRect(0, 0, width, height);
+              tendrilCanvasDirty = false;
+            }
+            lastT = now;
+            return;
+          }
           const dt = Math.min((now - lastT) * 0.001, 0.05);
           lastT = now;
           const elapsed = (now - startT) * 0.001;
@@ -4749,8 +5277,6 @@
             ctx.clearRect(0, 0, width, height);
             tendrilCanvasDirty = false;
           }
-
-          requestAnimationFrame(tickSymbiote);
         }
 
         requestAnimationFrame(tickSymbiote);
@@ -5216,6 +5742,39 @@
         });
       });
 
+      function syncPillGlider(container) {
+        if (!container) return;
+        const glider = container.querySelector('.pill-glider');
+        const active = container.querySelector('.view-btn.active, .preset-btn.active');
+        if (!glider) return;
+        if (!active) {
+          glider.style.opacity = '0';
+          return;
+        }
+        glider.style.opacity = '1';
+        glider.style.width = `${active.offsetWidth}px`;
+        glider.style.height = `${active.offsetHeight}px`;
+        glider.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+      }
+
+      ['.view-pills', '.presets'].forEach((sel) => {
+        const container = document.querySelector(sel);
+        if (!container) return;
+        syncPillGlider(container);
+        requestAnimationFrame(() => syncPillGlider(container));
+        new MutationObserver(() => syncPillGlider(container)).observe(container, {
+          attributes: true,
+          subtree: true,
+          attributeFilter: ['class'],
+        });
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => syncPillGlider(container)).observe(container);
+        }
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => syncPillGlider(container));
+        }
+      });
+
       railDots.forEach((dot) => {
         dot.addEventListener('click', () => {
           const idx = parseInt(dot.dataset.page, 10);
@@ -5261,10 +5820,25 @@
       // Preload driver iframe shortly after initial 3D paint so assets are ready before scrolling down
       setTimeout(ensureKaicapIframeLoaded, 350);
 
+      const scrollPageCards = Array.from(document.querySelectorAll('.scroll-page'))
+        .map((sec) => ({ pIdx: parseInt(sec.dataset.page || '0', 10), card: sec.querySelector('.page-card') }))
+        .filter((item) => item.card);
+
       function onPageScroll() {
         const vh = Math.max(1, window.innerHeight);
         const idx = Math.max(0, Math.min(VIEW_ORDER.length - 1, Math.round(window.scrollY / vh)));
         setActivePageUI(idx);
+
+        // Apple/Sony-style scroll-linked opacity + smooth vertical glide on Pages 2-6
+        for (let i = 0; i < scrollPageCards.length; i++) {
+          const item = scrollPageCards[i];
+          const rel = (window.scrollY - item.pIdx * vh) / vh;
+          const dist = Math.abs(rel);
+          const alpha = dist >= 0.72 ? 0 : (dist <= 0.34 ? 1 : Math.pow(1 - (dist - 0.34) / 0.38, 0.5));
+          item.card.style.opacity = alpha.toFixed(3);
+          item.card.style.transform = 'translate3d(0, ' + (-rel * 34).toFixed(1) + 'px, 0)';
+          item.card.style.pointerEvents = alpha > 0.16 ? 'auto' : 'none';
+        }
 
         // Lazy-load the Kaicap iframe only once user scrolls near Page 5/6
         if (!kaicapIframeLoaded && window.scrollY > vh * 3.8) {
@@ -5332,9 +5906,13 @@
       }
 
       let hoveredMesh = null;
+      let lastRaycastMs = 0;
       const targetHoverPos = new THREE.Vector3(0, 1.4, 0);
 
       function updatePointer(clientX, clientY, triggerRipple) {
+        const nowMs = performance.now();
+        if (!triggerRipple && nowMs - lastRaycastMs < 24) return;
+        lastRaycastMs = nowMs;
         const rect = renderer.domElement.getBoundingClientRect();
         pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
