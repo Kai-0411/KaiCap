@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaiCap — Supported Keyboards, Mice &amp; WebHID Setup Guide</title>
+  <meta name="description" content="Complete WebHID setup guide and supported device list for KaiCap: Lenovo LOQ &amp; Legion, MK1300 V2, QMK/VIA, Razer, Logitech HID++, Corsair, Wooting, HyperX, ASUS Aura, SteelSeries, Roccat, Redragon, Sinowealth, and EVision." />
+  <meta name="keywords" content="KaiCap guide, supported keyboards WebHID, Lenovo LOQ RGB Linux browser, MK1300 V2 WebHID, QMK VIA RGB, unlisted keyboard RGB WebHID" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kaicap.vercel.app/guide.html" />
+  <meta property="og:site_name" content="KaiCap" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://kaicap.vercel.app/guide.html" />
+  <meta property="og:title" content="KaiCap — Supported Devices &amp; WebHID Setup Guide" />
+  <meta property="og:description" content="Connect supported USB &amp; 2.4GHz keyboards/mice or auto-configure unlisted RGB hardware directly in Chrome or Edge." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "KaiCap Supported Devices & WebHID Setup Guide",
+    "url": "https://kaicap.vercel.app/guide.html",
+    "publisher": { "@type": "Organization", "name": "KaiCap" }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --card: #fdfbf7;
+      --raised: #efe9df;
+      --text: #1f1b16;
+      --muted: #5c5347;
+      --dim: #8a7f70;
+      --line: rgba(31, 27, 22, 0.12);
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 32px;
+    }
+    .brand { font-size: 20px; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav a {
+      text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid transparent;
+    }
+    .nav a:hover { color: var(--text); background: var(--raised); }
+    .nav a.active { color: var(--accent); background: var(--accent-soft); border-color: rgba(234, 88, 12, 0.25); }
+    .nav a.cta { background: var(--accent); color: #fff; }
+    .nav a.cta:hover { filter: brightness(1.06); }
+    h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.03em; }
+    .lead { font-size: 16.5px; color: var(--muted); margin: 0 0 28px; max-width: 72ch; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 22px 24px; margin-bottom: 20px;
+    }
+    h2 { font-size: 20px; margin: 0 0 12px; letter-spacing: -0.015em; }
+    ol, ul { margin: 0; padding-left: 20px; color: var(--muted); }
+    li { margin-bottom: 8px; }
+    strong { color: var(--text); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9em;
+      background: var(--raised); padding: 2px 6px; border-radius: 6px;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
+      margin-top: 14px;
+    }
+    .drv {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    }
+    .drv-title { font-weight: 700; font-size: 14.5px; margin-bottom: 4px; color: var(--text); }
+    .drv-meta { font-size: 12.5px; color: var(--dim); }
+    .foot {
+      margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 13px; color: var(--dim);
+    }
+    .foot a { color: var(--muted); text-decoration: none; }
+    .foot a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">Kai<span>Cap</span>.</a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="./">3D Studio</a>
+        <a href="./guide.html" class="active">Setup Guide</a>
+        <a href="./about.html">About</a>
+        <a href="./driver.html" class="cta">Launch Web Driver &rarr;</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Supported Devices &amp; WebHID Setup Guide</h1>
+      <p class="lead">
+        Control keyboard, laptop, mouse, and ARGB strip lighting directly from Chromium browsers (Google Chrome, Microsoft Edge, Brave, Opera) with zero desktop bloatware.
+      </p>
+
+      <section class="card">
+        <h2>Quick 2-Step Setup (Built-In Drivers)</h2>
+        <ol>
+          <li><strong>Close conflicting vendor software</strong> first (Razer Synapse, Corsair iCUE, Logitech G Hub, Lenovo Vantage/Legion Toolkit, HyperX NGENUITY) so Windows releases the USB HID interface.</li>
+          <li>Open the <a href="./driver.html"><strong>KaiCap WebHID Driver</strong></a> and click <strong>Auto-detect &amp; connect</strong>, then pick any effect in <strong>Software sync</strong>, <strong>Hardware FX</strong>, or <strong>Custom preset</strong>.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2>If Your Device Brand or Model Isn&apos;t Listed</h2>
+        <ol>
+          <li>Check <strong>Show all USB / Wireless / BT</strong> before clicking <strong>Auto-detect &amp; connect</strong> to expose all wired, 2.4GHz dongle, and Bluetooth HID devices in Chrome&apos;s picker.</li>
+          <li>If LEDs stay dark after connecting, open <strong>Compatibility &amp; tweaks &rarr; Auto-fill</strong>. KaiCap tests ranked Output/Feature HID collections and automatically saves the first working report format.</li>
+          <li>Still no light? Try <strong>Probe protocols</strong>, or enable <strong>Custom Packet Template</strong> using hex bytes + <code>{R} {G} {B} {I} {CHK}</code> placeholders with Sum-8 or XOR checksums.</li>
+          <li>If keys light in the wrong order, open <strong>Key matrix remapper</strong> to pulse individual hardware slots and remap or swap keys visually.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2>Built-In Hardware Drivers</h2>
+        <p style="margin:0 0 8px; color:var(--muted); font-size:14px;">
+          All 15 hardware protocols below run 100% locally in your browser with locked safety guardrails blocking firmware-flash and factory-reset opcodes.
+        </p>
+        <div class="grid">
+          <div class="drv"><div class="drv-title">Lenovo LOQ / Legion (ITE 4-Zone)</div><div class="drv-meta">Feature Report 0xCC &middot; 4-zone RGB &amp; Hardware FX</div></div>
+          <div class="drv"><div class="drv-title">Lenovo Legion Per-Key Spectrum</div><div class="drv-meta">Feature Report 0x07 &middot; Adaptive 191B / 960B frames</div></div>
+          <div class="drv"><div class="drv-title">MK1300 V2</div><div class="drv-meta">64B Output LED stream + Global/Template Hardware FX</div></div>
+          <div class="drv"><div class="drv-title">QMK / VIA Raw HID</div><div class="drv-meta">UsagePage 0xFF60 / 0x61 RGB Matrix</div></div>
+          <div class="drv"><div class="drv-title">Razer Chroma USB</div><div class="drv-meta">90B CRC-checked Feature Reports</div></div>
+          <div class="drv"><div class="drv-title">Logitech HID++</div><div class="drv-meta">19B Report ID 0x11 direct RGB frames</div></div>
+          <div class="drv"><div class="drv-title">Corsair USB HID</div><div class="drv-meta">Software lighting stream (keyboards &amp; mice)</div></div>
+          <div class="drv"><div class="drv-title">ASUS Aura USB</div><div class="drv-meta">0xC0 0x81 direct + 0x51 0x2C Hardware FX</div></div>
+          <div class="drv"><div class="drv-title">Wooting (Two HE / 60HE)</div><div class="drv-meta">Feature init + RGB565 LE direct frames</div></div>
+          <div class="drv"><div class="drv-title">HyperX USB HID</div><div class="drv-meta">Feature init 0x04 0xF2 + 0x81 color entries</div></div>
+          <div class="drv"><div class="drv-title">EVision / Sonix</div><div class="drv-meta">LE checksum protocol (Report ID 0x04)</div></div>
+          <div class="drv"><div class="drv-title">Sinowealth OEM</div><div class="drv-meta">0x05 0x83 software RGB + 0x84 Hardware FX</div></div>
+          <div class="drv"><div class="drv-title">SteelSeries (0xFFC0)</div><div class="drv-meta">0x21 zone-mask RGB control</div></div>
+          <div class="drv"><div class="drv-title">Roccat USB HID</div><div class="drv-meta">Direct mode 0x0E + 0x0D color frame</div></div>
+          <div class="drv"><div class="drv-title">Redragon Mouse</div><div class="drv-meta">Feature Report 0x02 register write</div></div>
+          <div class="drv"><div class="drv-title">Virtual Preview (Offline)</div><div class="drv-meta">Test all 219+ effects &amp; layouts without hardware</div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>KaiCap &middot; GPL-2.0 Open-Source WebHID RGB Controller</span>
+      <span style="display:flex; gap:16px;">
+        <a href="./">3D Studio</a>
+        <a href="./driver.html">Web Driver</a>
+        <a href="./about.html">About</a>
+        <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener">GitHub</a>
+      </span>
+    </footer>
+  </div>
+</body>
+</html>

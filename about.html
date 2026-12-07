@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About KaiCap — Open-Source WebHID RGB Controller</title>
+  <meta name="description" content="Learn why KaiCap was built: a lightweight, zero-install, GPL-2.0 open-source WebHID RGB controller replacing bloated vendor apps with local-only browser control." />
+  <meta name="keywords" content="About KaiCap, open source WebHID RGB, browser RGB software, alternative to SignalRGB OpenRGB" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kaicap.vercel.app/about.html" />
+  <meta property="og:site_name" content="KaiCap" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kaicap.vercel.app/about.html" />
+  <meta property="og:title" content="About KaiCap — Open-Source WebHID RGB Controller" />
+  <meta property="og:description" content="Zero-install WebHID RGB software that runs 100% locally in Chrome and Edge with built-in hardware safety guardrails." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "name": "About KaiCap",
+    "url": "https://kaicap.vercel.app/about.html"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --card: #fdfbf7;
+      --raised: #efe9df;
+      --text: #1f1b16;
+      --muted: #5c5347;
+      --dim: #8a7f70;
+      --line: rgba(31, 27, 22, 0.12);
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 24px 20px 64px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 32px;
+    }
+    .brand { font-size: 20px; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav a {
+      text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid transparent;
+    }
+    .nav a:hover { color: var(--text); background: var(--raised); }
+    .nav a.active { color: var(--accent); background: var(--accent-soft); border-color: rgba(234, 88, 12, 0.25); }
+    .nav a.cta { background: var(--accent); color: #fff; }
+    h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.03em; }
+    .lead { font-size: 16.5px; color: var(--muted); margin: 0 0 28px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 22px 24px; margin-bottom: 18px;
+    }
+    h2 { font-size: 19px; margin: 0 0 10px; letter-spacing: -0.015em; }
+    p, li { color: var(--muted); }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    strong { color: var(--text); }
+    .foot {
+      margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 13px; color: var(--dim);
+    }
+    .foot a { color: var(--muted); text-decoration: none; }
+    .foot a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">Kai<span>Cap</span>.</a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="./">3D Studio</a>
+        <a href="./guide.html">Setup Guide</a>
+        <a href="./about.html" class="active">About</a>
+        <a href="./driver.html" class="cta">Launch Web Driver &rarr;</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>About KaiCap</h1>
+      <p class="lead">
+        KaiCap is an independent, GPL-2.0 open-source browser RGB controller built so you never have to install gigabytes of background vendor bloatware just to customize your keyboard or mouse lighting.
+      </p>
+
+      <section class="card">
+        <h2>Privacy &amp; 100% Local Execution</h2>
+        <ul>
+          <li><strong>Zero backend uploads:</strong> All WebHID USB packets, custom lighting profiles, and key matrix remaps run and stay locally inside your browser (<code>localStorage</code>).</li>
+          <li><strong>Zero accounts or telemetry:</strong> No sign-in required, no background Windows services, and zero tracking scripts.</li>
+          <li><strong>Hardware Safety Guardrails:</strong> Every outgoing packet passes through <code>SafetyGuardrail</code> to reject known bootloader, firmware-flash, and factory-reset opcodes.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Core Capabilities</h2>
+        <ul>
+          <li><strong>219+ Built-In Effects:</strong> Software sync animations, audio reactive visualizer, screen ambilight, typing ripple, and media reactive lighting.</li>
+          <li><strong>Multi-Device Layouts:</strong> 60%, 65%, TKL, Full-Size, Laptop 4-Zone &amp; Per-Key, Mice, Desk Mats, Headset Stands, and ARGB Strips.</li>
+          <li><strong>Self-Service Compatibility Tools:</strong> Auto-fill transport picker, Protocol Prober, Key Matrix Remapper, and Custom Packet Template builder.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Open Source &amp; Community</h2>
+        <p style="margin:0;">
+          Licensed under <strong>GPL-2.0-only</strong>. Browse source code, inspect all HID packet drivers, or share your device debug JSON on
+          <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener"><strong>github.com/Kai-0411/KaiCap</strong></a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>KaiCap &middot; Built for WebHID</span>
+      <span style="display:flex; gap:16px;">
+        <a href="./">3D Studio</a>
+        <a href="./driver.html">Web Driver</a>
+        <a href="./guide.html">Setup Guide</a>
+        <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener">GitHub</a>
+      </span>
+    </footer>
+  </div>
+</body>
+</html>
