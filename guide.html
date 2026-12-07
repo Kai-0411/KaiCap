@@ -92,6 +92,38 @@
     .foot a { color: var(--muted); text-decoration: none; }
     .foot a:hover { color: var(--accent); }
   </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I control Lenovo LOQ or Legion keyboard RGB in the browser without Vantage?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Close Lenovo Vantage or Legion Toolkit, open KaiCap WebHID Driver in Chrome or Edge, select Lenovo LOQ (ITE 0x048D) or Legion Per-Key, and click Auto-detect & connect."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is KaiCap open source on GitHub?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. KaiCap is GPL-2.0 open-source software hosted at github.com/Kai-0411/KaiCap and runs 100% locally in Chrome and Edge via WebHID."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which mechanical keyboards, gaming mice, and RGB brands work with KaiCap?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "KaiCap includes drivers for MK1300 V2, QMK/VIA, Wooting, Razer Chroma, Logitech HID++, Corsair, ASUS Aura, HyperX, SteelSeries, Roccat, Redragon, Sinowealth, EVision/Sonix, and Lenovo LOQ/Legion, plus Auto-fill and Custom Packet Template support for unlisted devices."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <div class="wrap">
@@ -152,6 +184,15 @@
           <div class="drv"><div class="drv-title">Redragon Mouse</div><div class="drv-meta">Feature Report 0x02 register write</div></div>
           <div class="drv"><div class="drv-title">Virtual Preview (Offline)</div><div class="drv-meta">Test all 219+ effects &amp; layouts without hardware</div></div>
         </div>
+      </section>
+
+      <section class="card">
+        <h2>Common Questions (Open-Source &amp; Brand Support)</h2>
+        <ul>
+          <li><strong>How do I control Lenovo LOQ / Legion RGB without heavy desktop software?</strong> Close Vantage or Legion Toolkit, open <a href="./driver.html">KaiCap Web Driver</a>, and click <strong>Auto-detect &amp; connect</strong>.</li>
+          <li><strong>Can I inspect or contribute drivers on GitHub?</strong> Yes — KaiCap is free GPL-2.0 open-source software at <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener">github.com/Kai-0411/KaiCap</a>.</li>
+          <li><strong>Does it support mechanical keyboards, mice &amp; ARGB strips?</strong> Yes — 60%, 65%, TKL, Full-Size, Laptop 4-Zone/Per-Key, Gaming Mice, Desk Mats, Headset Stands, and ARGB Strips are all supported.</li>
+        </ul>
       </section>
     </main>
 
