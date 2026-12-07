@@ -14,7 +14,7 @@
   <meta property="og:title" content="About KaiCap — Open-Source WebHID RGB Controller" />
   <meta property="og:description" content="Zero-install WebHID RGB software that runs 100% locally in Chrome and Edge with built-in hardware safety guardrails." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
-  <link rel="stylesheet" href="./styles/subpages.css?v=2" />
+  <link rel="stylesheet" href="./styles/subpages.css?v=3" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -25,6 +25,22 @@
   </script>
 </head>
 <body>
+  <canvas id="tendril-canvas" aria-hidden="true"></canvas>
+  <div class="top-theme-wrap" id="topThemeWrap">
+    <button id="topThemeToggleBtn" class="top-theme-toggle" type="button" aria-label="Toggle Light and Dark theme" title="Toggle theme (T)">
+      <span class="toggle-pulse" aria-hidden="true"></span>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path><path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path><path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+      </svg>
+    </button>
+  </div>
   <div class="wrap">
     <header class="topbar">
       <a class="brand" href="./">KaiCap.</a>
@@ -33,18 +49,6 @@
         <a href="./guide.html">Setup Guide</a>
         <a href="./about.html" class="active">About</a>
         <a href="./driver.html" class="page-cta">Launch Web Driver &rarr;</a>
-        <button id="subThemeBtn" class="top-theme-toggle" type="button" aria-label="Toggle Light and Dark theme" title="Toggle theme">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path><path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path><path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-        </button>
       </nav>
     </header>
 
@@ -92,15 +96,6 @@
       </span>
     </footer>
   </div>
-  <script>
-    (function () {
-      const root = document.documentElement;
-      if (localStorage.getItem('kaicap-subpage-theme') === 'light') root.classList.add('light-theme');
-      document.getElementById('subThemeBtn')?.addEventListener('click', () => {
-        const isLight = root.classList.toggle('light-theme');
-        localStorage.setItem('kaicap-subpage-theme', isLight ? 'light' : 'dark');
-      });
-    })();
-  </script>
+  <script type="module" src="./src/ui/subpage-theme.js?v=1"></script>
 </body>
 </html>
