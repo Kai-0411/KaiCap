@@ -604,6 +604,74 @@
       -webkit-backdrop-filter: blur(8px);
     }
 
+    .top-studio-nav {
+      position: fixed;
+      top: max(26px, calc(env(safe-area-inset-top) + 8px));
+      right: max(86px, calc(env(safe-area-inset-right) + 86px));
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .top-studio-nav a {
+      font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: rgba(226, 234, 255, 0.78);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .top-studio-nav a:hover {
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .top-studio-soon {
+      font-family: "Chakra Petch", monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(226, 234, 255, 0.85);
+    }
+
+    .light-theme .top-studio-nav a {
+      color: rgba(15, 23, 42, 0.78);
+    }
+
+    .light-theme .top-studio-nav a:hover {
+      color: #0b101b;
+    }
+
+    .light-theme .top-studio-soon {
+      border-color: rgba(15, 23, 42, 0.2);
+      background: rgba(15, 23, 42, 0.07);
+      color: #0b101b;
+    }
+
+    @media (max-width: 720px) {
+      .top-studio-nav {
+        top: max(16px, env(safe-area-inset-top));
+        left: 14px;
+        right: 74px;
+        gap: 10px 12px;
+      }
+      .top-studio-nav a { font-size: 9.5px; }
+    }
+
     .hero-title {
       display: inline-block;
       font-family: "Bruno Ace", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -2614,7 +2682,7 @@
   <main id="scroll-pages">
     <!-- Page 1: Hero -->
     <section class="scroll-page page-hero" data-view="hero" data-page="0">
-      <div class="hero-header" id="heroHeader" style="position:relative; top:0; left:0; transform:none;">
+      <div class="hero-header" id="heroHeader" style="position:relative; top:0; left:0; transform:none; margin-top:34px;">
         <div class="hero-badge">KAICAP WEB DRIVER • ZERO-INSTALL WEBHID</div>
         <h1 class="hero-title">KaiCap RGB Studio</h1>
         <p class="hero-sub">Control per-key RGB, reactive effects &amp; profiles directly from your browser</p>
@@ -2785,7 +2853,14 @@
     </footer>
   </main>
 
-  <!-- Top-Right Corner Theme Toggle Button -->
+  <!-- Top-Right Navigation + Theme Toggle Orb -->
+  <nav class="top-studio-nav" aria-label="Top navigation">
+    <a href="#kaicap-driver-section">Driver</a>
+    <a href="./guide.html">Guide</a>
+    <a href="./about.html">About</a>
+    <a href="#download-exe" data-download-exe title="Desktop App (.exe) — Coming Soon">Desktop <span class="top-studio-soon">Soon</span></a>
+    <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener">GitHub</a>
+  </nav>
   <div class="top-theme-wrap" id="topThemeWrap">
     <button
       id="topThemeToggleBtn"
