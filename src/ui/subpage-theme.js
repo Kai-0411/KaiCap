@@ -352,7 +352,7 @@
     const span = Math.hypot(s.tipX - s.rootX, s.tipY - s.rootY);
     if (span < 4 || s.extension < 0.02) return;
     const STEPS = 14;
-    const leftPts = [], rightPts = [], specPts = [];
+    const leftPts = [], rightPts = [], centerPts = [], specPts = [];
     const thinFactor = 1 - tension * 0.44;
     const extScale = Math.min(1, s.extension * 1.2);
 
@@ -369,6 +369,7 @@
 
       leftPts.push({ x: pt.x + nx * halfW, y: pt.y + ny * halfW });
       rightPts.push({ x: pt.x - nx * halfW, y: pt.y - ny * halfW });
+      centerPts.push(pt);
       specPts.push({ x: pt.x + (nx * 0.42 - 0.32) * halfW, y: pt.y + (ny * 0.42 - 0.32) * halfW });
     }
 
@@ -393,6 +394,14 @@
     ctx.strokeStyle = isDark ? 'rgba(232, 242, 255, 0.52)' : 'rgba(220, 228, 244, 0.42)';
     ctx.lineWidth = Math.max(0.7, s.midWidth * 0.36 * extScale);
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(centerPts[1].x, centerPts[1].y);
+    for (let i = 2; i < STEPS; i++) ctx.lineTo(centerPts[i].x, centerPts[i].y);
+    ctx.strokeStyle = isDark ? 'rgba(100, 120, 165, 0.22)' : 'rgba(165, 178, 225, 0.14)';
+    ctx.lineWidth = Math.max(1.0, s.midWidth * 0.80 * extScale);
     ctx.stroke();
     ctx.restore();
   }
@@ -409,8 +418,10 @@
       if (a.extension < 0.25 || b.extension < 0.25) continue;
       for (let j = 0; j < linkPositions.length; j++) {
         if ((i + j) % 2 === 1 && j === 1) continue;
-        const pA = evalCubic(a.rootX, a.rootY, a.c1x, a.c1y, a.c2x, a.c2y, a.tipX, a.tipY, linkPositions[j]);
-        const pB = evalCubic(b.rootX, b.rootY, b.c1x, b.c1y, b.c2x, b.c2y, b.tipX, b.tipY, linkPositions[j]);
+        const tA = linkPositions[j] + (i % 2 === 0 ? 0.04 : -0.04);
+        const tB = linkPositions[j] + (i % 2 === 0 ? -0.05 : 0.05);
+        const pA = evalCubic(a.rootX, a.rootY, a.c1x, a.c1y, a.c2x, a.c2y, a.tipX, a.tipY, tA);
+        const pB = evalCubic(b.rootX, b.rootY, b.c1x, b.c1y, b.c2x, b.c2y, b.tipX, b.tipY, tB);
         const dist = Math.hypot(pB.x - pA.x, pB.y - pA.y);
         if (dist < 4 || dist > 62) continue;
         const midX = (pA.x + pB.x) * 0.5, midY = (pA.y + pB.y) * 0.5;
@@ -419,11 +430,20 @@
         const sag = (1 - tension * 0.6) * Math.min(dist * 0.24, 10);
         const ctrlX = midX + (toCX / toCLen) * sag, ctrlY = midY + (toCY / toCLen) * sag;
         const alpha = Math.max(0, 1 - dist / 66) * Math.min(a.extension, b.extension) * 0.9;
+        const w = Math.max(0.6, (1.7 - dist * 0.02) * (1 - tension * 0.35));
+
         ctx.beginPath();
         ctx.moveTo(pA.x, pA.y);
         ctx.quadraticCurveTo(ctrlX, ctrlY, pB.x, pB.y);
         ctx.strokeStyle = isDark ? `rgba(176, 192, 222, ${(alpha * 0.78).toFixed(3)})` : `rgba(11, 12, 16, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = Math.max(0.6, (1.7 - dist * 0.02) * (1 - tension * 0.35));
+        ctx.lineWidth = w;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y - 0.5);
+        ctx.quadraticCurveTo(ctrlX, ctrlY - 0.5, pB.x, pB.y - 0.5);
+        ctx.strokeStyle = isDark ? `rgba(232, 242, 255, ${(alpha * 0.45).toFixed(3)})` : `rgba(220, 228, 244, ${(alpha * 0.35).toFixed(3)})`;
+        ctx.lineWidth = 0.6;
         ctx.stroke();
       }
     }
@@ -436,19 +456,55 @@
     const c = getBtnCircle();
     const cx = tendrilSystem.gooX, cy = tendrilSystem.gooY;
     const pullAngle = Math.atan2(c.cy - cy, c.cx - cx);
+    const speed = Math.hypot(mouseVelX, mouseVelY);
+    const velAngle = speed > 15 ? Math.atan2(-mouseVelY, -mouseVelX) : pullAngle;
+
     ctx.save();
     ctx.translate(cx, cy);
+
+    for (let k = 0; k < 4; k++) {
+      const ang = velAngle + (k - 1.5) * 0.65 + Math.sin(elapsed * 5.5 + k * 2.1) * 0.22;
+      const len = (9 + (k % 2) * 4 + Math.min(speed * 0.014, 7)) * s;
+      const tx = Math.cos(ang) * len, ty = Math.sin(ang) * len;
+      const px = -Math.sin(ang), py = Math.cos(ang);
+      ctx.beginPath();
+      ctx.moveTo(px * 2.2 * s, py * 2.2 * s);
+      ctx.quadraticCurveTo(tx * 0.55 + px * 1.9 * s, ty * 0.55 + py * 1.9 * s, tx, ty);
+      ctx.quadraticCurveTo(tx * 0.55 - px * 1.9 * s, ty * 0.55 - py * 1.9 * s, -px * 2.2 * s, -py * 2.2 * s);
+      ctx.closePath();
+      ctx.fillStyle = isDark ? '#e4ecfc' : '#070709';
+      ctx.fill();
+    }
+
+    const LOBES = 16;
+    const baseR = 9.8 * s;
     ctx.beginPath();
-    for (let i = 0; i <= 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
+    for (let i = 0; i <= LOBES; i++) {
+      const a = (i / LOBES) * Math.PI * 2;
       const wobble = Math.sin(a * 3 + elapsed * 4.2) * 1.5 * s + Math.cos(a * 5 - elapsed * 5.6) * 0.9 * s;
       const pullStretch = Math.max(0, Math.cos(a - pullAngle)) * 3.6 * s;
-      const r = 9.8 * s + wobble + pullStretch;
+      const r = baseR + wobble + pullStretch;
       const x = Math.cos(a) * r, y = Math.sin(a) * r;
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.closePath();
+    ctx.shadowColor = isDark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(0, 0, 0, 0.26)';
+    ctx.shadowBlur = 7;
     ctx.fillStyle = isDark ? '#e8effe' : '#060608';
+    ctx.fill();
+
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(-2.2 * s, -2.2 * s, 4.4 * s, Math.PI * 1.05, Math.PI * 1.72);
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.96)' : 'rgba(250, 252, 255, 0.78)';
+    ctx.lineWidth = Math.max(0.9, 1.8 * s);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-3.6 * s, -3.8 * s, 1.3 * s, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.restore();
   }
@@ -463,6 +519,10 @@
       ctx.beginPath();
       ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
       ctx.fillStyle = isDark ? '#e4ecfc' : '#070709';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(d.x - r * 0.3, d.y - r * 0.3, r * 0.35, 0, Math.PI * 2);
+      ctx.fillStyle = isDark ? '#ffffff' : 'rgba(245, 248, 255, 0.75)';
       ctx.fill();
     }
     ctx.restore();
@@ -482,6 +542,200 @@
   const pulseWaves = [];
   let nextPulseAt = performance.now() + 1800;
   let pulseQuiverUntil = 0;
+  let crackStartAt = -99999;
+  let crackList = [];
+  const dustPuffs = [];
+  const dirtCrumbs = [];
+  let crackDustSpawned = false;
+
+  function buildVibrationCracks() {
+    const count = 5;
+    const base = Math.random() * Math.PI * 2;
+    const list = [];
+    for (let i = 0; i < count; i++) {
+      const ang = base + (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+      const len = i === 0 ? (34 + Math.random() * 14) : (16 + Math.random() * 20);
+      const segs = [];
+      let curOff = 0;
+      for (let s = 1; s <= 6; s++) {
+        curOff += (Math.random() - 0.5) * (i === 0 ? 7.5 : 5.5);
+        segs.push({ u: s / 6, off: curOff });
+      }
+      const chips = [];
+      if (i < 3) {
+        for (let ch = 0; ch < 3; ch++) {
+          chips.push({
+            u: 0.2 + Math.random() * 0.55,
+            side: Math.random() > 0.5 ? 1 : -1,
+            dist: 2 + Math.random() * 6,
+            size: 0.8 + Math.random() * 1.1,
+            fall: 2 + Math.random() * 5
+          });
+        }
+      }
+      list.push({
+        ang, len, baseWidth: i === 0 ? 2.4 : (1.1 + Math.random() * 0.7),
+        segs, chips, hasFork: i < 3, forkU: 0.32 + Math.random() * 0.15,
+        forkSide: Math.random() > 0.5 ? 1 : -1, forkLen: 9 + Math.random() * 11,
+        forkJitter: (Math.random() - 0.5) * 4.5
+      });
+    }
+    return list;
+  }
+
+  function spawnCrackDust(c) {
+    for (let i = 0; i < crackList.length; i++) {
+      const cr = crackList[i];
+      const outX = Math.cos(cr.ang), outY = Math.sin(cr.ang);
+      if (i < 4) {
+        const dist = c.r + cr.len * (0.25 + Math.random() * 0.45);
+        dustPuffs.push({
+          x: c.cx + outX * dist, y: c.cy + outY * dist,
+          vx: outX * (8 + Math.random() * 14) + (Math.random() - 0.5) * 10,
+          vy: outY * (8 + Math.random() * 14) + 6 + Math.random() * 8,
+          r: 3.5 + Math.random() * 3.5, maxR: 13 + Math.random() * 9,
+          life: 1.0, decay: 0.72 + Math.random() * 0.35
+        });
+      }
+      const crumbCount = i === 0 ? 6 : 3;
+      for (let k = 0; k < crumbCount; k++) {
+        const dist = c.r - 2 + Math.random() * (cr.len * 0.8);
+        const px = -outY, py = outX;
+        const side = (Math.random() - 0.5) * 8;
+        dirtCrumbs.push({
+          x: c.cx + outX * dist + px * side, y: c.cy + outY * dist + py * side,
+          vx: outX * (12 + Math.random() * 28) + (Math.random() - 0.5) * 24,
+          vy: outY * (10 + Math.random() * 22) - 10 + Math.random() * 14,
+          size: 1.0 + Math.random() * 1.6, rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 6, life: 1.0, decay: 0.78 + Math.random() * 0.45
+        });
+      }
+    }
+  }
+
+  function drawOrbCrackAndPeek(elapsed, nowMs, isDark) {
+    const age = nowMs - crackStartAt;
+    const CRACK_DUR = 1850;
+    if (age < 0 || age > CRACK_DUR || crackList.length === 0) return;
+    const t = age / CRACK_DUR;
+    const fadeOut = t > 0.68 ? Math.max(0, 1 - (t - 0.68) / 0.32) : 1.0;
+    const c = getBtnCircle();
+    ctx.save();
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'miter';
+    for (let i = 0; i < crackList.length; i++) {
+      const cr = crackList[i];
+      const localT = Math.max(0, t - i * 0.035);
+      const growRaw = Math.min(1, localT / 0.38);
+      const grow = 1 - Math.pow(1 - growRaw, 2.2);
+      if (grow <= 0.01) continue;
+      const alpha = Math.min(1, localT / 0.12) * fadeOut;
+      if (alpha <= 0.01) continue;
+      const outX = Math.cos(cr.ang), outY = Math.sin(cr.ang);
+      const px = -outY, py = outX;
+      const startX = c.cx + outX * (c.r - 5);
+      const startY = c.cy + outY * (c.r - 5);
+      const pts = [{ x: startX, y: startY, u: 0 }];
+      for (let s = 0; s < cr.segs.length; s++) {
+        const seg = cr.segs[s];
+        if (seg.u > grow) {
+          const prevU = s === 0 ? 0 : cr.segs[s - 1].u;
+          const prevOff = s === 0 ? 0 : cr.segs[s - 1].off;
+          const frac = (grow - prevU) / Math.max(0.001, seg.u - prevU);
+          const curOff = prevOff + (seg.off - prevOff) * frac;
+          const dist = cr.len * grow;
+          pts.push({ x: startX + outX * dist + px * curOff, y: startY + outY * dist + py * curOff, u: grow });
+          break;
+        }
+        const dist = cr.len * seg.u;
+        pts.push({ x: startX + outX * dist + px * seg.off, y: startY + outY * dist + py * seg.off, u: seg.u });
+      }
+      if (pts.length >= 2) {
+        const leftSide = [], rightSide = [];
+        for (let k = 0; k < pts.length; k++) {
+          const p = pts[k];
+          const taper = Math.pow(Math.max(0, 1 - p.u / Math.max(0.05, grow)), 1.25);
+          const hw = cr.baseWidth * 0.5 * taper;
+          leftSide.push({ x: p.x + px * hw, y: p.y + py * hw });
+          rightSide.push({ x: p.x - px * hw, y: p.y - py * hw });
+        }
+        ctx.beginPath();
+        ctx.moveTo(leftSide[0].x, leftSide[0].y);
+        for (let k = 1; k < leftSide.length; k++) ctx.lineTo(leftSide[k].x, leftSide[k].y);
+        for (let k = rightSide.length - 1; k >= 0; k--) ctx.lineTo(rightSide[k].x, rightSide[k].y);
+        ctx.closePath();
+        ctx.fillStyle = isDark ? `rgba(2, 3, 8, ${(0.95 * alpha).toFixed(3)})` : `rgba(10, 12, 18, ${(0.88 * alpha).toFixed(3)})`;
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    if (!crackDustSpawned && t >= 0.10) { crackDustSpawned = true; spawnCrackDust(c); }
+    if (t > 0.22 && t < 0.88) {
+      const mainAngle = crackList[0].ang;
+      ctx.save();
+      const peekAmt = Math.sin(((t - 0.22) / 0.66) * Math.PI);
+      for (let k = 0; k < 2; k++) {
+        const ang = mainAngle + (k === 0 ? -0.14 : 0.16);
+        const nx = Math.cos(ang), ny = Math.sin(ang);
+        const tx = -ny, ty = nx;
+        const len = (k === 0 ? 15 : 10) * peekAmt;
+        if (len < 1.5) continue;
+        const curl = (k === 0 ? 1 : -1) * len * 0.45 + Math.sin(elapsed * 14 + k * 2.5) * 3.0 * peekAmt;
+        const rx = c.cx + nx * (c.r - 2.5), ry = c.cy + ny * (c.r - 2.5);
+        const p1x = rx + nx * (len * 0.4) + tx * (curl * 0.5), p1y = ry + ny * (len * 0.4) + ty * (curl * 0.5);
+        const tipX = rx + nx * len + tx * curl, tipY = ry + ny * len + ty * curl;
+        const hw = (k === 0 ? 2.6 : 1.9) * peekAmt;
+        ctx.beginPath();
+        ctx.moveTo(rx + tx * hw, ry + ty * hw);
+        ctx.quadraticCurveTo(p1x + tx * hw * 0.45, p1y + ty * hw * 0.45, tipX, tipY);
+        ctx.quadraticCurveTo(p1x - tx * hw * 0.45, p1y - ty * hw * 0.45, rx - tx * hw, ry - ty * hw);
+        ctx.closePath();
+        ctx.fillStyle = isDark ? 'rgba(176, 192, 222, 0.88)' : '#0b0c10';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function updateAndDrawCrackDust(dt, isDark) {
+    if (dustPuffs.length > 0) {
+      ctx.save();
+      for (let i = dustPuffs.length - 1; i >= 0; i--) {
+        const p = dustPuffs[i];
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.vx *= Math.exp(-dt * 2.2); p.vy *= Math.exp(-dt * 1.8);
+        p.r += (p.maxR - p.r) * (1 - Math.exp(-dt * 2.8));
+        p.life -= p.decay * dt;
+        if (p.life <= 0.01) { dustPuffs.splice(i, 1); continue; }
+        const a = p.life * (isDark ? 0.14 : 0.18);
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        grad.addColorStop(0, isDark ? `rgba(170, 185, 215, ${a.toFixed(3)})` : `rgba(55, 62, 78, ${a.toFixed(3)})`);
+        grad.addColorStop(1, isDark ? 'rgba(170, 185, 215, 0)' : 'rgba(55, 62, 78, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (dirtCrumbs.length > 0) {
+      ctx.save();
+      for (let i = dirtCrumbs.length - 1; i >= 0; i--) {
+        const d = dirtCrumbs[i];
+        d.vy += 115 * dt; d.vx *= Math.exp(-dt * 1.4);
+        d.x += d.vx * dt; d.y += d.vy * dt; d.rot += d.vrot * dt;
+        d.life -= d.decay * dt;
+        if (d.life <= 0.01) { dirtCrumbs.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.rot);
+        ctx.fillStyle = isDark ? `rgba(175, 190, 218, ${(d.life * 0.55).toFixed(3)})` : `rgba(28, 32, 42, ${(d.life * 0.65).toFixed(3)})`;
+        ctx.fillRect(-d.size * 0.5, -d.size * 0.4, d.size, d.size * 0.8);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
 
   function updateAndDrawPulseWaves(dt, nowMs, isDark) {
     const c = getBtnCircle();
@@ -489,6 +743,9 @@
       pulseWaves.push({ r: c.r - 1, maxR: c.r + 24, alpha: 0.24 });
       nextPulseAt = nowMs + 4800 + Math.random() * 2000;
       pulseQuiverUntil = nowMs + 320;
+      crackStartAt = nowMs + 120;
+      crackList = buildVibrationCracks();
+      crackDustSpawned = false;
       btn.classList.remove('pulse-vibrate');
       void btn.offsetWidth;
       btn.classList.add('pulse-vibrate');
@@ -575,6 +832,8 @@
     ctx.clearRect(0, 0, width, height);
     updateAndDrawPulseWaves(dt, now, isDark);
     drawIdleFeelers(elapsed, isDark);
+    drawOrbCrackAndPeek(elapsed, now, isDark);
+    updateAndDrawCrackDust(dt, isDark);
     drawWebbing(tendrilSystem.tension, isDark);
     for (let i = 0; i < tendrilSystem.strands.length; i++) {
       drawStrand(tendrilSystem.strands[i], tendrilSystem.tension, isDark);
