@@ -615,9 +615,17 @@
       flex-wrap: wrap;
       gap: 14px;
       pointer-events: auto;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .top-studio-nav.nav-hidden {
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
     }
 
     .top-studio-nav a {
+      position: relative;
       font-family: "Panchang", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 10.5px;
       font-weight: 500;
@@ -627,12 +635,33 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      padding-bottom: 3px;
       transition: color 0.2s ease, transform 0.2s ease;
     }
 
-    .top-studio-nav a:hover {
+    .top-studio-nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      border-radius: 999px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-studio-nav a:hover,
+    .top-studio-nav a:focus-visible {
       color: #ffffff;
       transform: translateY(-1px);
+    }
+
+    .top-studio-nav a:hover::after,
+    .top-studio-nav a:focus-visible::after {
+      transform: scaleX(1);
     }
 
     .top-studio-soon {
@@ -2860,8 +2889,8 @@
   </main>
 
   <!-- Top-Right Navigation + Theme Toggle Orb -->
-  <nav class="top-studio-nav" aria-label="Top navigation">
-    <a href="#kaicap-driver-section">Driver</a>
+  <nav class="top-studio-nav" id="topStudioNav" aria-label="Top navigation">
+    <a href="./driver.html">Driver</a>
     <a href="./guide.html">Guide</a>
     <a href="./about.html">About</a>
     <a href="#download-exe" data-download-exe title="Desktop App (.exe) — Coming Soon">Desktop <span class="top-studio-soon">Soon</span></a>
@@ -4592,7 +4621,7 @@
             stalkingOtherUI = false;
             return;
           }
-          stalkingOtherUI = Boolean(e.target.closest('button, a, input, select, label') && !e.target.closest('#topThemeToggleBtn'));
+          stalkingOtherUI = Boolean(e.target.closest('button, a, input, select, label') && !e.target.closest('#topThemeToggleBtn, .top-studio-nav'));
           pointerActive = true;
         }, { passive: true });
         window.addEventListener('blur', () => { pointerActive = false; });
@@ -5461,6 +5490,14 @@
         const startT = lastT;
 
         let tendrilCanvasDirty = false;
+        const topStudioNavEl = document.getElementById('topStudioNav');
+        function updateTopStudioNavVisibility() {
+          if (!topStudioNavEl) return;
+          const hideNav = window.scrollY > Math.max(260, window.innerHeight * 0.45);
+          topStudioNavEl.classList.toggle('nav-hidden', hideNav);
+        }
+        window.addEventListener('scroll', updateTopStudioNavVisibility, { passive: true });
+        updateTopStudioNavVisibility();
         function tickSymbiote(now) {
           requestAnimationFrame(tickSymbiote);
           if (document.hidden || window.scrollY > (VIEW_ORDER.length - 0.25) * Math.max(1, window.innerHeight)) {
