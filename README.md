@@ -36,9 +36,12 @@ Full built-in offline virtual preview and live WebHID hardware controller with 2
   - Works with supported USB / 2.4GHz / WebHID keyboards directly in Chromium-based browsers (Chrome, Edge).
   - Built-in offline virtual preview across 8 keyboard and accessory layouts.
   - 219+ RGB patterns, live reactive modes (`Mic`, `Screen`, `Typing`, `Media`), and onboard hardware profile slots.
+- **Phone Remote Control (QR):**
+  - Scan the artistic QR code from any phone browser to control Software Sync, Hardware FX, Custom Presets, Preset Generator, and Mic/Media on your PC keyboard live.
+  - Supports **Relay (Default)** (MQTT over WebSocket — works across 4G/5G mobile data & Wi-Fi) and **Direct (P2P)** (PeerJS WebRTC), with `Regenerate QR` and `Disconnect` controls.
 - **Performance & Mobile Friendly:**
   - Automatically pauses 3D WebGL & 2D tendril rendering when the tab is in the background (`document.hidden`) or when scrolled into the Web Driver / Footer sections.
-  - Responsive layout tuned for desktop and mobile viewports (`<= 640px`).
+  - Responsive mobile layout (`<= 860px`) with a collapsible Theme picker and floating right-edge `Preview` drawer.
 
 ---
 
@@ -47,6 +50,7 @@ Full built-in offline virtual preview and live WebHID hardware controller with 2
 1. **Close conflicting vendor software** (Razer Synapse, Corsair iCUE, Logitech G Hub, Lenovo Vantage/Legion Toolkit) so Windows releases the USB HID interface.
 2. Open **[driver.html](https://kaicap.vercel.app/driver.html)** in Chrome or Edge and click **Auto-detect & connect**, then choose **Software sync**, **Hardware FX**, or **Custom preset**.
 3. **Unlisted device?** Check **Show all USB / Wireless / BT** before connecting, then use **Compatibility & tweaks -> Auto-fill** (or **Custom Packet Template**).
+4. **Phone Remote?** Click **Phone Remote (QR)**, choose **Relay (Default)** or **Direct (P2P)**, and scan the QR code with your phone camera.
 
 ---
 
@@ -71,7 +75,8 @@ kaicap/
 │   └── app.bundle.js     # WebHID driver logic & presets
 ├── assets/
 │   ├── fonts/            # Self-hosted WOFF2 fonts (Bruno Ace, Panchang, Chakra Petch)
-│   └── footer/           # Lazy-loaded editorial footer sprites
+│   ├── footer/           # Lazy-loaded editorial footer sprites
+│   └── qr-kitten.jpg     # Artistic QR center image for Phone Remote
 ├── docs/
 │   └── screenshots/      # README preview screenshots
 ├── favicon.svg

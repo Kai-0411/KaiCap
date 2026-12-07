@@ -104,7 +104,39 @@
   let pointerActive = false;
   let stalkingOtherUI = false;
 
+  let lastTouchMs = 0;
+  let touchReleaseTimer = null;
+
+  function updateTouchPointer(e) {
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    lastTouchMs = performance.now();
+    if (touchReleaseTimer) { clearTimeout(touchReleaseTimer); touchReleaseTimer = null; }
+    rawMouseX = t.clientX;
+    rawMouseY = t.clientY;
+    stalkingOtherUI = Boolean(e.target.closest('button, a, input, select, label') && !e.target.closest('#topThemeToggleBtn'));
+    pointerActive = true;
+  }
+
+  window.addEventListener('touchstart', updateTouchPointer, { passive: true });
+  window.addEventListener('touchmove', updateTouchPointer, { passive: true });
+  window.addEventListener('touchend', () => {
+    lastTouchMs = performance.now();
+    if (touchReleaseTimer) clearTimeout(touchReleaseTimer);
+    touchReleaseTimer = setTimeout(() => {
+      pointerActive = false;
+      stalkingOtherUI = false;
+    }, 220);
+  }, { passive: true });
+  window.addEventListener('touchcancel', () => {
+    lastTouchMs = performance.now();
+    if (touchReleaseTimer) { clearTimeout(touchReleaseTimer); touchReleaseTimer = null; }
+    pointerActive = false;
+    stalkingOtherUI = false;
+  }, { passive: true });
+
   window.addEventListener('mousemove', (e) => {
+    if (performance.now() - lastTouchMs < 600) return;
     rawMouseX = e.clientX;
     rawMouseY = e.clientY;
     stalkingOtherUI = Boolean(e.target.closest('button, a, input, select, label') && !e.target.closest('#topThemeToggleBtn'));

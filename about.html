@@ -17,11 +17,8 @@
   <link rel="stylesheet" href="./styles/subpages.css?v=5" />
   <script type="speculationrules">
     {
-      "prerender": [
-        { "urls": ["./", "./guide.html"], "eagerness": "moderate" }
-      ],
       "prefetch": [
-        { "urls": ["./driver.html"], "eagerness": "moderate" }
+        { "urls": ["./guide.html", "./driver.html"], "eagerness": "conservative" }
       ]
     }
   </script>
@@ -72,7 +69,7 @@
       <section class="card">
         <h2>Privacy &amp; 100% Local Execution</h2>
         <ul>
-          <li><span class="hl-safe">Zero backend uploads:</span> All WebHID USB packets, custom lighting profiles, and key matrix remaps run and stay locally inside your browser (<code>localStorage</code>).</li>
+          <li><span class="hl-safe">Zero backend uploads:</span> All WebHID USB packets, custom lighting profiles, and key matrix remaps run and stay locally inside your browser (<code>localStorage</code>). When using optional <strong>Phone Remote</strong>, only RGB effect/color commands are relayed — never keystrokes or telemetry.</li>
           <li><span class="hl-safe">Zero accounts or telemetry:</span> No sign-in required, no background Windows services, and zero tracking scripts.</li>
           <li><span class="hl-warn">Hardware Safety Guardrails:</span> Every outgoing packet passes through <code>SafetyGuardrail</code> to reject known bootloader, firmware-flash, and factory-reset opcodes.</li>
         </ul>
@@ -84,6 +81,7 @@
           <li><strong>219+ Built-In Effects:</strong> Software sync animations, audio reactive visualizer, screen ambilight, typing ripple, and media reactive lighting.</li>
           <li><strong>Multi-Device Layouts:</strong> 60%, 65%, TKL, Full-Size, Laptop 4-Zone &amp; Per-Key, Mice, Desk Mats, Headset Stands, and ARGB Strips.</li>
           <li><strong>Self-Service Compatibility Tools:</strong> Auto-fill transport picker, Protocol Prober, Key Matrix Remapper, and Custom Packet Template builder.</li>
+          <li><strong>Phone Remote Control (QR):</strong> Control your PC keyboard live from your phone by scanning an artistic QR code — with both <strong>Relay (MQTT over WebSocket)</strong> for 4G/5G + Wi-Fi and <strong>Direct (P2P WebRTC)</strong> modes, live effect/slider/generator sync, and Phone/PC Mic source selection.</li>
         </ul>
       </section>
 
@@ -106,6 +104,6 @@
       </span>
     </footer>
   </div>
-  <script type="module" src="./src/ui/subpage-theme.js?v=3"></script>
+  <script type="module" src="./src/ui/subpage-theme.js?v=4"></script>
 </body>
 </html>
