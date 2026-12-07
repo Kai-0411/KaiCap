@@ -42,12 +42,30 @@ Full built-in offline virtual preview and live WebHID hardware controller with 2
 
 ---
 
+## Setup Guide
+
+1. **Close conflicting vendor software** (Razer Synapse, Corsair iCUE, Logitech G Hub, Lenovo Vantage/Legion Toolkit) so Windows releases the USB HID interface.
+2. Open **[driver.html](https://kaicap.vercel.app/driver.html)** in Chrome or Edge and click **Auto-detect & connect**, then choose **Software sync**, **Hardware FX**, or **Custom preset**.
+3. **Unlisted device?** Check **Show all USB / Wireless / BT** before connecting, then use **Compatibility & tweaks -> Auto-fill** (or **Custom Packet Template**).
+
+---
+
+## About & Safety
+
+- **100% Local & Private:** All WebHID packets, profiles, and key matrix remaps run locally in your browser — zero accounts, zero cloud uploads.
+- **Hardware Safety Guardrails:** Outgoing packets pass through `SafetyGuardrail` to block bootloader, firmware-flash, and factory-reset opcodes.
+- **Open Source (GPL-2.0):** Inspect drivers or contribute new hardware support via Issues/PRs on GitHub.
+
+---
+
 ## Project Structure
 
 ```text
 kaicap/
 ├── index.html            # 3D landing experience, scroll storytelling & embedded driver hub
 ├── driver.html           # Standalone WebHID RGB driver & virtual preview app
+├── guide.html            # Supported devices & WebHID setup guide
+├── about.html            # Open-source, privacy & safety overview
 ├── dist/
 │   ├── app.bundle.css    # Driver UI styles & themes
 │   └── app.bundle.js     # WebHID driver logic & presets
