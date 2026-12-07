@@ -664,12 +664,18 @@
 
     @media (max-width: 720px) {
       .top-studio-nav {
-        top: max(16px, env(safe-area-inset-top));
+        top: max(22px, calc(env(safe-area-inset-top) + 6px));
         left: 14px;
-        right: 74px;
-        gap: 10px 12px;
+        right: 78px;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        gap: 10px;
       }
-      .top-studio-nav a { font-size: 9.5px; }
+      .top-studio-nav a { font-size: 8.5px; letter-spacing: 0.04em; white-space: nowrap; }
+    }
+
+    @media (max-width: 480px) {
+      .top-studio-soon { display: none; }
     }
 
     .hero-title {
