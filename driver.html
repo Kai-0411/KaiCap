@@ -52,6 +52,279 @@
         min-height: calc(100dvh / 0.9);
       }
     }
+    html.is-embedded #remote-pair-btn,
+    html.is-embedded #mobile-hid-notice {
+      display: none !important;
+    }
+    html.is-remote-client .s-section:has(#driver-select) > *:not(#mobile-hid-notice),
+    html.is-remote-client .s-section:has(#log-panel) {
+      display: none !important;
+    }
+    .painter-tray svg,
+    .painter-tray svg * {
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .painter-tray:not(.is-pixel-device):not(.is-mouse) .chassis-outline,
+    .painter-tray:not(.is-pixel-device):not(.is-mouse) .chassis-divider {
+      stroke-width: 0.04;
+    }
+    .theme-chevron {
+      display: none;
+    }
+    .mobile-footer-safety {
+      display: none;
+    }
+    .mobile-preview-peek-wrap {
+      display: none;
+    }
+    @media (max-width: 860px) {
+      html:not(.is-embedded) .mobile-preview-peek-wrap {
+        position: fixed;
+        right: 0;
+        top: 52%;
+        transform: translateY(-50%) translateX(100%);
+        z-index: 950;
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+        opacity: 0;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+      html:not(.is-embedded) .mobile-preview-peek-wrap.is-visible {
+        transform: translateY(-50%) translateX(0);
+        opacity: 1;
+      }
+      .mobile-preview-arrow {
+        pointer-events: auto;
+        width: 28px;
+        padding: 10px 0;
+        border-radius: 10px 0 0 10px;
+        border: 1.5px solid color-mix(in srgb, var(--accent, #3b82f6) 55%, var(--hairline-strong, rgba(255,255,255,0.2)));
+        border-right: none;
+        background: var(--card, #19191b);
+        color: var(--text, #ededed);
+        box-shadow: -4px 4px 16px rgba(0, 0, 0, 0.32);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        touch-action: pan-y;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mobile-preview-arrow-label {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.85;
+      }
+      .mobile-preview-drawer {
+        pointer-events: auto;
+        display: none;
+        width: min(330px, calc(100vw - 42px));
+        background: var(--card, #19191b);
+        border: 1px solid var(--hairline-strong, rgba(255,255,255,0.18));
+        border-right: none;
+        padding: 10px 12px;
+        box-shadow: -10px 8px 30px rgba(0, 0, 0, 0.35);
+      }
+      .mobile-preview-peek-wrap.is-open .mobile-preview-drawer {
+        display: block;
+      }
+      dialog.tweaks-dialog,
+      dialog.remap-dialog {
+        max-width: calc(100vw - 24px) !important;
+        width: calc(100vw - 24px) !important;
+        box-sizing: border-box;
+        overflow-x: hidden;
+      }
+      dialog.tweaks-dialog > *,
+      dialog.remap-dialog > *,
+      dialog.tweaks-dialog .dialog-section,
+      dialog.remap-dialog .dialog-section {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      dialog.tweaks-dialog button,
+      dialog.remap-dialog button,
+      dialog.tweaks-dialog svg,
+      dialog.remap-dialog svg {
+        flex-shrink: 0;
+      }
+      dialog.tweaks-dialog .dialog-sub,
+      dialog.tweaks-dialog .log-panel,
+      dialog.tweaks-dialog .device-meta,
+      dialog.tweaks-dialog .section-meta,
+      dialog.tweaks-dialog code,
+      dialog.tweaks-dialog pre,
+      dialog.remap-dialog .dialog-sub,
+      dialog.remap-dialog .device-meta,
+      dialog.remap-dialog .section-meta {
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+      }
+      dialog.tweaks-dialog .code-block {
+        white-space: pre-wrap !important;
+      }
+      .sidebar .safety-note {
+        display: none;
+      }
+      .mobile-footer-safety {
+        display: block;
+        margin-top: 6px;
+        font-size: 11px;
+        opacity: 0.85;
+      }
+      .theme-toggle-head {
+        cursor: pointer;
+        user-select: none;
+        background: var(--accent, #3b82f6);
+        border: 1px solid var(--accent, #3b82f6);
+        color: var(--accent-text, #ffffff);
+        border-radius: 8px;
+        padding: 8px 11px;
+        transition: opacity 0.15s ease, transform 0.12s ease;
+      }
+      .theme-toggle-head .section-label,
+      .theme-toggle-head .section-meta {
+        color: var(--accent-text, #ffffff);
+      }
+      .s-section.is-theme-open .theme-toggle-head {
+        margin-bottom: 8px;
+      }
+      .theme-chevron {
+        display: inline-block;
+        margin-left: 4px;
+        font-size: 11px;
+        opacity: 0.85;
+        transition: transform 0.16s ease;
+      }
+      .s-section.is-theme-open .theme-chevron {
+        transform: rotate(180deg);
+      }
+      .s-section:has(.theme-grid):not(.is-theme-open) .theme-grid {
+        display: none;
+      }
+    }
+    .mobile-notice-banner {
+      position: relative;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--hairline-strong, rgba(255,255,255,0.16));
+      background: var(--card, #19191b);
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text, #ededed);
+    }
+    .mobile-notice-banner strong {
+      display: block;
+      font-size: 11.5px;
+      margin-bottom: 2px;
+      color: var(--text, #ededed);
+    }
+    .mobile-notice-banner span {
+      color: var(--text-secondary, var(--dim, #85858b));
+    }
+    @property --conn-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes connBorderSpin {
+      to { --conn-angle: 360deg; }
+    }
+    .mobile-notice-banner.is-connected {
+      border-color: var(--good, #22c55e);
+      background: var(--card, #19191b);
+    }
+    .remote-full-border {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      box-sizing: border-box;
+      padding: 3px;
+      border-radius: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: conic-gradient(
+        from var(--conn-angle),
+        transparent 0deg 220deg,
+        color-mix(in srgb, var(--good, #22c55e) 35%, transparent) 270deg,
+        var(--good, #22c55e) 330deg,
+        var(--accent, #3b82f6) 352deg,
+        transparent 360deg
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      animation: connBorderSpin 3s linear infinite;
+    }
+    .remote-dialog {
+      max-width: 340px;
+      width: calc(100vw - 32px);
+      border-radius: 12px;
+      border: 1px solid var(--hairline-strong, rgba(255,255,255,0.16));
+      background: var(--card, #19191b);
+      color: var(--text, #ededed);
+      padding: 16px;
+    }
+    .remote-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+    }
+    .remote-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .remote-qr-frame {
+      position: relative;
+      padding: 10px;
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+    .remote-qr-frame::before,
+    .remote-qr-frame::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 20px;
+      pointer-events: none;
+      border: 2.5px solid var(--accent, #3b82f6);
+      mask:
+        linear-gradient(#000 0 0) top left / 22px 22px no-repeat,
+        linear-gradient(#000 0 0) top right / 22px 22px no-repeat,
+        linear-gradient(#000 0 0) bottom left / 22px 22px no-repeat,
+        linear-gradient(#000 0 0) bottom right / 22px 22px no-repeat;
+      -webkit-mask:
+        linear-gradient(#000 0 0) top left / 22px 22px no-repeat,
+        linear-gradient(#000 0 0) top right / 22px 22px no-repeat,
+        linear-gradient(#000 0 0) bottom left / 22px 22px no-repeat,
+        linear-gradient(#000 0 0) bottom right / 22px 22px no-repeat;
+    }
+    .remote-qr-canvas {
+      display: block;
+      width: 176px;
+      height: 176px;
+      border-radius: 8px;
+    }
   </style>
   <script>
     if (window.self !== window.top) {
@@ -172,9 +445,22 @@
           </span>
           <span class="section-meta" id="remap-summary">Default</span>
         </button>
+
+        <button id="remote-pair-btn" class="btn btn-secondary btn-sm btn-split" type="button">
+          <span class="btn-split-left">
+            <svg class="icon"><use href="#ico-sliders"></use></svg>
+            <span>Phone Remote (QR)</span>
+          </span>
+          <span class="section-meta" id="remote-pair-status">Off</span>
+        </button>
+
+        <div id="mobile-hid-notice" class="mobile-notice-banner" hidden>
+          <strong>Mobile Preview Mode</strong>
+          <span>Live USB WebHID works on Desktop Chrome/Edge. Preview effects here, or scan a PC's QR code to remote-control your keyboard.</span>
+        </div>
       </div>
 
-      <div class="s-section">
+      <div class="s-section" id="preview-home-slot">
         <div class="section-header">
           <span class="section-label">Preview</span>
           <span class="section-meta" id="pattern-name">Sunset Dusk</span>
@@ -198,10 +484,10 @@
         <div id="log-panel" class="log-panel"></div>
       </div>
 
-      <div class="s-section">
-        <div class="section-header">
+      <div class="s-section" id="theme-section">
+        <div class="section-header theme-toggle-head" id="theme-toggle-head">
           <span class="section-label">Theme</span>
-          <span class="section-meta" id="theme-name-label">Warm (Light)</span>
+          <span class="section-meta"><span id="theme-name-label">Warm (Light)</span><span class="theme-chevron" aria-hidden="true">▾</span></span>
         </div>
         <div class="theme-grid" role="radiogroup" aria-label="Interface theme">
           <button type="button" class="theme-swatch" role="radio" aria-checked="false" data-theme="default" style="--c1:#3b82f6;--c2:#19191b" title="Graphite"></button>
@@ -580,6 +866,14 @@
       <footer class="footer-bar">
         <span>KaiCap · GPL-2.0-only · Multi-device WebHID RGB (OpenRGB, Lenovo ITE, QMK &amp; more)</span>
         <span>Not affiliated with any hardware manufacturer</span>
+        <span class="mobile-footer-safety">
+          Independent GPL-2.0 WebHID tool. Only lighting packets are sent; bootloader and reset opcodes are blocked.
+          <span style="display:inline-flex; gap:10px; margin-left:8px;">
+            <a href="./" style="color:inherit; text-decoration:underline;" target="_top">3D Studio</a>
+            <a href="./guide.html" style="color:inherit; text-decoration:underline;" target="_top">Setup Guide</a>
+            <a href="./about.html" style="color:inherit; text-decoration:underline;" target="_top">About</a>
+          </span>
+        </span>
       </footer>
     </main>
   </div>
@@ -860,7 +1154,1221 @@
     </div>
   </dialog>
 
+  <dialog id="remote-source-dialog" class="remote-dialog">
+    <strong id="remote-src-title" style="font-size:14px;display:block;margin-bottom:6px">Choose Source</strong>
+    <p id="remote-src-sub" style="font-size:12px;opacity:0.78;margin:0 0 12px;line-height:1.4"></p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button id="remote-src-mobile" class="btn btn-primary btn-sm" type="button"></button>
+      <button id="remote-src-pc" class="btn btn-secondary btn-sm" type="button"></button>
+      <button id="remote-src-cancel" class="btn btn-secondary btn-sm" type="button" style="opacity:0.75">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="remote-pair-dialog" class="remote-dialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <strong style="font-size:14px">Phone Remote Control</strong>
+      <button id="remote-dialog-close" class="btn btn-secondary btn-sm" type="button">Close</button>
+    </div>
+    <p style="font-size:12px;opacity:0.78;margin:6px 0 0;line-height:1.4">
+      Scan this QR code with your phone camera to control patterns, brightness &amp; speed remotely. <br><span style="opacity:0.8">Tip: Keep this PC tab open (or un-minimized) for fastest USB sync.</span>
+    </p>
+    <div class="tab-bar" style="margin-top:8px" role="group" aria-label="Connection mode">
+      <button id="remote-mode-mqtt" class="tab-btn active" type="button" style="flex:1">Relay (Default)</button>
+      <button id="remote-mode-p2p" class="tab-btn" type="button" style="flex:1">Direct (P2P)</button>
+    </div>
+    <div class="remote-qr-wrap">
+      <div class="remote-qr-frame">
+        <canvas id="remote-qr-canvas" class="remote-qr-canvas" width="400" height="400" aria-label="Phone Remote Artistic QR Code"></canvas>
+      </div>
+      <span id="remote-conn-label" style="font-size:12px;font-weight:600">Initializing peer...</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <input id="remote-share-url" class="text-input" type="text" readonly style="width:100%;font-size:11px;box-sizing:border-box" />
+      <div style="display:flex;gap:6px;align-items:center">
+        <button id="remote-copy-btn" class="btn btn-secondary btn-sm" type="button">Copy</button>
+        <button id="remote-regen-btn" class="btn btn-secondary btn-sm" type="button">Regenerate QR</button>
+        <button id="remote-disconnect-btn" class="btn btn-secondary btn-sm" type="button" hidden style="margin-left:auto">Disconnect</button>
+      </div>
+    </div>
+  </dialog>
+
   <script type="module" src="./dist/app.bundle.js?v=1"></script>
+  <div id="mobile-preview-peek" class="mobile-preview-peek-wrap" aria-label="Floating keyboard preview">
+    <button id="mobile-preview-arrow" class="mobile-preview-arrow" type="button" aria-expanded="false" aria-label="Toggle live keyboard preview"><span id="mobile-preview-arrow-glyph">‹</span><span class="mobile-preview-arrow-label">Preview</span></button>
+    <div class="mobile-preview-drawer">
+      <div class="section-header" style="margin-bottom:6px">
+        <span class="section-label">Live Preview</span>
+        <span class="section-meta" id="drawer-pattern-name">Sunset Dusk</span>
+      </div>
+      <div id="mobile-preview-drawer-body"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    document.getElementById('theme-toggle-head')?.addEventListener('click', () => {
+      if (window.innerWidth > 860) return;
+      document.getElementById('theme-section')?.classList.toggle('is-theme-open');
+    });
+
+    (function initMobilePreviewDrawer() {
+      const peekWrap = document.getElementById('mobile-preview-peek');
+      const arrowBtn = document.getElementById('mobile-preview-arrow');
+      const homeSlot = document.getElementById('preview-home-slot');
+      const drawerBody = document.getElementById('mobile-preview-drawer-body');
+      const previewFrame = document.getElementById('preview-frame');
+      const patternNameEl = document.getElementById('pattern-name');
+      const drawerPatternNameEl = document.getElementById('drawer-pattern-name');
+      if (!peekWrap || !arrowBtn || !homeSlot || !drawerBody || !previewFrame) return;
+
+      let isOpen = false;
+      function syncLabel() {
+        if (patternNameEl && drawerPatternNameEl) {
+          drawerPatternNameEl.textContent = patternNameEl.textContent;
+        }
+      }
+      if (patternNameEl) {
+        new MutationObserver(syncLabel).observe(patternNameEl, { childList: true, characterData: true, subtree: true });
+      }
+
+      function setOpen(next) {
+        isOpen = Boolean(next);
+        peekWrap.classList.toggle('is-open', isOpen);
+        arrowBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        const glyphEl = document.getElementById('mobile-preview-arrow-glyph');
+        if (glyphEl) glyphEl.textContent = isOpen ? '›' : '‹';
+        if (isOpen) {
+          syncLabel();
+          drawerBody.appendChild(previewFrame);
+        } else {
+          homeSlot.appendChild(previewFrame);
+        }
+      }
+
+      arrowBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!isOpen);
+      });
+      document.addEventListener('click', (e) => {
+        if (isOpen && !e.target.closest('#mobile-preview-peek')) setOpen(false);
+      });
+
+      // Swipe left from right edge / handle to open, swipe right on drawer to close
+      let swipeStartX = 0, swipeStartY = 0, swipeActive = false;
+      window.addEventListener('touchstart', (e) => {
+        const t = e.touches && e.touches[0];
+        if (!t || !peekWrap.classList.contains('is-visible')) return;
+        const nearRightEdge = t.clientX >= window.innerWidth - 44;
+        if (nearRightEdge || isOpen) {
+          swipeStartX = t.clientX;
+          swipeStartY = t.clientY;
+          swipeActive = true;
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', (e) => {
+        if (!swipeActive) return;
+        swipeActive = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - swipeStartX;
+        const dy = Math.abs(t.clientY - swipeStartY);
+        if (dy > 50) return;
+        if (!isOpen && dx < -24) setOpen(true);
+        else if (isOpen && dx > 28) setOpen(false);
+      }, { passive: true });
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          const showPeek = !entry.isIntersecting && window.matchMedia('(max-width: 860px)').matches;
+          peekWrap.classList.toggle('is-visible', showPeek);
+          if (!showPeek && isOpen) setOpen(false);
+        }, { threshold: 0.15 });
+        io.observe(homeSlot);
+      }
+    })();
+    (function initMobileAndRemote() {
+      const isEmbedded = document.documentElement.classList.contains('is-embedded');
+      if (isEmbedded) return;
+
+      const noticeEl = document.getElementById('mobile-hid-notice');
+      const pairBtn = document.getElementById('remote-pair-btn');
+      const pairStatus = document.getElementById('remote-pair-status');
+      const dialog = document.getElementById('remote-pair-dialog');
+      const closeBtn = document.getElementById('remote-dialog-close');
+      const qrCanvas = document.getElementById('remote-qr-canvas');
+      const connLabel = document.getElementById('remote-conn-label');
+      const shareInput = document.getElementById('remote-share-url');
+      const copyBtn = document.getElementById('remote-copy-btn');
+      const regenBtn = document.getElementById('remote-regen-btn');
+      const modeMqttBtn = document.getElementById('remote-mode-mqtt');
+      const modeP2pBtn = document.getElementById('remote-mode-p2p');
+      const hostDisconnectBtn = document.getElementById('remote-disconnect-btn');
+
+      const params = new URLSearchParams(window.location.search);
+      const remoteHostId = params.get('remote');
+      const remoteClientMode = params.get('mode') === 'p2p' ? 'p2p' : 'mqtt';
+      const hasWebHid = Boolean(navigator && 'hid' in navigator);
+
+      if (!hasWebHid && noticeEl) {
+        noticeEl.hidden = false;
+      }
+
+      let PeerCtor = null;
+      async function loadPeerJS() {
+        if (PeerCtor) return PeerCtor;
+        const mod = await import('https://esm.sh/peerjs@1.5.4?bundle');
+        PeerCtor = mod.Peer || mod.default?.Peer || mod.default;
+        return PeerCtor;
+      }
+      let MqttLib = null;
+      async function loadMqtt() {
+        if (MqttLib) return MqttLib;
+        const mod = await import('https://esm.sh/mqtt@5.10.1?bundle');
+        MqttLib = mod.default || mod;
+        return MqttLib;
+      }
+      const MQTT_BROKERS = [
+        'wss://broker.emqx.io:8084/mqtt',
+        'wss://broker.hivemq.com:8884/mqtt'
+      ];
+
+      const SYNC_CLICK_IDS = [
+        'tab-software', 'tab-hardware', 'tab-custom',
+        'audio-viz-btn', 'screen-viz-btn', 'typing-viz-btn', 'media-viz-btn',
+        'custom-fill', 'custom-import', 'custom-clear', 'custom-undo', 'custom-push',
+        'anim-add-frame', 'anim-dup-frame', 'anim-del-frame', 'anim-play-btn',
+        'gen-toggle', 'gen-generate', 'gen-surprise', 'gen-reroll'
+      ];
+      const SYNC_INPUT_IDS = [
+        'brightness-slider', 'sync-speed-slider', 'sync-rate-slider', 'zone-count-slider',
+        'hw-speed', 'hw-bright', 'hw-color-picker',
+        'custom-color-picker', 'custom-paint-bright', 'custom-bright-slider',
+        'anim-fps-slider', 'anim-frame-bright'
+      ];
+      const SYNC_CHANGE_IDS = ['hw-mode', 'gen-style', 'gen-direction'];
+      const SYNC_CHECK_IDS = ['typing-mix-check', 'custom-autopush'];
+
+      function applyRemoteCommand(msg) {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'initSync') {
+          const dEl = document.getElementById('driver-select');
+          if (dEl && msg['driver-select'] !== undefined && dEl.value !== String(msg['driver-select'])) {
+            dEl.value = String(msg['driver-select']);
+            dEl.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          setTimeout(() => {
+            ['layout-select', 'gen-style', 'gen-direction'].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el && msg[id] !== undefined && el.value !== String(msg[id])) {
+                el.value = String(msg[id]);
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            });
+            const zEl = document.getElementById('zone-count-slider');
+            if (zEl && msg['zone-count-slider'] !== undefined && zEl.value !== String(msg['zone-count-slider'])) {
+              zEl.value = String(msg['zone-count-slider']);
+              zEl.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            if (msg.activeTab) document.getElementById(msg.activeTab)?.click();
+          }, 30);
+          return;
+        }
+        if (msg.type === 'syncGen') {
+          const sEl = document.getElementById('gen-style');
+          const dEl = document.getElementById('gen-direction');
+          if (sEl && msg.style !== undefined) { sEl.value = String(msg.style); sEl.dispatchEvent(new Event('change', { bubbles: true })); }
+          if (dEl && msg.direction !== undefined) { dEl.value = String(msg.direction); dEl.dispatchEvent(new Event('change', { bubbles: true })); }
+          if (msg.colors && typeof msg.colors === 'object') {
+            ['custom-stage', 'preview-frame'].forEach((boxId) => {
+              const box = document.getElementById(boxId);
+              if (!box) return;
+              for (const [nid, col] of Object.entries(msg.colors)) {
+                const shape = box.querySelector(`[data-node-id="${CSS.escape(nid)}"] .led-node-shape`);
+                if (shape) shape.style.fill = col;
+              }
+            });
+          }
+          return;
+        }
+        if (msg.type === 'click') {
+          document.getElementById(msg.id)?.click();
+        } else if (msg.type === 'input' || msg.type === 'change') {
+          const el = document.getElementById(msg.id);
+          if (el) {
+            el.value = String(msg.value);
+            el.dispatchEvent(new Event(msg.type, { bubbles: true }));
+          }
+        } else if (msg.type === 'check') {
+          const el = document.getElementById(msg.id);
+          if (el) {
+            el.checked = Boolean(msg.checked);
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else if (msg.type === 'swatch') {
+          const parent = document.getElementById(msg.parentId);
+          const sw = parent?.querySelector(`[data-color="${msg.color}"]`);
+          sw?.click();
+        } else if (msg.type === 'cat') {
+          const strip = document.getElementById('cat-strip');
+          if (!strip) return;
+          const tabs = Array.from(strip.children);
+          const tab = tabs.find(t => t.textContent.trim() === msg.label) || tabs[msg.index];
+          tab?.click();
+        } else if (msg.type === 'stagePaint') {
+          const stage = document.getElementById('custom-stage');
+          if (stage) {
+            let cx, cy;
+            if (msg.nodeId) {
+              const nodeEl = stage.querySelector(`[data-node-id="${CSS.escape(msg.nodeId)}"]`);
+              if (nodeEl) {
+                const nr = nodeEl.getBoundingClientRect();
+                if (nr.top < 0 || nr.bottom > window.innerHeight) nodeEl.scrollIntoView({ block: 'nearest' });
+                const nr2 = nodeEl.getBoundingClientRect();
+                cx = nr2.left + nr2.width * 0.5;
+                cy = nr2.top + nr2.height * 0.5;
+              }
+            }
+            if (cx === undefined) {
+              const r = stage.getBoundingClientRect();
+              cx = r.left + msg.rx * r.width;
+              cy = r.top + msg.ry * r.height;
+            }
+            const target = msg.ev === 'pointerup' ? window : stage;
+            target.dispatchEvent(new PointerEvent(msg.ev, { bubbles: true, cancelable: true, button: 0, buttons: msg.ev === 'pointerup' ? 0 : 1, clientX: cx, clientY: cy }));
+          }
+        } else if (msg.type === 'animFrame') {
+          const strip = document.getElementById('anim-frames-strip');
+          const item = strip?.children[msg.index];
+          item?.click();
+        } else if (msg.type === 'zoneChip') {
+          const chips = document.getElementById('zone-chips');
+          const list = chips ? Array.from(chips.children) : [];
+          const match = list.find(c => msg.label && c.textContent.trim() === msg.label) || list[msg.index];
+          match?.click();
+        } else if (msg.type === 'wheel') {
+          const wheel = document.getElementById('hw-color-wheel');
+          if (wheel) {
+            const r = wheel.getBoundingClientRect();
+            const cx = r.left + msg.rx * r.width;
+            const cy = r.top + msg.ry * r.height;
+            wheel.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: cx, clientY: cy }));
+            wheel.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: cx, clientY: cy }));
+            wheel.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0, clientX: cx, clientY: cy }));
+            window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, clientX: cx, clientY: cy }));
+          }
+        } else if (msg.type === 'paintKey') {
+          const tray = document.getElementById('painter-tray');
+          const keyEl = tray?.querySelector(`[data-id="${CSS.escape(msg.keyId)}"]`);
+          keyEl?.click();
+        } else if (msg.type === 'mobileAudio') {
+          const el = document.getElementById('brightness-slider');
+          if (el) {
+            el.value = String(Math.max(10, Math.min(100, Math.round(msg.level * 100))));
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        } else if (msg.type === 'mobileMedia' && msg.dataUrl) {
+          fetch(msg.dataUrl).then(r => r.blob()).then((blob) => {
+            const input = document.getElementById('media-file-input');
+            if (!input) return;
+            const file = new File([blob], msg.name || 'mobile-media', { type: msg.mime || blob.type });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          }).catch(() => {});
+        } else if (msg.type === 'pattern') {
+          const grid = document.getElementById('patterns-grid');
+          if (!grid) return;
+          const cards = Array.from(grid.children);
+          const match = cards.find(c => msg.label && c.textContent.trim() === msg.label) || cards[msg.index];
+          if (match) match.click();
+        }
+      }
+
+      // Phone Client Mode (?remote=kaicap-xxxx)
+      if (remoteHostId) {
+        document.documentElement.classList.add('is-remote-client');
+        if (pairBtn) pairBtn.hidden = true;
+        let activePhoneClient = null;
+        let activePhonePeer = null;
+        let activePhoneConn = null;
+        let manualDisconnect = false;
+        let retryTimer = null;
+        let helloTimer = null;
+        let brokerIndex = 0;
+        let listenersBound = false;
+        const send = (payload) => { if (activePhoneConn && activePhoneConn.open) activePhoneConn.send(payload); };
+
+        function bindPhoneListenersOnce() {
+          if (listenersBound) return;
+          listenersBound = true;
+          const throttleTimers = new Map();
+          const throttleLatest = new Map();
+          function sendThrottled(key, payload, delayMs = 45) {
+            throttleLatest.set(key, payload);
+            if (throttleTimers.has(key)) return;
+            send(payload);
+            throttleTimers.set(key, setTimeout(() => {
+              throttleTimers.delete(key);
+              const latest = throttleLatest.get(key);
+              if (latest && latest !== payload) send(latest);
+            }, delayMs));
+          }
+          const srcDialog = document.getElementById('remote-source-dialog');
+          const srcTitle = document.getElementById('remote-src-title');
+          const srcSub = document.getElementById('remote-src-sub');
+          const srcMobileBtn = document.getElementById('remote-src-mobile');
+          const srcPcBtn = document.getElementById('remote-src-pc');
+          const srcCancelBtn = document.getElementById('remote-src-cancel');
+          let mobileAudioStop = null;
+
+          function askSource(title, sub, mobileLabel, pcLabel, onMobile, onPc) {
+            if (!srcDialog) return onPc();
+            srcTitle.textContent = title;
+            srcSub.textContent = sub;
+            srcMobileBtn.textContent = mobileLabel;
+            srcPcBtn.textContent = pcLabel;
+            const cleanup = () => {
+              srcMobileBtn.onclick = null;
+              srcPcBtn.onclick = null;
+              srcCancelBtn.onclick = null;
+              srcDialog.close();
+            };
+            srcMobileBtn.onclick = () => { cleanup(); onMobile(); };
+            srcPcBtn.onclick = () => { cleanup(); onPc(); };
+            srcCancelBtn.onclick = cleanup;
+            srcDialog.showModal();
+          }
+
+          async function toggleMobileMic() {
+            if (mobileAudioStop) {
+              mobileAudioStop();
+              mobileAudioStop = null;
+              const btn = document.getElementById('audio-viz-btn');
+              if (btn) btn.textContent = 'Mic';
+              return;
+            }
+            if (!navigator.mediaDevices?.getUserMedia) {
+              alert('Phone Mic requires HTTPS (works on live site https://kaicap.vercel.app/). Use PC Mic for local HTTP.');
+              return;
+            }
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              const ac = new (window.AudioContext || window.webkitAudioContext)();
+              const src = ac.createMediaStreamSource(stream);
+              const analyser = ac.createAnalyser();
+              analyser.fftSize = 128;
+              src.connect(analyser);
+              const bins = new Uint8Array(analyser.frequencyBinCount);
+              const btn = document.getElementById('audio-viz-btn');
+              if (btn) btn.textContent = 'Mic (Phone)';
+              const timer = setInterval(() => {
+                analyser.getByteFrequencyData(bins);
+                let sum = 0;
+                for (let i = 0; i < 16; i++) sum += bins[i];
+                const level = Math.min(1, (sum / (16 * 255)) * 1.6);
+                send({ type: 'mobileAudio', level });
+              }, 85);
+              mobileAudioStop = () => {
+                clearInterval(timer);
+                stream.getTracks().forEach(t => t.stop());
+                ac.close().catch(() => {});
+              };
+            } catch (_) {
+              alert('Microphone permission denied or requires HTTPS.');
+            }
+          }
+
+          document.getElementById('audio-viz-btn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (mobileAudioStop) { toggleMobileMic(); return; }
+            askSource(
+              'Choose Mic Source',
+              'Use your Phone microphone or your PC microphone to drive keyboard lighting.',
+              'Use Phone Mic (Mobile)',
+              'Use PC Mic (Device)',
+              toggleMobileMic,
+              () => send({ type: 'click', id: 'audio-viz-btn' })
+            );
+          }, { capture: true });
+
+          document.getElementById('media-viz-btn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            askSource(
+              'Choose Media Source',
+              'Pick an image/GIF from your Phone or open the file picker on your PC.',
+              'Pick from Phone (Mobile)',
+              'Pick from PC (Device)',
+              () => document.getElementById('media-file-input')?.click(),
+              () => send({ type: 'click', id: 'media-viz-btn' })
+            );
+          }, { capture: true });
+
+          document.getElementById('media-file-input')?.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file || file.size > 4 * 1024 * 1024) {
+              if (file && file.size > 4 * 1024 * 1024) alert('Please choose a file under 4 MB for mobile transfer.');
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => send({ type: 'mobileMedia', name: file.name, mime: file.type, dataUrl: reader.result });
+            reader.readAsDataURL(file);
+          });
+
+          SYNC_CLICK_IDS.filter(id => id !== 'audio-viz-btn' && id !== 'media-viz-btn').forEach((id) => {
+            document.getElementById(id)?.addEventListener('click', () => {
+              if (id === 'gen-generate' || id === 'gen-surprise' || id === 'gen-reroll') {
+                const sEl = document.getElementById('gen-style');
+                const dEl = document.getElementById('gen-direction');
+                if (sEl) send({ type: 'change', id: 'gen-style', value: sEl.value });
+                if (dEl) send({ type: 'change', id: 'gen-direction', value: dEl.value });
+                if (id === 'gen-surprise' || id === 'gen-reroll') {
+                  send({ type: 'click', id });
+                  return;
+                }
+              }
+              send({ type: 'click', id });
+            }, { capture: true });
+          });
+          SYNC_INPUT_IDS.forEach((id) => {
+            document.getElementById(id)?.addEventListener('input', (e) => {
+              sendThrottled('input:' + id, { type: 'input', id, value: e.target.value }, 45);
+            });
+          });
+          SYNC_CHANGE_IDS.forEach((id) => {
+            document.getElementById(id)?.addEventListener('change', (e) => send({ type: 'change', id, value: e.target.value }));
+          });
+          SYNC_CHECK_IDS.forEach((id) => {
+            document.getElementById(id)?.addEventListener('change', (e) => send({ type: 'check', id, checked: e.target.checked }));
+          });
+          ['hw-swatches', 'custom-swatches'].forEach((parentId) => {
+            document.getElementById(parentId)?.addEventListener('click', (e) => {
+              const sw = e.target.closest('[data-color]');
+              if (sw) send({ type: 'swatch', parentId, color: sw.dataset.color });
+            }, { capture: true });
+          });
+          document.getElementById('cat-strip')?.addEventListener('click', (e) => {
+            const strip = document.getElementById('cat-strip');
+            const tabs = Array.from(strip.children);
+            const tab = tabs.find(t => t === e.target || t.contains(e.target));
+            if (tab) send({ type: 'cat', index: tabs.indexOf(tab), label: tab.textContent.trim() });
+          }, { capture: true });
+
+          function syncHwPickerColor() {
+            requestAnimationFrame(() => {
+              const picker = document.getElementById('hw-color-picker');
+              if (picker) sendThrottled('input:hw-color-picker', { type: 'input', id: 'hw-color-picker', value: picker.value }, 45);
+            });
+          }
+          document.getElementById('hw-random-btn')?.addEventListener('click', syncHwPickerColor);
+
+          const wheelEl = document.getElementById('hw-color-wheel');
+          let wheelDown = false;
+          wheelEl?.addEventListener('pointerdown', () => { wheelDown = true; syncHwPickerColor(); });
+          wheelEl?.addEventListener('pointermove', () => { if (wheelDown) syncHwPickerColor(); });
+          window.addEventListener('pointerup', () => { if (wheelDown) { wheelDown = false; syncHwPickerColor(); } });
+
+          const stageEl = document.getElementById('custom-stage');
+          let stageDown = false;
+          function sendStageEv(evName, e) {
+            if (!stageEl) return;
+            const r = stageEl.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) return;
+            const rx = (e.clientX - r.left) / r.width;
+            const ry = (e.clientY - r.top) / r.height;
+            const nodeEl = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-node-id]');
+            const nodeId = nodeEl?.getAttribute('data-node-id') || null;
+            if (evName === 'pointermove') {
+              sendThrottled('stageMove', { type: 'stagePaint', ev: 'pointermove', rx, ry, nodeId }, 25);
+            } else {
+              send({ type: 'stagePaint', ev: evName, rx, ry, nodeId });
+            }
+          }
+          stageEl?.addEventListener('pointerdown', (e) => { stageDown = true; sendStageEv('pointerdown', e); }, { capture: true });
+          window.addEventListener('pointermove', (e) => { if (stageDown) sendStageEv('pointermove', e); }, { capture: true });
+          window.addEventListener('pointerup', (e) => {
+            if (!stageDown) return;
+            stageDown = false;
+            sendStageEv('pointerup', e);
+          }, { capture: true });
+
+          document.getElementById('anim-frames-strip')?.addEventListener('click', (e) => {
+            const strip = document.getElementById('anim-frames-strip');
+            const items = Array.from(strip.children);
+            const item = items.find(c => c === e.target || c.contains(e.target));
+            if (item) send({ type: 'animFrame', index: items.indexOf(item) });
+          }, { capture: true });
+
+          document.getElementById('zone-chips')?.addEventListener('click', (e) => {
+            const chips = document.getElementById('zone-chips');
+            const list = Array.from(chips.children);
+            const chip = list.find(c => c === e.target || c.contains(e.target));
+            if (chip) send({ type: 'zoneChip', index: list.indexOf(chip), label: chip.textContent.trim() });
+          }, { capture: true });
+          document.getElementById('painter-tray')?.addEventListener('click', (e) => {
+            const keyEl = e.target.closest('[data-id]');
+            if (keyEl) send({ type: 'paintKey', keyId: keyEl.dataset.id });
+          }, { capture: true });
+          document.getElementById('patterns-grid')?.addEventListener('click', (e) => {
+            const grid = document.getElementById('patterns-grid');
+            const cards = Array.from(grid.children);
+            const card = cards.find(c => c === e.target || c.contains(e.target));
+            if (card) send({ type: 'pattern', index: cards.indexOf(card), label: card.textContent.trim() });
+          }, { capture: true });
+        }
+
+        function schedulePhoneRetry() {
+          if (manualDisconnect || retryTimer) return;
+          brokerIndex = (brokerIndex + 1) % MQTT_BROKERS.length;
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            connectPhone();
+          }, 2000);
+        }
+
+        function markPhoneConnected(sendFn, disconnectFn) {
+          if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+          activePhoneConn = { open: true, send: sendFn };
+          bindPhoneListenersOnce();
+          let fullBorder = document.getElementById('remote-full-border');
+          if (!fullBorder) {
+            fullBorder = document.createElement('div');
+            fullBorder.id = 'remote-full-border';
+            fullBorder.className = 'remote-full-border';
+            document.body.appendChild(fullBorder);
+          }
+          if (noticeEl) {
+            noticeEl.classList.add('is-connected');
+            noticeEl.innerHTML =
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px">' +
+              '<strong style="margin:0">Connected to PC Keyboard!</strong>' +
+              '<button id="phone-disconnect-btn" class="btn btn-secondary btn-sm" type="button" style="padding:2px 8px;font-size:11px">Disconnect</button>' +
+              '</div>' +
+              '<span>Tap any effect or slider below to control your PC keyboard live.</span>';
+            document.getElementById('phone-disconnect-btn')?.addEventListener('click', () => {
+              manualDisconnect = true;
+              if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+              disconnectFn();
+              activePhoneConn = null;
+              document.getElementById('remote-full-border')?.remove();
+              noticeEl.classList.remove('is-connected');
+              noticeEl.innerHTML = '<strong>Disconnected</strong><span>Scan the QR code again on your PC to reconnect.</span>';
+            });
+          }
+        }
+
+        function connectPhone() {
+          if (manualDisconnect) return;
+          if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+          if (noticeEl) {
+            noticeEl.hidden = false;
+            noticeEl.classList.remove('is-connected');
+            noticeEl.innerHTML = '<strong>Connecting to PC Remote...</strong><span>Room ' + remoteHostId + (remoteClientMode === 'p2p' ? ' (P2P)' : '') + '</span>';
+          }
+          if (remoteClientMode === 'p2p') {
+            loadPeerJS().then((Peer) => {
+              if (manualDisconnect) return;
+              try { activePhonePeer?.destroy(); } catch (_) {}
+              const peer = new Peer({
+                config: {
+                  iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                  ]
+                }
+              });
+              activePhonePeer = peer;
+              peer.on('open', () => {
+                if (manualDisconnect || activePhonePeer !== peer) return;
+                const conn = peer.connect(remoteHostId, { reliable: true });
+                conn.on('data', applyRemoteCommand);
+                conn.on('open', () => {
+                  if (manualDisconnect || activePhonePeer !== peer) return;
+                  markPhoneConnected(
+                    (payload) => { try { if (conn.open) conn.send(payload); } catch (_) {} },
+                    () => { try { conn.close(); } catch (_) {} try { peer.destroy(); } catch (_) {} }
+                  );
+                });
+                conn.on('close', () => {
+                  activePhoneConn = null;
+                  document.getElementById('remote-full-border')?.remove();
+                  if (!manualDisconnect && noticeEl) {
+                    noticeEl.classList.remove('is-connected');
+                    noticeEl.innerHTML = '<strong>Reconnecting to PC...</strong><span>Waiting for PC session (' + remoteHostId + ')</span>';
+                    schedulePhoneRetry();
+                  }
+                });
+              });
+              peer.on('error', () => {
+                document.getElementById('remote-full-border')?.remove();
+                if (!manualDisconnect) schedulePhoneRetry();
+              });
+            }).catch(() => {
+              if (noticeEl) noticeEl.innerHTML = '<strong>Remote Connection Failed</strong><span>Could not load P2P library.</span>';
+            });
+            return;
+          }
+
+          loadMqtt().then((mqtt) => {
+            if (manualDisconnect) return;
+            try { activePhoneClient?.end(true); } catch (_) {}
+            const toHost = 'kaicap/v1/' + remoteHostId + '/to-host';
+            const toPhone = 'kaicap/v1/' + remoteHostId + '/to-phone';
+            const brokerUrl = MQTT_BROKERS[brokerIndex];
+            const client = mqtt.connect(brokerUrl, {
+              clean: true,
+              connectTimeout: 8000,
+              reconnectPeriod: 0,
+              will: { topic: toHost, payload: JSON.stringify({ type: '__bye' }), qos: 0, retain: false }
+            });
+            activePhoneClient = client;
+            let hostConfirmed = false;
+            client.on('connect', () => {
+              if (manualDisconnect || activePhoneClient !== client) return;
+              client.subscribe(toPhone, { qos: 0 }, (err) => {
+                if (err) return;
+                const sendHello = () => {
+                  try { if (client.connected && !hostConfirmed) client.publish(toHost, JSON.stringify({ type: '__hello' })); } catch (_) {}
+                };
+                sendHello();
+                helloTimer = setInterval(sendHello, 2500);
+              });
+            });
+            client.on('message', (_topic, buf) => {
+              if (manualDisconnect || activePhoneClient !== client) return;
+              let msg = null;
+              try { msg = JSON.parse(buf.toString()); } catch (_) { return; }
+              if (!msg || typeof msg !== 'object') return;
+              if (msg.type === '__hostBye') {
+                hostConfirmed = false;
+                activePhoneConn = null;
+                document.getElementById('remote-full-border')?.remove();
+                if (noticeEl) {
+                  noticeEl.classList.remove('is-connected');
+                  noticeEl.innerHTML = '<strong>Reconnecting to PC...</strong><span>Waiting for PC session (' + remoteHostId + ')</span>';
+                }
+                if (!helloTimer) {
+                  helloTimer = setInterval(() => {
+                    try { if (client.connected && !hostConfirmed) client.publish(toHost, JSON.stringify({ type: '__hello' })); } catch (_) {}
+                  }, 2500);
+                }
+                return;
+              }
+              if (!hostConfirmed) {
+                hostConfirmed = true;
+                markPhoneConnected(
+                  (payload) => { try { if (client.connected) client.publish(toHost, JSON.stringify(payload)); } catch (_) {} },
+                  () => {
+                    try { if (client.connected) client.publish(toHost, JSON.stringify({ type: '__bye' })); } catch (_) {}
+                    try { client.end(true); } catch (_) {}
+                  }
+                );
+              }
+              if (msg.type !== '__ack') applyRemoteCommand(msg);
+            });
+            client.on('close', () => {
+              if (activePhoneClient !== client) return;
+              if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+              activePhoneConn = null;
+              document.getElementById('remote-full-border')?.remove();
+              if (!manualDisconnect && noticeEl) {
+                noticeEl.classList.remove('is-connected');
+                noticeEl.innerHTML = '<strong>Reconnecting to PC...</strong><span>Waiting for PC session (' + remoteHostId + ')</span>';
+                schedulePhoneRetry();
+              }
+            });
+            client.on('error', () => {
+              if (activePhoneClient !== client) return;
+              try { client.end(true); } catch (_) {}
+            });
+          }).catch(() => {
+            if (noticeEl) {
+              noticeEl.innerHTML = '<strong>Remote Connection Failed</strong><span>Could not load remote library.</span>';
+            }
+          });
+        }
+        connectPhone();
+        return;
+      }
+
+      // PC Host Mode ("Phone Remote (QR)")
+      let hostClient = null;
+      let hostPeer = null;
+      let hostConn = null;
+      let currentRoomId = null;
+      let remoteMode = 'mqtt';
+      try {
+        if (sessionStorage.getItem('kaicap-remote-mode') === 'p2p') remoteMode = 'p2p';
+      } catch (_) {}
+      let keepAliveCtx = null;
+
+      function startHostKeepAlive() {
+        if (keepAliveCtx) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          keepAliveCtx = new AC();
+          const osc = keepAliveCtx.createOscillator();
+          const gain = keepAliveCtx.createGain();
+          gain.gain.value = 0.00001;
+          osc.connect(gain);
+          gain.connect(keepAliveCtx.destination);
+          osc.start();
+        } catch (_) {}
+      }
+
+      function stopHostKeepAlive() {
+        if (!keepAliveCtx) return;
+        try { keepAliveCtx.close(); } catch (_) {}
+        keepAliveCtx = null;
+      }
+
+      let QrFactory = null;
+      let qrKittenImg = null;
+      async function loadQRGen() {
+        if (QrFactory) return QrFactory;
+        const mod = await import('https://esm.sh/qrcode-generator@1.4.4');
+        QrFactory = mod.default || mod;
+        return QrFactory;
+      }
+      function loadKittenImage() {
+        if (qrKittenImg && qrKittenImg.complete && qrKittenImg.naturalWidth > 0) return Promise.resolve(qrKittenImg);
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => { qrKittenImg = img; resolve(img); };
+          img.onerror = () => resolve(null);
+          img.src = './assets/qr-kitten.jpg';
+        });
+      }
+
+      async function renderArtisticQR(url, roomId) {
+        if (!qrCanvas) return;
+        const ctx = qrCanvas.getContext('2d');
+        if (!ctx) return;
+        try {
+          const [qrcode, bgImg] = await Promise.all([loadQRGen(), loadKittenImage()]);
+          const qr = qrcode(0, 'H');
+          qr.addData(url);
+          qr.make();
+          const count = qr.getModuleCount();
+          const size = qrCanvas.width;
+          const pad = 22;
+          const qrSpan = size - pad * 2;
+          const cell = qrSpan / count;
+
+          ctx.clearRect(0, 0, size, size);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, size, size);
+
+          // Full-color kitten photo underneath QR area
+          if (bgImg) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(pad, pad, qrSpan, qrSpan);
+            ctx.clip();
+            ctx.drawImage(bgImg, pad, pad, qrSpan, qrSpan);
+            ctx.restore();
+          }
+
+          const isFinder = (r, c) =>
+            (r < 8 && c < 8) || (r < 8 && c >= count - 8) || (r >= count - 8 && c < 8);
+          const isTiming = (r, c) => (r === 6 && c >= 8 && c < count - 8) || (c === 6 && r >= 8 && r < count - 8);
+          const alignCenter = count - 7;
+          const isAlign = (r, c) => count >= 25 && Math.abs(r - alignCenter) <= 2 && Math.abs(c - alignCenter) <= 2;
+
+          const centerR = count * 0.5;
+          const centerClear = count * 0.21;
+
+          // Draw timing patterns & alignment pattern as crisp full cells
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (isFinder(r, c)) continue;
+              const x = pad + c * cell;
+              const y = pad + r * cell;
+              const dark = qr.isDark(r, c);
+
+              if (isTiming(r, c) || isAlign(r, c)) {
+                ctx.fillStyle = dark ? '#000000' : '#ffffff';
+                ctx.fillRect(x, y, cell + 0.3, cell + 0.3);
+                continue;
+              }
+
+              const distC = Math.hypot(r + 0.5 - centerR, c + 0.5 - centerR);
+              if (distC < centerClear) continue;
+
+              // 30% centered square data dots (keeps ~70% of the kitten photo clear)
+              const dotSize = cell * 0.30;
+              const off = (cell - dotSize) * 0.5;
+              ctx.fillStyle = dark ? '#000000' : 'rgba(255, 255, 255, 0.68)';
+              ctx.fillRect(x + off, y + off, dotSize, dotSize);
+            }
+          }
+
+          // Crisp solid square Finder Eyes (with clean white quiet-zone border)
+          function drawFinder(fr, fc) {
+            const fx = pad + fc * cell;
+            const fy = pad + fr * cell;
+            const qx = fc === 0 ? fx : fx - cell;
+            const qy = fr === 0 ? fy : fy - cell;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(qx, qy, cell * 8, cell * 8);
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(fx, fy, cell * 7, cell * 7);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(fx + cell, fy + cell, cell * 5, cell * 5);
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(fx + cell * 2, fy + cell * 2, cell * 3, cell * 3);
+          }
+          drawFinder(0, 0);
+          drawFinder(0, count - 7);
+          drawFinder(count - 7, 0);
+
+          // Subtle dashed ring around the center kitten face
+          ctx.save();
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(size * 0.5, size * 0.5, centerClear * cell, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } catch (_) {}
+      }
+
+      let hostRetryTimer = null;
+      let hostSessionToken = 0;
+      let hostBrokerIndex = 0;
+      function setRegenBusy(busy) {
+        if (!regenBtn) return;
+        regenBtn.disabled = busy;
+        regenBtn.style.opacity = busy ? '0.55' : '';
+      }
+      function syncModeButtons() {
+        modeMqttBtn?.classList.toggle('active', remoteMode === 'mqtt');
+        modeP2pBtn?.classList.toggle('active', remoteMode === 'p2p');
+      }
+      syncModeButtons();
+
+      function stopHostTransports() {
+        if (hostClient && currentRoomId) {
+          try { hostClient.publish('kaicap/v1/' + currentRoomId + '/to-phone', JSON.stringify({ type: '__hostBye' })); } catch (_) {}
+        }
+        try { hostClient?.end(true); } catch (_) {}
+        try { hostConn?.close(); } catch (_) {}
+        try { hostPeer?.destroy(); } catch (_) {}
+        hostClient = null;
+        hostConn = null;
+        hostPeer = null;
+      }
+
+      function getInitSyncPayload() {
+        const activeTab = document.querySelector('.tab-btn.active')?.id || 'tab-software';
+        return {
+          type: 'initSync',
+          'driver-select': document.getElementById('driver-select')?.value,
+          'layout-select': document.getElementById('layout-select')?.value,
+          'zone-count-slider': document.getElementById('zone-count-slider')?.value,
+          'gen-style': document.getElementById('gen-style')?.value,
+          'gen-direction': document.getElementById('gen-direction')?.value,
+          activeTab
+        };
+      }
+
+      function handleHostControlMessage(msg, replyFn) {
+        applyRemoteCommand(msg);
+        if (msg?.type === 'click' && (msg.id === 'gen-generate' || msg.id === 'gen-surprise' || msg.id === 'gen-reroll')) {
+          setTimeout(() => {
+            const colors = {};
+            const stage = document.getElementById('custom-stage');
+            stage?.querySelectorAll('[data-node-id]').forEach((node) => {
+              const nid = node.getAttribute('data-node-id');
+              const shape = node.querySelector('.led-node-shape');
+              const fill = shape ? (shape.style.fill || getComputedStyle(shape).fill) : '';
+              if (nid && fill) colors[nid] = fill;
+            });
+            replyFn({
+              type: 'syncGen',
+              style: document.getElementById('gen-style')?.value,
+              direction: document.getElementById('gen-direction')?.value,
+              colors
+            });
+          }, 40);
+        }
+      }
+
+      async function startHostSession(roomId, openModal, retryCount = 0) {
+        if (hostRetryTimer) { clearTimeout(hostRetryTimer); hostRetryTimer = null; }
+        if (openModal && dialog && !dialog.open) dialog.showModal();
+        try { sessionStorage.setItem('kaicap-remote-room', roomId); } catch (_) {}
+        const shareUrl = window.location.origin + window.location.pathname + '?remote=' + roomId + (remoteMode === 'p2p' ? '&mode=p2p' : '');
+        if (shareInput) shareInput.value = shareUrl;
+        renderArtisticQR(shareUrl, roomId);
+
+        const prevRoomId = currentRoomId;
+        currentRoomId = roomId;
+
+        if (remoteMode === 'p2p') {
+          try { hostClient?.end(true); } catch (_) {}
+          hostClient = null;
+          if (hostPeer && !hostPeer.destroyed && prevRoomId === roomId) return;
+          try { hostConn?.close(); } catch (_) {}
+          try { hostPeer?.destroy(); } catch (_) {}
+          hostConn = null;
+          hostPeer = null;
+
+          const myToken = ++hostSessionToken;
+          setRegenBusy(true);
+          if (connLabel) connLabel.textContent = 'Connecting...';
+          try {
+            const Peer = await loadPeerJS();
+            if (myToken !== hostSessionToken) return;
+            const peer = new Peer(roomId, {
+              config: {
+                iceServers: [
+                  { urls: 'stun:stun.l.google.com:19302' },
+                  { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+              }
+            });
+            hostPeer = peer;
+            peer.on('open', () => {
+              if (myToken !== hostSessionToken || hostPeer !== peer) return;
+              setRegenBusy(false);
+              if (connLabel) connLabel.textContent = 'Scan QR with phone — waiting...';
+              if (pairStatus) pairStatus.textContent = 'Ready';
+              if (hostDisconnectBtn) hostDisconnectBtn.hidden = false;
+            });
+            peer.on('disconnected', () => {
+              if (myToken !== hostSessionToken || hostPeer !== peer) return;
+              if (peer && !peer.destroyed) {
+                setTimeout(() => {
+                  try { if (myToken === hostSessionToken && peer && !peer.destroyed && peer.disconnected) peer.reconnect(); } catch (_) {}
+                }, 1000);
+              }
+            });
+            peer.on('connection', (conn) => {
+              if (myToken !== hostSessionToken || hostPeer !== peer) return;
+              hostConn = conn;
+              startHostKeepAlive();
+              if (connLabel) connLabel.textContent = 'Phone Connected!';
+              if (pairStatus) pairStatus.textContent = 'Live';
+              conn.on('open', () => {
+                try { conn.send(getInitSyncPayload()); } catch (_) {}
+              });
+              conn.on('data', (msg) => {
+                handleHostControlMessage(msg, (payload) => {
+                  try { if (conn.open) conn.send(payload); } catch (_) {}
+                });
+              });
+              conn.on('close', () => {
+                hostConn = null;
+                stopHostKeepAlive();
+                if (connLabel) connLabel.textContent = 'Phone disconnected — waiting...';
+                if (pairStatus) pairStatus.textContent = hostPeer ? 'Ready' : 'Off';
+              });
+            });
+            peer.on('error', (err) => {
+              if (myToken !== hostSessionToken || hostPeer !== peer) return;
+              const errType = err?.type || 'retry';
+              try { peer?.destroy(); } catch (_) {}
+              if (hostPeer === peer) hostPeer = null;
+              hostConn = null;
+              if (hostDisconnectBtn) hostDisconnectBtn.hidden = true;
+              if (errType === 'unavailable-id') {
+                const freshId = 'kaicap-' + Math.random().toString(36).slice(2, 8);
+                hostRetryTimer = setTimeout(() => startHostSession(freshId, false, 0), 300);
+                return;
+              }
+              if ((errType === 'network' || errType === 'server-error' || errType === 'socket-error') && retryCount < 3) {
+                if (pairStatus) pairStatus.textContent = 'Connecting';
+                if (connLabel) connLabel.textContent = 'Connecting...';
+                hostRetryTimer = setTimeout(() => startHostSession(roomId, false, retryCount + 1), 1500);
+                return;
+              }
+              setRegenBusy(false);
+              if (pairStatus) pairStatus.textContent = 'Off';
+              if (connLabel) connLabel.textContent = 'Offline — click Regenerate QR';
+            });
+          } catch (_) {
+            if (myToken !== hostSessionToken) return;
+            setRegenBusy(false);
+            hostPeer = null;
+            if (connLabel) connLabel.textContent = 'Offline — check internet';
+          }
+          return;
+        }
+
+        if (hostPeer) {
+          try { hostConn?.close(); } catch (_) {}
+          try { hostPeer?.destroy(); } catch (_) {}
+          hostConn = null;
+          hostPeer = null;
+        }
+
+        if (hostClient && hostClient.connected) {
+          if (prevRoomId && prevRoomId !== roomId) {
+            try { hostClient.publish('kaicap/v1/' + prevRoomId + '/to-phone', JSON.stringify({ type: '__hostBye' })); } catch (_) {}
+            try { hostClient.unsubscribe('kaicap/v1/' + prevRoomId + '/to-host'); } catch (_) {}
+          }
+          if (prevRoomId !== roomId) {
+            hostClient.subscribe('kaicap/v1/' + roomId + '/to-host', { qos: 0 });
+          }
+          setRegenBusy(false);
+          if (connLabel && (prevRoomId !== roomId || connLabel.textContent === 'Connecting...' || connLabel.textContent === 'Disconnected')) {
+            connLabel.textContent = 'Scan QR with phone — waiting...';
+          }
+          if (pairStatus && pairStatus.textContent !== 'Live') pairStatus.textContent = 'Ready';
+          if (hostDisconnectBtn) hostDisconnectBtn.hidden = false;
+          return;
+        }
+
+        const myToken = ++hostSessionToken;
+        setRegenBusy(true);
+        if (connLabel) connLabel.textContent = 'Connecting...';
+
+        try {
+          const mqtt = await loadMqtt();
+          if (myToken !== hostSessionToken) return;
+          try { hostClient?.end(true); } catch (_) {}
+          const brokerUrl = MQTT_BROKERS[hostBrokerIndex % MQTT_BROKERS.length];
+          const client = mqtt.connect(brokerUrl, {
+            clean: true,
+            connectTimeout: 8000,
+            reconnectPeriod: 0
+          });
+          hostClient = client;
+
+          client.on('connect', () => {
+            if (myToken !== hostSessionToken || hostClient !== client) return;
+            client.subscribe('kaicap/v1/' + currentRoomId + '/to-host', { qos: 0 }, () => {
+              if (myToken !== hostSessionToken || hostClient !== client) return;
+              setRegenBusy(false);
+              if (connLabel) connLabel.textContent = 'Scan QR with phone — waiting...';
+              if (pairStatus) pairStatus.textContent = 'Ready';
+              if (hostDisconnectBtn) hostDisconnectBtn.hidden = false;
+            });
+          });
+
+          client.on('message', (topic, buf) => {
+            if (myToken !== hostSessionToken || hostClient !== client) return;
+            if (topic !== 'kaicap/v1/' + currentRoomId + '/to-host') return;
+            let msg = null;
+            try { msg = JSON.parse(buf.toString()); } catch (_) { return; }
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === '__hello') {
+              startHostKeepAlive();
+              if (connLabel) connLabel.textContent = 'Phone Connected!';
+              if (pairStatus) pairStatus.textContent = 'Live';
+              client.publish('kaicap/v1/' + currentRoomId + '/to-phone', JSON.stringify(getInitSyncPayload()));
+              return;
+            }
+            if (msg.type === '__bye') {
+              stopHostKeepAlive();
+              if (connLabel) connLabel.textContent = 'Phone disconnected — waiting...';
+              if (pairStatus) pairStatus.textContent = 'Ready';
+              return;
+            }
+            handleHostControlMessage(msg, (payload) => {
+              try {
+                if (client.connected && hostClient === client) {
+                  client.publish('kaicap/v1/' + currentRoomId + '/to-phone', JSON.stringify(payload));
+                }
+              } catch (_) {}
+            });
+          });
+
+          const handleHostDrop = () => {
+            if (myToken !== hostSessionToken || hostClient !== client) return;
+            try { client.end(true); } catch (_) {}
+            if (hostClient === client) hostClient = null;
+            stopHostKeepAlive();
+            if (retryCount < 3) {
+              hostBrokerIndex = (hostBrokerIndex + 1) % MQTT_BROKERS.length;
+              if (pairStatus) pairStatus.textContent = 'Connecting';
+              if (connLabel) connLabel.textContent = 'Connecting...';
+              hostRetryTimer = setTimeout(() => startHostSession(currentRoomId, false, retryCount + 1), 1200);
+              return;
+            }
+            setRegenBusy(false);
+            if (hostDisconnectBtn) hostDisconnectBtn.hidden = true;
+            if (pairStatus) pairStatus.textContent = 'Off';
+            if (connLabel) connLabel.textContent = 'Offline — click Regenerate QR';
+          };
+
+          client.on('error', handleHostDrop);
+          client.on('close', handleHostDrop);
+        } catch (_) {
+          if (myToken !== hostSessionToken) return;
+          setRegenBusy(false);
+          hostClient = null;
+          if (connLabel) connLabel.textContent = 'Offline — check internet';
+        }
+      }
+
+      function switchRemoteMode(nextMode) {
+        if (remoteMode === nextMode) return;
+        remoteMode = nextMode;
+        try { sessionStorage.setItem('kaicap-remote-mode', remoteMode); } catch (_) {}
+        syncModeButtons();
+        if (hostRetryTimer) { clearTimeout(hostRetryTimer); hostRetryTimer = null; }
+        hostSessionToken++;
+        stopHostKeepAlive();
+        stopHostTransports();
+        if (hostDisconnectBtn) hostDisconnectBtn.hidden = true;
+        const freshRoomId = 'kaicap-' + Math.random().toString(36).slice(2, 8);
+        setTimeout(() => startHostSession(freshRoomId, false, 0), 120);
+      }
+      modeMqttBtn?.addEventListener('click', () => switchRemoteMode('mqtt'));
+      modeP2pBtn?.addEventListener('click', () => switchRemoteMode('p2p'));
+
+      pairBtn?.addEventListener('click', () => {
+        let roomId = null;
+        try { roomId = sessionStorage.getItem('kaicap-remote-room'); } catch (_) {}
+        if (!roomId) roomId = 'kaicap-' + Math.random().toString(36).slice(2, 8);
+        startHostSession(roomId, true, 0);
+      });
+
+      try {
+        const savedRoom = sessionStorage.getItem('kaicap-remote-room');
+        if (savedRoom) startHostSession(savedRoom, false, 0);
+      } catch (_) {}
+
+      regenBtn?.addEventListener('click', () => {
+        if (regenBtn.disabled) return;
+        if (hostRetryTimer) { clearTimeout(hostRetryTimer); hostRetryTimer = null; }
+        stopHostKeepAlive();
+        const newRoomId = 'kaicap-' + Math.random().toString(36).slice(2, 8);
+        startHostSession(newRoomId, false, 0);
+      });
+
+      hostDisconnectBtn?.addEventListener('click', () => {
+        try { sessionStorage.removeItem('kaicap-remote-room'); } catch (_) {}
+        if (hostRetryTimer) { clearTimeout(hostRetryTimer); hostRetryTimer = null; }
+        hostSessionToken++;
+        stopHostKeepAlive();
+        stopHostTransports();
+        currentRoomId = null;
+        hostDisconnectBtn.hidden = true;
+        if (pairStatus) pairStatus.textContent = 'Off';
+        if (connLabel) connLabel.textContent = 'Disconnected';
+        dialog?.close();
+      });
+
+      closeBtn?.addEventListener('click', () => dialog?.close());
+      copyBtn?.addEventListener('click', async () => {
+        if (!shareInput?.value) return;
+        try {
+          await navigator.clipboard.writeText(shareInput.value);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
+        } catch (_) {}
+      });
+    })();
+  </script>
 </body>
 
 </html>
