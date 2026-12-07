@@ -8,11 +8,13 @@
   const btn = document.getElementById('topThemeToggleBtn');
   const tendrilCanvas = document.getElementById('tendril-canvas');
 
-  let currentTheme = localStorage.getItem('kaicap-subpage-theme') === 'light' ? 'light' : 'dark';
+  const savedTheme = sessionStorage.getItem('kaicap-theme') || sessionStorage.getItem('kaicap-subpage-theme');
+  let currentTheme = savedTheme === 'light' ? 'light' : 'dark';
   function applyTheme(next) {
     currentTheme = next === 'light' ? 'light' : 'dark';
     root.classList.toggle('light-theme', currentTheme === 'light');
-    localStorage.setItem('kaicap-subpage-theme', currentTheme);
+    sessionStorage.setItem('kaicap-theme', currentTheme);
+    sessionStorage.setItem('kaicap-subpage-theme', currentTheme);
   }
   applyTheme(currentTheme);
 

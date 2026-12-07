@@ -2228,36 +2228,154 @@
 
     .footer-nav-btn,
     .footer-link {
+      position: relative;
       display: inline-flex;
       align-items: center;
       background: none;
       border: none;
-      padding: 4px 2px;
+      padding: 4px 2px 5px;
       font: inherit;
       font-size: 12px;
       line-height: 1.2;
       color: #c5c9d4;
       text-decoration: none;
       cursor: pointer;
-      transition: color 0.16s ease;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .footer-nav-btn::after,
+    .footer-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      border-radius: 999px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
     }
 
     .footer-nav-btn:hover,
-    .footer-link:hover {
+    .footer-nav-btn:focus-visible,
+    .footer-link:hover,
+    .footer-link:focus-visible {
       color: #ffffff;
+      transform: translateY(-1px);
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+
+    .footer-nav-btn:hover::after,
+    .footer-nav-btn:focus-visible::after,
+    .footer-link:hover::after,
+    .footer-link:focus-visible::after {
+      transform: scaleX(1);
     }
 
     .footer-contact-mail {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
       font-size: 12px;
       font-weight: 500;
       color: #ffffff;
       text-decoration: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .footer-contact-mail-label {
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.4);
       padding-bottom: 1px;
     }
 
-    .footer-contact-mail:hover {
+    .footer-contact-mail:hover .footer-contact-mail-label {
       border-bottom-color: #ffffff;
+    }
+
+    .footer-soon-tag {
+      font-family: "Chakra Petch", monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(226, 234, 255, 0.85);
+    }
+
+    .soon-popover {
+      position: fixed;
+      z-index: 9999;
+      width: max-content;
+      max-width: min(270px, calc(100vw - 24px));
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(16, 20, 30, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #eef3ff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .soon-popover.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .light-theme .soon-popover {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+      color: #0b101b;
+    }
+
+    .soon-popover-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin: 0 0 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .soon-popover-sub {
+      font-size: 11px;
+      line-height: 1.4;
+      margin: 0 0 7px;
+      color: rgba(226, 234, 255, 0.72);
+    }
+
+    .light-theme .soon-popover-sub {
+      color: rgba(15, 23, 42, 0.68);
+    }
+
+    .soon-popover-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #60a5fa;
+      text-decoration: none;
+    }
+
+    .soon-popover-cta:hover {
+      text-decoration: underline;
+    }
+
+    .light-theme .soon-popover-cta {
+      color: #2563eb;
     }
 
     .footer-signoff-bar {
@@ -2626,6 +2744,12 @@
   </style>
 </head>
 <body class="light-theme">
+  <script>
+    try {
+      const savedTheme = sessionStorage.getItem('kaicap-theme') || sessionStorage.getItem('kaicap-subpage-theme');
+      if (savedTheme === 'dark') document.body.classList.remove('light-theme');
+    } catch (_) {}
+  </script>
   <!-- Preloader -->
   <div id="pageLoader" aria-hidden="true">
     <div class="loader-stage">
@@ -2863,17 +2987,19 @@
         </div>
 
         <nav class="footer-nav-row" aria-label="Footer navigation">
-          <button type="button" class="footer-nav-btn" data-goto-page="0">Overview</button>
-          <button type="button" class="footer-nav-btn" data-goto-page="1">Engine</button>
-          <button type="button" class="footer-nav-btn" data-goto-page="2">Hardware</button>
-          <button type="button" class="footer-nav-btn" data-goto-page="4">Effects</button>
-          <a href="./driver.html" class="footer-link">Web Driver</a>
-          <a href="./guide.html" class="footer-link">Setup Guide</a>
+          <a href="./driver.html" target="_blank" rel="noopener" class="footer-link">Web Driver</a>
+          <a href="./guide.html" class="footer-link">Guide</a>
           <a href="./about.html" class="footer-link">About</a>
+          <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener" class="footer-link" style="gap:5px">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
         </nav>
 
         <div>
-          <a href="#download-exe" class="footer-contact-mail" data-download-exe>kaicap-rgb-setup.exe ↗</a>
+          <a href="#download-exe" class="footer-contact-mail" data-download-exe aria-label="kaicap-rgb-setup.exe — Coming Soon"><span class="footer-contact-mail-label">kaicap-rgb-setup.exe</span> <span class="footer-soon-tag">Soon</span></a>
         </div>
       </div>
 
@@ -2891,11 +3017,11 @@
 
   <!-- Top-Right Navigation + Theme Toggle Orb -->
   <nav class="top-studio-nav" id="topStudioNav" aria-label="Top navigation">
-    <a href="./driver.html">Driver</a>
+    <a href="./driver.html" target="_blank" rel="noopener">Driver</a>
     <a href="./guide.html">Guide</a>
     <a href="./about.html">About</a>
-    <a href="#download-exe" data-download-exe title="Desktop App (.exe) — Coming Soon">Desktop <span class="top-studio-soon">Soon</span></a>
     <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener">GitHub</a>
+    <a href="#download-exe" data-download-exe aria-label="Desktop App (.exe) — Coming Soon">Desktop <span class="top-studio-soon">Soon</span></a>
   </nav>
   <div class="top-theme-wrap" id="topThemeWrap">
     <button
@@ -3852,11 +3978,20 @@
       const heroHeader = document.getElementById('heroHeader');
       const viewButtons = document.querySelectorAll('.view-btn');
 
-      let currentTheme = 'light'; // 'light' (default) or 'dark'
+      let currentTheme = (() => {
+        try {
+          const saved = sessionStorage.getItem('kaicap-theme') || sessionStorage.getItem('kaicap-subpage-theme');
+          return saved === 'dark' ? 'dark' : 'light';
+        } catch (_) { return 'light'; }
+      })(); // 'light' (default) or 'dark'
       let currentView = 'hero';  // 'hero' | 'closeup' | 'top'
 
       function applyTheme(themeName) {
         currentTheme = themeName;
+        try {
+          sessionStorage.setItem('kaicap-theme', themeName);
+          sessionStorage.setItem('kaicap-subpage-theme', themeName);
+        } catch (_) {}
         const isLight = themeName === 'light';
 
         if (isLight) {
@@ -3939,7 +4074,7 @@
         }
       }
 
-      applyTheme('light');
+      applyTheme(currentTheme);
 
       // ── Liquid-Ink Shader Theme Transition Engine (WebGL1 Mask) ───────────
       (function initLiquidInkTransition() {
@@ -4605,6 +4740,8 @@
         let mouseVelX = 0, mouseVelY = 0;
         let pointerActive = false;
         let stalkingOtherUI = false;
+        let hoveringDesktopSoon = false;
+        let desktopHoverTime = 0;
 
         const driverBoxEl = document.getElementById('kaicap-driver-box');
 
@@ -4620,13 +4757,15 @@
           if (e.target.closest('#kaicap-driver-box') || isOverDriverBox(rawMouseX, rawMouseY)) {
             pointerActive = false;
             stalkingOtherUI = false;
+            hoveringDesktopSoon = false;
             return;
           }
+          hoveringDesktopSoon = Boolean(e.target.closest('#topStudioNav [data-download-exe]'));
           stalkingOtherUI = Boolean(e.target.closest('button, a, input, select, label') && !e.target.closest('#topThemeToggleBtn, .top-studio-nav'));
           pointerActive = true;
         }, { passive: true });
-        window.addEventListener('blur', () => { pointerActive = false; });
-        document.addEventListener('mouseleave', () => { pointerActive = false; });
+        window.addEventListener('blur', () => { pointerActive = false; hoveringDesktopSoon = false; });
+        document.addEventListener('mouseleave', () => { pointerActive = false; hoveringDesktopSoon = false; });
 
         const c0 = getBtnCircle();
         // Asymmetric angles & staggered delays so tendrils emerge one-by-one organically
@@ -4639,12 +4778,17 @@
           mode: 'dormant',
           tension: 0,
           snapCooldown: 0,
+          shakeDropCooldown: 0,
           gooScale: 0,
           gooX: c0.cx,
           gooY: c0.cy,
+          cursorSplat: 0,
           fadeAlpha: 1,
           strands: [],
-          droplets: []
+          droplets: [],
+          splats: [],
+          cursorTrail: [],
+          btnDrips: []
         };
 
         for (let i = 0; i < STRAND_COUNT; i++) {
@@ -4688,10 +4832,75 @@
           }
         }
 
+        function spawnButtonDrip(btnEl, hitX, hitY) {
+          if (!btnEl || tendrilSystem.btnDrips.length >= 5) return;
+          const r = btnEl.getBoundingClientRect();
+          const parsedRad = parseFloat(getComputedStyle(btnEl).borderRadius) || 0;
+          const rad = Math.min(r.height * 0.5, r.width * 0.5, Math.max(4, parsedRad));
+          const edgeZone = Math.max(16, rad + 4);
+          let side = 'bottom';
+          if (hitX - r.left < edgeZone) side = 'left';
+          else if (r.right - hitX < edgeZone) side = 'right';
+
+          const minX = r.left + Math.max(6, rad * 0.65);
+          const maxX = r.right - Math.max(6, rad * 0.65);
+          const targetX = side === 'left'
+            ? minX + 4
+            : side === 'right'
+              ? maxX - 4
+              : Math.max(minX, Math.min(maxX, hitX));
+
+          if (tendrilSystem.btnDrips.some(d => d.el === btnEl && Math.abs((d.el.getBoundingClientRect().left + d.relX) - targetX) < 18)) return;
+
+          const startProgress = side === 'bottom' ? 1.0 : Math.max(0.05, Math.min(0.85, ((hitY || r.top) - r.top) / Math.max(1, r.height)));
+          tendrilSystem.btnDrips.push({
+            el: btnEl,
+            side,
+            rad,
+            progress: startProgress,
+            relX: targetX - r.left,
+            x: targetX,
+            y: r.bottom,
+            halfBase: 9 + Math.random() * 4,
+            sag: 1,
+            maxSag: 5.5 + Math.random() * 3.5,
+            dripY: 0,
+            dripVy: 34,
+            dripDropped: false,
+            life: 1.0
+          });
+        }
+
+        function spawnScatterDrops(originX, originY, count) {
+          const baseAng = Math.atan2(mouseVelY || 0, mouseVelX || 1);
+          for (let k = 0; k < count; k++) {
+            if (tendrilSystem.droplets.length >= 14) break;
+            const ang = baseAng + (Math.random() - 0.5) * 1.4;
+            const spd = 150 + Math.random() * 190;
+            tendrilSystem.droplets.push({
+              x: originX + (Math.random() - 0.5) * 6,
+              y: originY + (Math.random() - 0.5) * 6,
+              vx: Math.cos(ang) * spd + mouseVelX * 0.22,
+              vy: Math.sin(ang) * spd + mouseVelY * 0.22,
+              radius: 1.4 + Math.random() * 1.2,
+              canStick: true,
+              life: 1.0
+            });
+          }
+        }
+
         function triggerSnapBack() {
           tendrilSystem.mode = 'snapping';
           tendrilSystem.snapCooldown = 0.32;
           tendrilSystem.tension = 0;
+          tendrilSystem.cursorSplat = 0.9;
+
+          const breakX = rawMouseX > -900 ? rawMouseX : tendrilSystem.gooX;
+          const breakY = rawMouseY > -900 ? rawMouseY : tendrilSystem.gooY;
+
+          // 3 clean elongated flying drops on snap-back (no cursor blob)
+          spawnScatterDrops(breakX, breakY, 3);
+
           for (let i = 0; i < tendrilSystem.strands.length; i++) {
             const s = tendrilSystem.strands[i];
             spawnSnapDroplets(s);
@@ -4720,18 +4929,30 @@
           if (tendrilSystem.snapCooldown > 0) {
             tendrilSystem.snapCooldown = Math.max(0, tendrilSystem.snapCooldown - dt);
           }
+          if (tendrilSystem.shakeDropCooldown > 0) {
+            tendrilSystem.shakeDropCooldown = Math.max(0, tendrilSystem.shakeDropCooldown - dt);
+          }
 
           const distToBtn = circleSDF(rawMouseX, rawMouseY, c);
           const overBox = isOverDriverBox(rawMouseX, rawMouseY) || document.activeElement?.tagName === 'IFRAME';
           const effectiveActive = pointerActive && !overBox;
           const stalkMaxDist = PROXIMITY_DIST * 1.45;
+          desktopHoverTime = (effectiveActive && hoveringDesktopSoon) ? (desktopHoverTime + dt) : 0;
 
           if (!effectiveActive) {
             if (tendrilSystem.mode === 'latched') triggerSnapBack();
             else if (tendrilSystem.mode === 'reaching') tendrilSystem.mode = 'dormant';
+          } else if (hoveringDesktopSoon) {
+            const flickSpeed = Math.hypot(mouseVelX, mouseVelY);
+            if (tendrilSystem.mode === 'latched' && flickSpeed > 1350) {
+              triggerSnapBack();
+            } else if (tendrilSystem.snapCooldown <= 0) {
+              tendrilSystem.mode = desktopHoverTime >= 0.35 ? 'latched' : 'reaching';
+            }
           } else if (stalkingOtherUI) {
             // Poised / coiled waiting to attack when cursor is on a nearby button
-            if (distToBtn < stalkMaxDist) {
+            if (tendrilSystem.mode === 'latched') triggerSnapBack();
+            else if (distToBtn < stalkMaxDist) {
               tendrilSystem.mode = 'reaching';
             } else {
               tendrilSystem.mode = 'dormant';
@@ -4760,6 +4981,11 @@
           if (tendrilSystem.mode === 'latched') {
             const rawT = Math.max(0, (distToBtn - LATCH_DIST * 0.65) / (SNAP_DIST - LATCH_DIST * 0.65));
             tendrilSystem.tension = Math.min(1, rawT);
+            const shakeSpeed = Math.hypot(mouseVelX, mouseVelY);
+            if (shakeSpeed > 440 && tendrilSystem.shakeDropCooldown <= 0 && rawMouseX > -900) {
+              spawnScatterDrops(rawMouseX, rawMouseY, shakeSpeed > 900 ? 2 : 1);
+              tendrilSystem.shakeDropCooldown = 0.11;
+            }
           } else {
             tendrilSystem.tension += (0 - tendrilSystem.tension) * (1 - Math.exp(-dt * 12));
           }
@@ -4872,18 +5098,106 @@
 
           for (let i = tendrilSystem.droplets.length - 1; i >= 0; i--) {
             const drop = tendrilSystem.droplets[i];
-            const dx = c.cx - drop.x, dy = c.cy - drop.y;
-            const dist = Math.hypot(dx, dy) || 1;
-            drop.vx += (dx / dist) * 680 * dt;
-            drop.vy += (dy / dist) * 680 * dt;
-            drop.vx *= Math.exp(-dt * 3.0);
-            drop.vy *= Math.exp(-dt * 3.0);
-            drop.x += drop.vx * dt;
-            drop.y += drop.vy * dt;
-            drop.life -= dt * 2.4;
-            if (drop.life <= 0 || circleSDF(drop.x, drop.y, c) < -2) {
-              tendrilSystem.droplets.splice(i, 1);
+            if (drop.canStick) {
+              drop.vy += 170 * dt;
+              drop.vx *= Math.exp(-dt * 1.35);
+              drop.vy *= Math.exp(-dt * 1.35);
+              drop.x += drop.vx * dt;
+              drop.y += drop.vy * dt;
+              drop.life -= dt * 0.9;
+
+              if (drop.life < 0.92 && drop.life > 0.1) {
+                const hitEl = document.elementFromPoint(drop.x, drop.y);
+                const hitBtn = hitEl && hitEl.closest('#topStudioNav a, .top-studio-soon, .page-cta, .hero-badge');
+                if (hitBtn) {
+                  spawnButtonDrip(hitBtn, drop.x, drop.y);
+                  tendrilSystem.droplets.splice(i, 1);
+                  continue;
+                }
+              }
+              if (drop.life <= 0) tendrilSystem.droplets.splice(i, 1);
+            } else {
+              const dx = c.cx - drop.x, dy = c.cy - drop.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              drop.vx += (dx / dist) * 520 * dt;
+              drop.vy += (dy / dist) * 520 * dt + 65 * dt;
+              drop.vx *= Math.exp(-dt * 2.6);
+              drop.vy *= Math.exp(-dt * 2.6);
+              drop.x += drop.vx * dt;
+              drop.y += drop.vy * dt;
+              drop.life -= dt * 2.1;
+              if (drop.life <= 0 || circleSDF(drop.x, drop.y, c) < -2) {
+                tendrilSystem.droplets.splice(i, 1);
+              }
             }
+          }
+
+          if (tendrilSystem.cursorSplat > 0) {
+            tendrilSystem.cursorSplat = Math.max(0, tendrilSystem.cursorSplat - dt * 0.35);
+            const curSpeed = Math.hypot(mouseVelX, mouseVelY);
+            if (tendrilSystem.cursorSplat > 0.25 && rawMouseX > -900) {
+              const overBtn = document.elementFromPoint(rawMouseX, rawMouseY)?.closest('#topStudioNav a, .top-studio-soon, .page-cta, .hero-badge');
+              if (overBtn) {
+                spawnButtonDrip(overBtn, rawMouseX, rawMouseY);
+                tendrilSystem.cursorSplat = Math.min(tendrilSystem.cursorSplat, 0.25);
+              }
+            }
+            if (tendrilSystem.cursorSplat > 0.25 && tendrilSystem.cursorTrail.length < 7) {
+              if (curSpeed > 120 && Math.random() < dt * 11) {
+                tendrilSystem.cursorTrail.push({
+                  x: rawMouseX + (Math.random() - 0.5) * 4,
+                  y: rawMouseY + (Math.random() - 0.5) * 4,
+                  r: (1.2 + Math.random() * 1.2) * tendrilSystem.cursorSplat,
+                  vy: 18,
+                  life: 1.0
+                });
+              } else if (curSpeed <= 120 && Math.random() < dt * 2.8) {
+                // Option C: periodic 1-2 crisp drops dripping straight down from cursor tip
+                tendrilSystem.cursorTrail.push({
+                  x: rawMouseX + 2 + (Math.random() - 0.5) * 4,
+                  y: rawMouseY + 12,
+                  r: (1.15 + Math.random() * 0.7) * tendrilSystem.cursorSplat,
+                  vy: 58,
+                  life: 1.0
+                });
+              }
+            }
+          }
+
+          for (let i = tendrilSystem.btnDrips.length - 1; i >= 0; i--) {
+            const bd = tendrilSystem.btnDrips[i];
+            const rect = bd.el.getBoundingClientRect();
+            bd.x = rect.left + bd.relX;
+            bd.y = rect.bottom;
+            if (bd.progress < 1) {
+              bd.progress = Math.min(1, bd.progress + dt * 3.8);
+            } else {
+              bd.sag += (bd.maxSag - bd.sag) * (1 - Math.exp(-dt * 10));
+              bd.life -= dt * 0.32;
+              if (!bd.dripDropped && bd.life < 0.72) {
+                bd.dripDropped = true;
+                bd.dripY = bd.y + bd.sag;
+              }
+              if (bd.dripDropped) {
+                bd.dripVy += 155 * dt;
+                bd.dripY += bd.dripVy * dt;
+              }
+            }
+            if (bd.life <= 0) tendrilSystem.btnDrips.splice(i, 1);
+          }
+
+          for (let i = tendrilSystem.splats.length - 1; i >= 0; i--) {
+            const sp = tendrilSystem.splats[i];
+            sp.life -= dt * (sp.decay || 0.9);
+            if (sp.drip) sp.y += sp.drip * dt;
+            if (sp.life <= 0) tendrilSystem.splats.splice(i, 1);
+          }
+          for (let i = tendrilSystem.cursorTrail.length - 1; i >= 0; i--) {
+            const ct = tendrilSystem.cursorTrail[i];
+            ct.vy = (ct.vy || 18) + 95 * dt;
+            ct.y += ct.vy * dt;
+            ct.life -= dt * 0.85;
+            if (ct.life <= 0) tendrilSystem.cursorTrail.splice(i, 1);
           }
         }
 
@@ -5055,16 +5369,202 @@
             const d = tendrilSystem.droplets[i];
             const r = d.radius * Math.min(1, d.life * 1.4);
             if (r < 0.4) continue;
+            const spd = Math.hypot(d.vx, d.vy);
+            const stretch = 1 + Math.min(1.6, spd * 0.005);
+            const ang = Math.atan2(d.vy, d.vx);
+            ctx.save();
+            ctx.translate(d.x, d.y);
+            ctx.rotate(ang);
+            ctx.scale(stretch, 1 / Math.sqrt(stretch));
             ctx.beginPath();
-            ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
             ctx.fillStyle = isDark ? '#e4ecfc' : '#070709';
             ctx.fill();
             ctx.beginPath();
-            ctx.arc(d.x - r * 0.3, d.y - r * 0.3, r * 0.35, 0, Math.PI * 2);
-            ctx.fillStyle = isDark ? '#ffffff' : 'rgba(245, 248, 255, 0.75)';
+            ctx.arc(-r * 0.28, -r * 0.28, r * 0.34, 0, Math.PI * 2);
+            ctx.fillStyle = isDark ? '#ffffff' : 'rgba(245, 248, 255, 0.78)';
             ctx.fill();
+            ctx.restore();
           }
           ctx.restore();
+        }
+
+        function drawSplatsAndCursorGoo(elapsed, isDark) {
+          if (tendrilSystem.btnDrips.length > 0) {
+            ctx.save();
+            const slimeColor = isDark ? '#e8effe' : '#06070a';
+            const sheenColor = isDark ? 'rgba(255, 255, 255, 0.88)' : 'rgba(220, 232, 255, 0.35)';
+            for (let i = 0; i < tendrilSystem.btnDrips.length; i++) {
+              const bd = tendrilSystem.btnDrips[i];
+              const rect = bd.el.getBoundingClientRect();
+              const a = Math.min(1, bd.life * 1.35) * tendrilSystem.fadeAlpha;
+              ctx.globalAlpha = a;
+
+              if (bd.progress < 1 && (bd.side === 'left' || bd.side === 'right')) {
+                // Phase 1 (00:04): Thin crisp slime coat hugging & sliding down the rounded corner
+                const rad = Math.min(rect.height * 0.5, bd.rad);
+                const t = bd.progress;
+                ctx.strokeStyle = slimeColor;
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                if (bd.side === 'left') {
+                  const cx = rect.left + rad;
+                  const cy = rect.bottom - rad;
+                  const aStart = Math.PI + (1 - t) * 0.45;
+                  const aEnd = Math.PI * 0.5 + (1 - t) * 0.45;
+                  ctx.arc(cx, cy, rad, aStart, aEnd, true);
+                } else {
+                  const cx = rect.right - rad;
+                  const cy = rect.bottom - rad;
+                  const aStart = 0 - (1 - t) * 0.45;
+                  const aEnd = Math.PI * 0.5 - (1 - t) * 0.45;
+                  ctx.arc(cx, cy, rad, aStart, aEnd, false);
+                }
+                ctx.stroke();
+              } else {
+                // Phase 2 (00:05): Hugs bottom border with a smooth shallow sag + 1 thin vertical drop
+                const shrink = Math.min(1, bd.life * 1.5);
+                const hb = bd.halfBase * shrink;
+                const sag = bd.sag * shrink;
+                const tipY = bd.y + sag;
+
+                ctx.fillStyle = slimeColor;
+                ctx.beginPath();
+                ctx.moveTo(bd.x - hb, bd.y - 1);
+                ctx.bezierCurveTo(
+                  bd.x - hb * 0.5, bd.y + sag * 0.15,
+                  bd.x - hb * 0.35, tipY,
+                  bd.x, tipY
+                );
+                ctx.bezierCurveTo(
+                  bd.x + hb * 0.35, tipY,
+                  bd.x + hb * 0.5, bd.y + sag * 0.15,
+                  bd.x + hb, bd.y - 1
+                );
+                ctx.closePath();
+                ctx.fill();
+
+                // Subtle rim sheen along the curve
+                ctx.beginPath();
+                ctx.moveTo(bd.x - hb * 0.55, bd.y + 0.5);
+                ctx.quadraticCurveTo(bd.x - hb * 0.2, tipY - 1, bd.x, tipY - 1);
+                ctx.strokeStyle = sheenColor;
+                ctx.lineWidth = 1.0;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // 1 thin crisp vertical falling drop (matching 00:05)
+                if (bd.dripDropped && bd.life > 0.15) {
+                  const dr = Math.max(0.7, 1.35 * shrink);
+                  ctx.fillStyle = slimeColor;
+                  ctx.beginPath();
+                  ctx.ellipse(bd.x, bd.dripY, dr, dr * 2.8, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+            ctx.restore();
+          }
+
+          if (tendrilSystem.splats.length > 0) {
+            ctx.save();
+            for (let i = 0; i < tendrilSystem.splats.length; i++) {
+              const sp = tendrilSystem.splats[i];
+              const a = Math.min(1, sp.life * 1.25);
+              ctx.globalAlpha = a * tendrilSystem.fadeAlpha;
+              ctx.beginPath();
+              for (let k = 0; k <= 10; k++) {
+                const ang = (k / 10) * Math.PI * 2;
+                const rad = sp.r * (0.82 + 0.28 * Math.sin(ang * 3 + sp.seed));
+                const px = sp.x + Math.cos(ang) * rad;
+                const py = sp.y + Math.sin(ang) * rad;
+                if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.closePath();
+              ctx.fillStyle = isDark ? '#dce6fc' : '#070709';
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(sp.x - sp.r * 0.28, sp.y - sp.r * 0.28, Math.max(0.5, sp.r * 0.24), 0, Math.PI * 2);
+              ctx.fillStyle = '#ffffff';
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          if (tendrilSystem.cursorTrail.length > 0) {
+            ctx.save();
+            for (let i = 0; i < tendrilSystem.cursorTrail.length; i++) {
+              const ct = tendrilSystem.cursorTrail[i];
+              const rad = Math.max(0.5, ct.r * ct.life);
+              ctx.globalAlpha = Math.min(1, ct.life) * tendrilSystem.fadeAlpha;
+              ctx.fillStyle = isDark ? '#e8effe' : '#06070a';
+              ctx.beginPath();
+              ctx.ellipse(ct.x, ct.y, rad * 0.85, rad * 1.55, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          const cs = tendrilSystem.cursorSplat;
+          if (cs > 0.03 && tendrilSystem.mode !== 'latched' && rawMouseX > -900) {
+            const slimeCol = isDark ? '#e8effe' : '#06070a';
+            const sheenCol = isDark ? 'rgba(255, 255, 255, 0.9)' : 'rgba(220, 232, 255, 0.42)';
+            const spd = Math.hypot(mouseVelX, mouseVelY);
+            const tailLen = Math.min(34, spd * 0.026) * cs;
+
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, cs * 1.15) * tendrilSystem.fadeAlpha;
+
+            // Option B: Stretched Liquid Comet Tail opposite to movement direction
+            if (tailLen > 3 && spd > 35) {
+              const ang = Math.atan2(mouseVelY, mouseVelX) + Math.PI;
+              const tx = rawMouseX + Math.cos(ang) * tailLen;
+              const ty = rawMouseY + Math.sin(ang) * tailLen;
+              const nx = -Math.sin(ang), ny = Math.cos(ang);
+              const baseW = 4.6 * cs;
+
+              ctx.fillStyle = slimeCol;
+              ctx.beginPath();
+              ctx.moveTo(rawMouseX + nx * baseW, rawMouseY + ny * baseW);
+              ctx.quadraticCurveTo((rawMouseX + tx) * 0.5 + nx * baseW * 0.25, (rawMouseY + ty) * 0.5 + ny * baseW * 0.25, tx, ty);
+              ctx.quadraticCurveTo((rawMouseX + tx) * 0.5 - nx * baseW * 0.25, (rawMouseY + ty) * 0.5 - ny * baseW * 0.25, rawMouseX - nx * baseW, rawMouseY - ny * baseW);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.moveTo(rawMouseX + nx * baseW * 0.4, rawMouseY + ny * baseW * 0.4);
+              ctx.lineTo(rawMouseX + (tx - rawMouseX) * 0.65 + nx * baseW * 0.12, rawMouseY + (ty - rawMouseY) * 0.65 + ny * baseW * 0.12);
+              ctx.strokeStyle = sheenCol;
+              ctx.lineWidth = Math.max(0.6, 1.1 * cs);
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            }
+
+            // Option C: Dripping Slime Coat + hanging sag under cursor tip
+            const cx = rawMouseX + 3;
+            const cy = rawMouseY + 7;
+            const hb = 6.2 * cs;
+            const sag = (5.5 + Math.sin(elapsed * 7) * 1.2) * cs;
+            ctx.fillStyle = slimeCol;
+            ctx.beginPath();
+            ctx.moveTo(cx - hb, cy - 2);
+            ctx.bezierCurveTo(cx - hb * 0.45, cy + sag * 0.2, cx - hb * 0.35, cy + sag, cx, cy + sag);
+            ctx.bezierCurveTo(cx + hb * 0.35, cy + sag, cx + hb * 0.45, cy + sag * 0.2, cx + hb, cy - 2);
+            ctx.quadraticCurveTo(cx, cy - 5 * cs, cx - hb, cy - 2);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(cx - hb * 0.45, cy);
+            ctx.quadraticCurveTo(cx - hb * 0.18, cy + sag * 0.7, cx, cy + sag - 1);
+            ctx.strokeStyle = sheenCol;
+            ctx.lineWidth = Math.max(0.6, 1.0 * cs);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.restore();
+          }
         }
 
         // ── Idle Mini-Tentacles (staggered one-by-one S-curves) + Sonar Pulse Waves ──
@@ -5537,6 +6037,7 @@
               drawStrand(tendrilSystem.strands[i], tendrilSystem.tension, isDark);
             }
             drawDroplets(isDark);
+            drawSplatsAndCursorGoo(elapsed, isDark);
             drawGooCoating(elapsed, isDark);
             ctx.restore();
           } else if (tendrilCanvasDirty) {
@@ -5623,6 +6124,76 @@
       document.querySelectorAll('[data-download-exe]').forEach((el) => {
         el.setAttribute('href', KAICAP_DOWNLOAD_URL);
       });
+
+      const soonPopover = document.createElement('div');
+      soonPopover.className = 'soon-popover';
+      soonPopover.setAttribute('role', 'status');
+      soonPopover.innerHTML =
+        '<div class="soon-popover-title">Hold on — Coming Soon</div>' +
+        '<div class="soon-popover-sub">Windows .exe is still cooking. Use the Web Driver meanwhile!</div>' +
+        '<a class="soon-popover-cta" href="./driver.html" target="_blank" rel="noopener">Open Web Driver →</a>';
+      document.body.appendChild(soonPopover);
+
+      let soonTimer = null;
+      let soonHoverTimer = null;
+      let soonPinned = false;
+      function closeSoonPopover() {
+        soonPopover.classList.remove('is-open');
+        soonPinned = false;
+        if (soonTimer) { clearTimeout(soonTimer); soonTimer = null; }
+        if (soonHoverTimer) { clearTimeout(soonHoverTimer); soonHoverTimer = null; }
+      }
+      function openSoonPopover(anchorEl, fromClick) {
+        if (!anchorEl || anchorEl.closest('#topStudioNav')) return;
+        if (soonHoverTimer) { clearTimeout(soonHoverTimer); soonHoverTimer = null; }
+        const rect = anchorEl.getBoundingClientRect();
+        const popW = soonPopover.offsetWidth || 250;
+        const popH = soonPopover.offsetHeight || 84;
+        const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width * 0.5 - popW * 0.5));
+        const showAbove = rect.top > popH + 20;
+        const top = showAbove ? (rect.top - popH - 10) : (rect.bottom + 10);
+        soonPopover.style.left = Math.round(left) + 'px';
+        soonPopover.style.top = Math.round(top) + 'px';
+        soonPopover.classList.add('is-open');
+        if (fromClick) {
+          soonPinned = true;
+          if (soonTimer) clearTimeout(soonTimer);
+          soonTimer = setTimeout(closeSoonPopover, 1500);
+        }
+      }
+      function scheduleHoverClose() {
+        if (soonPinned) return;
+        if (soonHoverTimer) clearTimeout(soonHoverTimer);
+        soonHoverTimer = setTimeout(() => {
+          if (!soonPinned) closeSoonPopover();
+        }, 90);
+      }
+
+      document.querySelectorAll('[data-download-exe]').forEach((el) => {
+        if (el.closest('#topStudioNav')) return;
+        el.addEventListener('mouseenter', () => {
+          if (!soonPinned) openSoonPopover(el, false);
+        });
+        el.addEventListener('mouseleave', scheduleHoverClose);
+      });
+      soonPopover.addEventListener('mouseenter', () => {
+        if (soonHoverTimer) { clearTimeout(soonHoverTimer); soonHoverTimer = null; }
+      });
+      soonPopover.addEventListener('mouseleave', scheduleHoverClose);
+
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-download-exe]');
+        if (trigger) {
+          e.preventDefault();
+          if (!trigger.closest('#topStudioNav')) openSoonPopover(trigger, true);
+          return;
+        }
+        if (!e.target.closest('.soon-popover')) closeSoonPopover();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSoonPopover();
+      });
+      window.addEventListener('scroll', closeSoonPopover, { passive: true });
 
       presetButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -6957,6 +7528,47 @@
         }
         if (window.__kaicap3DReady) armObserver();
         else window.addEventListener('kaicap:3d-ready', armObserver, { once: true });
+      })();
+
+      // Defer subpage + driver prefetching until page AND 3D keyboard have fully loaded
+      (function deferSubpagePrefetch() {
+        let injected = false;
+        function injectPrefetch() {
+          if (injected) return;
+          if (document.readyState !== 'complete' || !window.__kaicap3DReady) return;
+          injected = true;
+          const run = () => {
+            const urls = [
+              './guide.html',
+              './about.html',
+              './styles/subpages.css?v=5',
+              './src/ui/subpage-theme.js?v=3',
+              './driver.html',
+              './dist/app.bundle.css?v=2',
+              './dist/app.bundle.js?v=1'
+            ];
+            urls.forEach((href) => {
+              const link = document.createElement('link');
+              link.rel = 'prefetch';
+              link.href = href;
+              document.head.appendChild(link);
+            });
+            if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+              const spec = document.createElement('script');
+              spec.type = 'speculationrules';
+              spec.textContent = JSON.stringify({
+                prerender: [{ urls: ['./guide.html', './about.html'], eagerness: 'moderate' }],
+                prefetch: [{ urls: ['./driver.html'], eagerness: 'moderate' }]
+              });
+              document.head.appendChild(spec);
+            }
+          };
+          if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2500 });
+          else setTimeout(run, 400);
+        }
+        window.addEventListener('load', injectPrefetch, { once: true });
+        window.addEventListener('kaicap:3d-ready', injectPrefetch, { once: true });
+        injectPrefetch();
       })();
     })();
   </script>

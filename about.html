@@ -14,7 +14,17 @@
   <meta property="og:title" content="About KaiCap — Open-Source WebHID RGB Controller" />
   <meta property="og:description" content="Zero-install WebHID RGB software that runs 100% locally in Chrome and Edge with built-in hardware safety guardrails." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
-  <link rel="stylesheet" href="./styles/subpages.css?v=4" />
+  <link rel="stylesheet" href="./styles/subpages.css?v=5" />
+  <script type="speculationrules">
+    {
+      "prerender": [
+        { "urls": ["./", "./guide.html"], "eagerness": "moderate" }
+      ],
+      "prefetch": [
+        { "urls": ["./driver.html"], "eagerness": "moderate" }
+      ]
+    }
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -96,6 +106,6 @@
       </span>
     </footer>
   </div>
-  <script type="module" src="./src/ui/subpage-theme.js?v=2"></script>
+  <script type="module" src="./src/ui/subpage-theme.js?v=3"></script>
 </body>
 </html>
