@@ -154,18 +154,68 @@ html.light-theme .nav a.page-cta {
     0 8px 20px rgba(0, 0, 0, 0.28);
 }
 
-.theme-btn {
-  width: 32px;
-  height: 32px;
+.top-theme-toggle {
+  position: relative;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--text);
+  border: none;
+  background: radial-gradient(circle at 33% 26%, #edf2fc 0%, #c4d1e8 34%, #8c9ec0 72%, #5c6e91 100%);
+  color: #0b0e16;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.92),
+    inset 0 -5px 10px rgba(16, 26, 52, 0.48),
+    0 8px 24px rgba(160, 195, 255, 0.24),
+    0 4px 12px rgba(0, 0, 0, 0.62);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
 }
+
+.top-theme-toggle::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 7px;
+  width: 18px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.08) 100%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+html.light-theme .top-theme-toggle {
+  background: radial-gradient(circle at 33% 26%, #343846 0%, #11131a 34%, #050508 72%, #000000 100%);
+  color: #f4f6ff;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.42),
+    inset 0 -3px 7px rgba(115, 140, 215, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.42),
+    0 2px 6px rgba(0, 0, 0, 0.30);
+}
+
+html.light-theme .top-theme-toggle::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.top-theme-toggle:hover { transform: scale(1.07); }
+.top-theme-toggle:active { transform: scale(0.93); }
+
+.top-theme-toggle svg {
+  width: 16px;
+  height: 16px;
+  position: absolute;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.top-theme-toggle .icon-sun { opacity: 1; transform: rotate(0deg) scale(1); }
+.top-theme-toggle .icon-moon { opacity: 0; transform: rotate(65deg) scale(0.45); }
+html.light-theme .top-theme-toggle .icon-sun { opacity: 0; transform: rotate(-65deg) scale(0.45); }
+html.light-theme .top-theme-toggle .icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
 
 .hero-badge {
   display: inline-block;
