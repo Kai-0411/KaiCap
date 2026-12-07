@@ -14,7 +14,7 @@
   <meta property="og:title" content="About KaiCap — Open-Source WebHID RGB Controller" />
   <meta property="og:description" content="Zero-install WebHID RGB software that runs 100% locally in Chrome and Edge with built-in hardware safety guardrails." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
-  <link rel="stylesheet" href="./styles/subpages.css?v=3" />
+  <link rel="stylesheet" href="./styles/subpages.css?v=4" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -62,9 +62,9 @@
       <section class="card">
         <h2>Privacy &amp; 100% Local Execution</h2>
         <ul>
-          <li><strong>Zero backend uploads:</strong> All WebHID USB packets, custom lighting profiles, and key matrix remaps run and stay locally inside your browser (<code>localStorage</code>).</li>
-          <li><strong>Zero accounts or telemetry:</strong> No sign-in required, no background Windows services, and zero tracking scripts.</li>
-          <li><strong>Hardware Safety Guardrails:</strong> Every outgoing packet passes through <code>SafetyGuardrail</code> to reject known bootloader, firmware-flash, and factory-reset opcodes.</li>
+          <li><span class="hl-safe">Zero backend uploads:</span> All WebHID USB packets, custom lighting profiles, and key matrix remaps run and stay locally inside your browser (<code>localStorage</code>).</li>
+          <li><span class="hl-safe">Zero accounts or telemetry:</span> No sign-in required, no background Windows services, and zero tracking scripts.</li>
+          <li><span class="hl-warn">Hardware Safety Guardrails:</span> Every outgoing packet passes through <code>SafetyGuardrail</code> to reject known bootloader, firmware-flash, and factory-reset opcodes.</li>
         </ul>
       </section>
 

@@ -14,7 +14,7 @@
   <meta property="og:title" content="KaiCap — Supported Devices &amp; WebHID Setup Guide" />
   <meta property="og:description" content="Connect supported USB &amp; 2.4GHz keyboards/mice or auto-configure unlisted RGB hardware directly in Chrome or Edge." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
-  <link rel="stylesheet" href="./styles/subpages.css?v=3" />
+  <link rel="stylesheet" href="./styles/subpages.css?v=4" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -95,25 +95,25 @@
       <section class="card">
         <h2>Quick 2-Step Setup (Built-In Drivers)</h2>
         <ol>
-          <li><strong>Close conflicting vendor software</strong> first (Razer Synapse, Corsair iCUE, Logitech G Hub, Lenovo Vantage/Legion Toolkit, HyperX NGENUITY) so Windows releases the USB HID interface.</li>
-          <li>Open the <a href="./driver.html"><strong>KaiCap WebHID Driver</strong></a> and click <strong>Auto-detect &amp; connect</strong>, then pick any effect in <strong>Software sync</strong>, <strong>Hardware FX</strong>, or <strong>Custom preset</strong>.</li>
+          <li class="callout-warn"><span class="hl-warn">Close conflicting vendor software first</span> (Razer Synapse, Corsair iCUE, Logitech G Hub, Lenovo Vantage/Legion Toolkit, HyperX NGENUITY) so Windows releases the USB HID interface.</li>
+          <li>Open the <a href="./driver.html"><strong>KaiCap WebHID Driver</strong></a> and click <span class="hl-action">Auto-detect &amp; connect</span>, then pick any effect in <span class="hl-action">Software sync</span>, <span class="hl-action">Hardware FX</span>, or <span class="hl-action">Custom preset</span>.</li>
         </ol>
       </section>
 
       <section class="card">
         <h2>If Your Device Brand or Model Isn&apos;t Listed</h2>
         <ol>
-          <li>Check <strong>Show all USB / Wireless / BT</strong> before clicking <strong>Auto-detect &amp; connect</strong> to expose all wired, 2.4GHz dongle, and Bluetooth HID devices in Chrome&apos;s picker.</li>
-          <li>If LEDs stay dark after connecting, open <strong>Compatibility &amp; tweaks &rarr; Auto-fill</strong>. KaiCap tests ranked Output/Feature HID collections and automatically saves the first working report format.</li>
-          <li>Still no light? Try <strong>Probe protocols</strong> so KaiCap tests common lighting formats automatically. <em>(Advanced users only: <strong>Custom Packet Template</strong> lets you paste a custom hex format where <code>{R} {G} {B}</code> fills in your chosen color.)</em></li>
-          <li>If keys light in the wrong order, open <strong>Key matrix remapper</strong> to pulse individual hardware slots and remap or swap keys visually.</li>
+          <li>Check <span class="hl-action">Show all USB / Wireless / BT</span> before clicking <span class="hl-action">Auto-detect &amp; connect</span> to expose all wired, 2.4GHz dongle, and Bluetooth HID devices in Chrome&apos;s picker.</li>
+          <li>If LEDs stay dark after connecting, open <span class="hl-action">Compatibility &amp; tweaks &rarr; Auto-fill</span>. KaiCap tests ranked Output/Feature HID collections and automatically saves the first working report format.</li>
+          <li>Still no light? Try <span class="hl-action">Probe protocols</span> so KaiCap tests common lighting formats automatically. <em>(Advanced users only: <span class="hl-action">Custom Packet Template</span> lets you paste a custom hex format where <code>{R} {G} {B}</code> fills in your chosen color.)</em></li>
+          <li>If keys light in the wrong order, open <span class="hl-action">Key matrix remapper</span> to pulse individual hardware slots and remap or swap keys visually.</li>
         </ol>
       </section>
 
       <section class="card">
         <h2>Built-In Hardware Drivers</h2>
         <p style="margin:0 0 8px; color:var(--muted); font-size:14px;">
-          All 15 hardware protocols below run 100% locally in your browser with locked safety guardrails blocking firmware-flash and factory-reset opcodes.
+          All 15 hardware protocols below run <span class="hl-safe">100% locally</span> in your browser with <span class="hl-safe">locked safety guardrails</span> blocking firmware-flash and factory-reset opcodes.
         </p>
         <div class="grid">
           <div class="drv"><div class="drv-title">Lenovo LOQ / Legion (ITE 4-Zone)</div><div class="drv-meta">Feature Report 0xCC &middot; 4-zone RGB &amp; Hardware FX</div></div>
