@@ -14,6 +14,7 @@
   <meta property="og:title" content="KaiCap — Supported Devices &amp; WebHID Setup Guide" />
   <meta property="og:description" content="Connect supported USB &amp; 2.4GHz keyboards/mice or auto-configure unlisted RGB hardware directly in Chrome or Edge." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
+  <link rel="stylesheet" href="./styles/subpages.css?v=1" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -23,75 +24,6 @@
     "publisher": { "@type": "Organization", "name": "KaiCap" }
   }
   </script>
-  <style>
-    :root {
-      --bg: #050811;
-      --card: #0c1222;
-      --raised: #141d33;
-      --text: #eef2ff;
-      --muted: #a5b4cf;
-      --dim: #7384a6;
-      --line: rgba(148, 163, 184, 0.16);
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-    }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 12px;
-      padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 32px;
-    }
-    .brand { font-size: 20px; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
-    .brand span { color: var(--accent); }
-    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .nav a {
-      text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 600;
-      padding: 6px 12px; border-radius: 999px; border: 1px solid transparent;
-    }
-    .nav a:hover { color: var(--text); background: var(--raised); }
-    .nav a.active { color: var(--accent); background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.32); }
-    .nav a.cta { background: var(--accent); color: #050811; }
-    .nav a.cta:hover { filter: brightness(1.06); }
-    h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.03em; }
-    .lead { font-size: 16.5px; color: var(--muted); margin: 0 0 28px; max-width: 72ch; }
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      padding: 22px 24px; margin-bottom: 20px;
-    }
-    h2 { font-size: 20px; margin: 0 0 12px; letter-spacing: -0.015em; }
-    ol, ul { margin: 0; padding-left: 20px; color: var(--muted); }
-    li { margin-bottom: 8px; }
-    strong { color: var(--text); }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9em;
-      background: var(--raised); padding: 2px 6px; border-radius: 6px;
-    }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
-      margin-top: 14px;
-    }
-    .drv {
-      background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
-    }
-    .drv-title { font-weight: 700; font-size: 14.5px; margin-bottom: 4px; color: var(--text); }
-    .drv-meta { font-size: 12.5px; color: var(--dim); }
-    .foot {
-      margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line);
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      font-size: 13px; color: var(--dim);
-    }
-    .foot a { color: var(--muted); text-decoration: none; }
-    .foot a:hover { color: var(--accent); }
-  </style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -128,16 +60,18 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <a class="brand" href="./">Kai<span>Cap</span>.</a>
+      <a class="brand" href="./">KaiCap.</a>
       <nav class="nav" aria-label="Primary navigation">
         <a href="./">3D Studio</a>
         <a href="./guide.html" class="active">Setup Guide</a>
         <a href="./about.html">About</a>
-        <a href="./driver.html" class="cta">Launch Web Driver &rarr;</a>
+        <a href="./driver.html" class="page-cta">Launch Web Driver &rarr;</a>
+        <button id="subThemeBtn" class="theme-btn" type="button" aria-label="Toggle Light and Dark theme" title="Toggle theme">&#9680;</button>
       </nav>
     </header>
 
     <main>
+      <div class="hero-badge">KAICAP WEB DRIVER &bull; SETUP &amp; DRIVERS</div>
       <h1>Supported Devices &amp; WebHID Setup Guide</h1>
       <p class="lead">
         Control keyboard, laptop, mouse, and ARGB strip lighting directly from Chromium browsers (Google Chrome, Microsoft Edge, Brave, Opera) with zero desktop bloatware.
@@ -206,5 +140,15 @@
       </span>
     </footer>
   </div>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      if (localStorage.getItem('kaicap-subpage-theme') === 'light') root.classList.add('light-theme');
+      document.getElementById('subThemeBtn')?.addEventListener('click', () => {
+        const isLight = root.classList.toggle('light-theme');
+        localStorage.setItem('kaicap-subpage-theme', isLight ? 'light' : 'dark');
+      });
+    })();
+  </script>
 </body>
 </html>
