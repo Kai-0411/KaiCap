@@ -11,6 +11,16 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4">
   <link rel="preconnect" href="https://esm.sh" crossorigin>
   <link rel="stylesheet" href="./dist/app.bundle.css?v=3">
+  <script type="speculationrules">
+    {
+      "prerender": [
+        { "urls": ["./guide.html", "./about.html"], "eagerness": "moderate" }
+      ],
+      "prefetch": [
+        { "urls": ["./"], "eagerness": "moderate" }
+      ]
+    }
+  </script>
   <style>
     @font-face {
       font-family: "Bruno Ace";

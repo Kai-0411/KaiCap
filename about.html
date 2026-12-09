@@ -17,8 +17,11 @@
   <link rel="stylesheet" href="./styles/subpages.css?v=5" />
   <script type="speculationrules">
     {
+      "prerender": [
+        { "urls": ["./guide.html", "./driver.html"], "eagerness": "moderate" }
+      ],
       "prefetch": [
-        { "urls": ["./guide.html", "./driver.html"], "eagerness": "conservative" }
+        { "urls": ["./"], "eagerness": "moderate" }
       ]
     }
   </script>
