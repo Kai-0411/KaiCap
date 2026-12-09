@@ -20,13 +20,15 @@ Each hardware RGB architecture must stay in its own Driver + Layout pair so **Pr
 |---|---|---|---|---|
 | **Lenovo LOQ / Legion 5 / IdeaPad Gaming** | ITE USB HID (`0x048D`, PIDs `0xC955..0xC995`, `0xFF89/0x00CC` 32B) | 4-Zone | **Verified ✅** | Implemented in `src/drivers/lenovo-loq-ite.js`. `Off/Static/Breath` + `Smooth/Wave` rainbow + live 4-zone custom Wave streaming. Non-RGB hotkey `0xC996` (`ITE 8176`) is intentionally excluded from strict picker. |
 | **Lenovo Legion 7 / Pro 7 / 9i** | ITE Spectrum USB HID (`0x048D`, e.g. `0xC968`, `0xC986`, `0xC197`, `0xFF89/0x0007`) | Per-Key | **Experimental Beta 🧪** | Implemented in `src/drivers/lenovo-legion-perkey.js` + `src/layouts/laptop-perkey.js`. Requires real Legion 7 hardware verification (`GetKeyMap` keycode LUT / exact 191B vs 960B report lengths & opcodes). |
-| **ASUS ROG / Strix / Zephyrus / TUF** | USB HID (`0x0B05`) + ACPI/WMI | 1-Zone / 4-Zone / Per-Key | **Partial ✅** | USB HID ROG N-Key models (`0xFF31` / Aura USB) work in WebHID; ACPI-only TUF/ROG models require Windows `.exe` bridge. |
-| **MSI Gaming (Raider / Stealth / Katana)** | Internal SteelSeries USB HID (`0x1038`) or EC Mystic Light | 3-Zone / Per-Key | **Partial ✅** | USB SteelSeries variants can run via WebHID; EC Mystic Light models require `.exe` bridge. |
-| **Razer Blade** | Razer Chroma USB HID (`0x1532`) | Per-Key / 1-Zone | **Supported ✅** | Covered by `src/drivers/razer-hid.js`; Blade-specific matrix dimensions/PIDs can be refined. |
-| **Clevo / Tongfang / XMG / Eluktronics** | ITE USB HID (`0x048D:0xCE00` / `0x6004`) or SMBus | 3-Zone / 4-Zone / Per-Key + Lightbar | **USB models Yes ✅** | USB HID ITE variants work in WebHID; SMBus variants require `.exe` bridge. |
-| **HP Omen / Victus** | Proprietary HP ACPI / WMI | 1-Zone / 4-Zone / Per-Key | **No ❌ (WebHID blocked)** | Requires local Windows `.exe` bridge service talking to HP WMI. |
-| **Acer Predator / Nitro** | Proprietary Acer ACPI / WMI | 4-Zone / Per-Key | **No ❌ (WebHID blocked)** | Requires local Windows `.exe` bridge service (PredatorSense/NitroSense WMI). |
-| **Alienware / Dell G-Series** | Internal Dell WMI / AWCC *(External AW keyboards use USB HID)* | Per-Key / Zones | **External USB Yes / Internal No ❌** | Built-in laptop keyboards usually require `.exe` bridge. |
+| **ASUS ROG / Strix / Zephyrus / Scar** | USB HID (`0x0B05`) | 4-Zone / Per-Key | **Supported (WebHID) ✅** | Implemented in `src/drivers/laptops.js` (`asus-rog-laptop`). Direct USB WebHID control with `laptop-4zone` default layout. |
+| **ASUS TUF (F15 / A15 / Dash)** | Windows ATKACPI (`\\.\ATKACPI`, WMI `0x00100056`) | 1-Zone / 4-Zone | **Needs .exe Bridge ⏳** | Scheduled for KaiCap Companion Windows `.exe` WebSocket bridge. Kernel ATKACPI device node is blocked from WebHID. |
+| **MSI Gaming (Raider / Stealth / Katana)** | Internal SteelSeries USB HID (`0x1038`) | 3-Zone / Per-Key | **Supported (WebHID) ✅** | Implemented in `src/drivers/laptops.js` (`msi-steelseries-laptop`). Runs via direct USB WebHID. |
+| **MSI Mystic Light (EC Bus)** | Embedded Controller (EC / SMBus IO ports `0x68/0x6C`) | 1-Zone / 3-Zone | **Needs .exe Bridge ⏳** | Scheduled for KaiCap Companion Windows `.exe` bridge. |
+| **Razer Blade (14 / 15 / 16 / 18)** | Razer Chroma USB HID (`0x1532`) | Per-Key / 1-Zone | **Supported (WebHID) ✅** | Implemented in `src/drivers/laptops.js` (`razer-blade-laptop`) with `laptop-perkey` default layout. |
+| **Clevo / Tongfang / XMG / Eluktronics** | ITE USB HID (`0x048D:0xCE00` / `0x6004`) | 4-Zone / Per-Key | **Supported (WebHID) ✅** | Implemented in `src/drivers/laptops.js` (`clevo-tongfang-laptop`). |
+| **Acer Predator / Nitro (16 / 17)** | Proprietary Acer WMI (`PredatorSense` / `NitroSense`) | 4-Zone / Per-Key | **Needs .exe Bridge ⏳** | Scheduled for KaiCap Companion Windows `.exe` bridge. |
+| **HP Omen / Victus (15 / 16)** | Proprietary HP WMI (`OmenCommandCenter` ACPI) | 1-Zone / 4-Zone / Per-Key | **Needs .exe Bridge ⏳** | Scheduled for KaiCap Companion Windows `.exe` bridge. |
+| **Alienware / Dell G-Series (G15 / G16 / m16)** | Alienware AWCC WMI / AlienFX ACPI | 4-Zone / Per-Key | **Needs .exe Bridge ⏳** | Scheduled for KaiCap Companion Windows `.exe` bridge. |
 
 ---
 
