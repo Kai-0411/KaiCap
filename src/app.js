@@ -1222,8 +1222,7 @@ copyDebugBtn.addEventListener('click', async () => {
   }
 });
 
-requestSupportBtn?.addEventListener('click', async (e) => {
-  e.preventDefault();
+requestSupportBtn?.addEventListener('click', () => {
   const info = manager.deviceInfo;
   const vidHex = info?.vendorId ? `0x${info.vendorId.toString(16).padStart(4, '0').toUpperCase()}` : 'Unknown';
   const pidHex = info?.productId ? `0x${info.productId.toString(16).padStart(4, '0').toUpperCase()}` : 'Unknown';
@@ -1249,14 +1248,11 @@ requestSupportBtn?.addEventListener('click', async (e) => {
     debugReport,
     '```'
   ].join('\n');
-  try {
-    await navigator.clipboard.writeText(debugReport);
+  navigator.clipboard?.writeText(debugReport).then(() => {
     logger.log('Copied device debug info to clipboard for support request.');
-  } catch {
-    // Ignore clipboard failure
-  }
+  }).catch(() => {});
   const url = `https://github.com/Kai-0411/KaiCap/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-  window.open(url, '_blank', 'noopener,noreferrer');
+  requestSupportBtn.setAttribute('href', url);
 });
 
 document.getElementById('tab-software').addEventListener('click', () => switchTab('software'));
