@@ -1038,7 +1038,7 @@ function startOrApplySoftwarePattern() {
           .catch(() => {})
           .finally(() => { hwInFlight = false; });
       }
-    }, 33);
+    }, 16);
   } else {
     pushCurrentSoftwareFrame(0);
   }

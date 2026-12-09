@@ -133,7 +133,7 @@ export function backgroundSleep(ms) {
  * seamlessly hands off to the shared Web Worker whenever rAF stalls (tab switch, minimize,
  * occluded window, or monitor/screen turned off).
  */
-export function createBackgroundLoop(onTick, bgIntervalMs = 33) {
+export function createBackgroundLoop(onTick, bgIntervalMs = 16) {
   let stopped = false;
   let rafId = null;
   let fallbackTimer = null;

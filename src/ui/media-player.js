@@ -327,7 +327,7 @@ export function initMediaPlayer({
 
       bgLoop = createBackgroundLoop((now) => {
         drawVideoFrame(now);
-      }, 33);
+      }, 16);
 
       onLog?.(`Playing video on keyboard: ${file.name}`);
       return;
@@ -356,7 +356,7 @@ export function initMediaPlayer({
             frameIndex = (frameIndex + 1) % frames.length;
           }
           pushSample(now);
-        }, 33);
+        }, 16);
         onLog?.(`Playing animated GIF (${frames.length} frames): ${file.name}`);
         return;
       }

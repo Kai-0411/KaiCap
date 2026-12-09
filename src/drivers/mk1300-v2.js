@@ -212,7 +212,7 @@ export const MK1300_V2_DRIVER = defineDriver({
         ctx.transport.clearInputQueue();
         await ctx.transport.sendRaw(packet, useAckOnlyInBg ? { packetDelayMs: 0 } : undefined);
         try {
-          await ctx.transport.readInputReport(40);
+          await ctx.transport.readInputReport(useAckOnlyInBg ? 12 : 40);
         } catch {
           if (useAckOnlyInBg) await backgroundSleep(2);
         }
