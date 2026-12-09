@@ -208,6 +208,18 @@ if (settings.syncRateMs) {
   syncRateVal.textContent = `${settings.syncRateMs} ms`;
 }
 
+function updateMk1300RevBanner() {
+  if (!mk1300RevBanner) return;
+  const isMk1300 = selectedDriver?.id === 'mk1300-v2' || manager.activeDriver?.id === 'mk1300-v2';
+  mk1300RevBanner.style.display = isMk1300 ? 'flex' : 'none';
+  if (isMk1300) {
+    const cfg = manager.transport?.config || selectedDriver.defaultTransport;
+    const isMode20 = cfg?.userLightSlot === 20;
+    if (mk1300RevCurrent) mk1300RevCurrent.textContent = isMode20 ? 'MK1300 · Rev 2.0 (M20)' : 'MK1300 · Rev 1 (M16)';
+    if (mk1300RevToggleBtn) mk1300RevToggleBtn.textContent = isMode20 ? 'Switch Rev 1' : 'Switch Rev 2.0';
+  }
+}
+
 mk1300RevToggleBtn?.addEventListener('click', async () => {
   const cfgBefore = manager.transport?.config || selectedDriver.defaultTransport;
   const currentSlot = cfgBefore?.userLightSlot === 20 ? 20 : 16;
@@ -717,18 +729,8 @@ const keyRemapper = initKeyRemapper({
   }),
   onSaveKeyMap: (nextMap) => {
     saveActiveKeyMap(nextMap, activeLayout.id);
-    if (mk1300RevBanner) {
-    const isMk1300 = selectedDriver?.id === 'mk1300-v2' || manager.activeDriver?.id === 'mk1300-v2';
-    mk1300RevBanner.style.display = isMk1300 ? 'block' : 'none';
-    if (isMk1300) {
-      const cfg = manager.transport?.config || selectedDriver.defaultTransport;
-      const isMode20 = cfg?.userLightSlot === 20;
-      if (mk1300RevCurrent) mk1300RevCurrent.textContent = isMode20 ? 'Rev 2.0 (Mode 20)' : 'Rev 1 (Mode 16)';
-      if (mk1300RevToggleBtn) mk1300RevToggleBtn.textContent = isMode20 ? 'Switch back to Rev 1 (Mode 16)' : 'Keys not glowing? Switch to Rev 2.0';
-    }
-  }
-
-  tweaksDrawer.render();
+    updateMk1300RevBanner();
+    tweaksDrawer.render();
   },
   onProbeSlot: async (slot) => {
     stopAllLiveModes(false);
@@ -1072,16 +1074,7 @@ function updateConnectionUi() {
   } else {
     deviceInfoEl.textContent = selectedDriver.sourceNote;
   }
-  if (mk1300RevBanner) {
-    const isMk1300 = selectedDriver?.id === 'mk1300-v2' || manager.activeDriver?.id === 'mk1300-v2';
-    mk1300RevBanner.style.display = isMk1300 ? 'block' : 'none';
-    if (isMk1300) {
-      const cfg = manager.transport?.config || selectedDriver.defaultTransport;
-      const isMode20 = cfg?.userLightSlot === 20;
-      if (mk1300RevCurrent) mk1300RevCurrent.textContent = isMode20 ? 'Rev 2.0 (Mode 20)' : 'Rev 1 (Mode 16)';
-      if (mk1300RevToggleBtn) mk1300RevToggleBtn.textContent = isMode20 ? 'Switch back to Rev 1 (Mode 16)' : 'Keys not glowing? Switch to Rev 2.0';
-    }
-  }
+  updateMk1300RevBanner();
 
   tweaksDrawer.render();
   keyRemapper.render();
@@ -1160,18 +1153,8 @@ if (sidebarBroadenFilter) {
   sidebarBroadenFilter.addEventListener('change', () => {
     broadenPickerFilter = sidebarBroadenFilter.checked;
     saveSettings({ broadenPickerFilter });
-    if (mk1300RevBanner) {
-    const isMk1300 = selectedDriver?.id === 'mk1300-v2' || manager.activeDriver?.id === 'mk1300-v2';
-    mk1300RevBanner.style.display = isMk1300 ? 'block' : 'none';
-    if (isMk1300) {
-      const cfg = manager.transport?.config || selectedDriver.defaultTransport;
-      const isMode20 = cfg?.userLightSlot === 20;
-      if (mk1300RevCurrent) mk1300RevCurrent.textContent = isMode20 ? 'Rev 2.0 (Mode 20)' : 'Rev 1 (Mode 16)';
-      if (mk1300RevToggleBtn) mk1300RevToggleBtn.textContent = isMode20 ? 'Switch back to Rev 1 (Mode 16)' : 'Keys not glowing? Switch to Rev 2.0';
-    }
-  }
-
-  tweaksDrawer.render();
+    updateMk1300RevBanner();
+    tweaksDrawer.render();
   });
 }
 
