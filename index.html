@@ -2959,7 +2959,6 @@
             class="driver-iframe"
             data-src="./driver.html?v=4"
             src="about:blank"
-            loading="lazy"
             allow="hid"
             title="KaiCap WebHID RGB Driver"
           ></iframe>
@@ -7232,7 +7231,10 @@
         function loadDriverFrame() {
           if (hydrated) return;
           hydrated = true;
-          drvFrame.src = drvFrame.dataset.src;
+          const curSrc = drvFrame.getAttribute('src');
+          if (!curSrc || curSrc === 'about:blank') {
+            drvFrame.src = drvFrame.dataset.src;
+          }
         }
         if (window.__kaicap3DReady) setTimeout(loadDriverFrame, 120);
         else window.addEventListener('kaicap:3d-ready', () => setTimeout(loadDriverFrame, 120), { once: true });
@@ -7687,30 +7689,36 @@
 
       animate();
 
-      // Defer 67 footer sprite PNGs until after 3D keyboard is ready AND user scrolls near footer
+      // Defer 67 footer sprite PNGs until after 3D keyboard is ready (or 1.5s fallback) AND user scrolls near footer
       (function deferFooterCrowd() {
         const footerStage = document.getElementById('footerCrowdStage');
         let started = false;
+        let armed = false;
         function startFooter() {
           if (started) return;
           started = true;
           initFooterWalkingCrowd();
         }
         function armObserver() {
+          if (armed) return;
+          armed = true;
           if ('IntersectionObserver' in window && footerStage) {
             const footerIo = new IntersectionObserver((entries) => {
               if (entries[0] && entries[0].isIntersecting) {
                 footerIo.disconnect();
                 startFooter();
               }
-            }, { rootMargin: '800px 0px', threshold: 0.01 });
+            }, { rootMargin: '1200px 0px', threshold: 0.01 });
             footerIo.observe(footerStage);
           } else {
-            setTimeout(startFooter, 2500);
+            setTimeout(startFooter, 1500);
           }
         }
         if (window.__kaicap3DReady) armObserver();
-        else window.addEventListener('kaicap:3d-ready', armObserver, { once: true });
+        else {
+          window.addEventListener('kaicap:3d-ready', armObserver, { once: true });
+          setTimeout(armObserver, 1500);
+        }
       })();
 
       // Defer subpage + driver prefetching until page AND 3D keyboard have fully loaded
