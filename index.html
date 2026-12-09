@@ -2859,7 +2859,7 @@
         <h1 class="hero-title">KaiCap RGB Studio</h1>
         <p class="hero-sub">Control per-key RGB, reactive effects &amp; profiles directly from your browser</p>
         <div class="page-actions" style="justify-content:center; margin-top:12px; gap:10px;">
-          <a href="#kaicap-driver-section" class="page-cta">Launch Web Driver →</a>
+          <button type="button" class="page-cta" data-goto-driver>Launch Web Driver →</button>
           <button type="button" class="page-cta page-cta-secondary" data-goto-page="1">Explore Features ↓</button>
         </div>
       </div>
@@ -2933,7 +2933,7 @@
           <div><div class="spec-val">Live</div><div class="spec-lbl">Sync</div></div>
         </div>
         <div class="page-actions">
-          <a href="#kaicap-driver-section" class="page-cta">Open Driver Box ↓</a>
+          <button type="button" class="page-cta" data-goto-driver>Open Driver Box ↓</button>
           <button type="button" class="page-cta page-cta-secondary" data-goto-page="0">Back to Top ↑</button>
         </div>
       </div>
@@ -2999,19 +2999,19 @@
         </div>
 
         <nav class="footer-nav-row" aria-label="Footer navigation">
-          <button type="button" class="footer-link" data-launch-driver style="background:none;border:none;padding:0;font:inherit;cursor:pointer;">Web Driver</button>
-          <a href="./guide.html" class="footer-link">Guide</a>
-          <a href="./about.html" class="footer-link">About</a>
-          <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener" class="footer-link" style="gap:5px">
+          <button type="button" class="footer-link" data-launch-driver>Web Driver</button>
+          <button type="button" class="footer-link" data-nav-url="./guide.html">Guide</button>
+          <button type="button" class="footer-link" data-nav-url="./about.html">About</button>
+          <button type="button" class="footer-link" data-nav-url="https://github.com/Kai-0411/KaiCap" data-nav-blank="1" style="gap:5px">
             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
             </svg>
             <span>GitHub</span>
-          </a>
+          </button>
         </nav>
 
         <div>
-          <a href="#download-exe" class="footer-contact-mail" data-download-exe aria-label="kaicap-rgb-setup.exe — Coming Soon"><span class="footer-contact-mail-label">kaicap-rgb-setup.exe</span> <span class="footer-soon-tag">Soon</span></a>
+          <button type="button" class="footer-contact-mail" data-download-exe aria-label="kaicap-rgb-setup.exe — Coming Soon" style="background:none;border:none;font:inherit;cursor:pointer;"><span class="footer-contact-mail-label">kaicap-rgb-setup.exe</span> <span class="footer-soon-tag">Soon</span></button>
         </div>
       </div>
 
@@ -3030,10 +3030,10 @@
   <!-- Top-Right Navigation + Theme Toggle Orb -->
   <nav class="top-studio-nav" id="topStudioNav" aria-label="Top navigation">
     <button type="button" data-launch-driver>Driver</button>
-    <a href="./guide.html">Guide</a>
-    <a href="./about.html">About</a>
-    <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener">GitHub</a>
-    <a href="#download-exe" data-download-exe aria-label="Desktop App (.exe) — Coming Soon">Desktop <span class="top-studio-soon">Soon</span></a>
+    <button type="button" data-nav-url="./guide.html">Guide</button>
+    <button type="button" data-nav-url="./about.html">About</button>
+    <button type="button" data-nav-url="https://github.com/Kai-0411/KaiCap" data-nav-blank="1">GitHub</button>
+    <button type="button" data-download-exe aria-label="Desktop App (.exe) — Coming Soon">Desktop <span class="top-studio-soon">Soon</span></button>
   </nav>
   <div class="top-theme-wrap" id="topThemeWrap">
     <button
@@ -6291,6 +6291,14 @@
         if (el.tagName === 'A') el.setAttribute('href', KAICAP_DRIVER_URL);
         else el.addEventListener('click', () => window.open(KAICAP_DRIVER_URL, '_blank', 'noopener'));
       });
+      document.querySelectorAll('[data-nav-url]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const url = el.getAttribute('data-nav-url');
+          if (!url) return;
+          if (el.getAttribute('data-nav-blank') === '1') window.open(url, '_blank', 'noopener');
+          else window.location.href = url;
+        });
+      });
       document.querySelectorAll('[data-download-exe]').forEach((el) => {
         el.removeAttribute('href');
         el.setAttribute('role', 'button');
@@ -6816,7 +6824,7 @@
           if (Number.isFinite(idx)) scrollToPage(idx);
           return;
         }
-        const driverAnchor = e.target.closest('a[href="#kaicap-driver-section"]');
+        const driverAnchor = e.target.closest('a[href="#kaicap-driver-section"], [data-goto-driver]');
         if (driverAnchor) {
           e.preventDefault();
           ensureKaicapIframeLoaded();
@@ -7229,7 +7237,7 @@
         if (window.__kaicap3DReady) setTimeout(loadDriverFrame, 120);
         else window.addEventListener('kaicap:3d-ready', () => setTimeout(loadDriverFrame, 120), { once: true });
         setTimeout(loadDriverFrame, 3000);
-        document.querySelectorAll('a[href="#kaicap-driver-section"]').forEach((a) => {
+        document.querySelectorAll('a[href="#kaicap-driver-section"], [data-goto-driver]').forEach((a) => {
           a.addEventListener('click', loadDriverFrame, { once: true });
         });
       })();
