@@ -108,13 +108,19 @@
       </section>
 
       <section class="card">
-        <h2>If Your Device Brand or Model Isn&apos;t Listed</h2>
+        <h2>Universal 4-Step Guide for Unlisted &amp; New Keyboards</h2>
+        <p style="margin:0 0 10px; color:var(--muted); font-size:14px;">
+          If your keyboard, mouse, or ARGB accessory is not listed in the dropdown, you can create a working driver profile in under 1 minute using KaiCap&apos;s universal tools:
+        </p>
         <ol>
-          <li>Check <span class="hl-action">Show all USB / Wireless / BT</span> before clicking <span class="hl-action">Auto-detect &amp; connect</span> to expose all wired, 2.4GHz dongle, and Bluetooth HID devices in Chrome&apos;s picker.</li>
-          <li>If LEDs stay dark after connecting, open <span class="hl-action">Compatibility &amp; tweaks &rarr; Auto-fill</span>. KaiCap tests ranked Output/Feature HID collections and automatically saves the first working report format.</li>
-          <li>Still no light? Try <span class="hl-action">Probe protocols</span> so KaiCap tests common lighting formats automatically. <em>(Advanced users only: <span class="hl-action">Custom Packet Template</span> lets you paste a custom hex format where <code>{R} {G} {B}</code> fills in your chosen color.)</em></li>
-          <li>If keys light in the wrong order, open <span class="hl-action">Key matrix remapper</span> to pulse individual hardware slots and remap or swap keys visually.</li>
+          <li><strong>Step 1 &mdash; Connect:</strong> Check <span class="hl-action">Show all USB / Wireless / BT</span> in the sidebar, then click <span class="hl-action">Connect device</span> (or <span class="hl-action">Auto-detect &amp; connect</span>) and pick your device in Chrome&apos;s WebHID picker.</li>
+          <li><strong>Step 2 &mdash; Auto-Fill Hardware Framing:</strong> Click <span class="hl-action">Compatibility &amp; tweaks</span> and hit <span class="hl-action">Auto-fill</span>. KaiCap reads your device&apos;s live USB collections and automatically configures the exact Output/Feature report ID and byte length.</li>
+          <li><strong>Step 3 &mdash; Apply Preset &amp; Test:</strong> Under <span class="hl-action">Custom Packet Template</span>, pick your keyboard type from the <span class="hl-action">Quick Lighting Preset</span> dropdown (e.g. <em>Standard Budget RGB</em>, <em>Sinowealth Hot-Swap</em>, or <em>QMK</em>) &mdash; or click <span class="hl-action">Probe protocols</span> &mdash; then click <span class="hl-action">Test RGB</span> to verify your LEDs light up!</li>
+          <li><strong>Step 4 &mdash; Export &amp; Share (.json):</strong> Click <span class="hl-action">Export (.json)</span> to save your working profile. You or anyone else can reload it anytime via <span class="hl-action">Import (.json)</span> with zero setup!</li>
         </ol>
+        <p style="margin:10px 0 0; font-size:13px; color:var(--muted);">
+          <em>Still stuck? Click <strong>Device not listed? Request support</strong> in the sidebar to send us your pre-filled VID/PID report in 1 click.</em>
+        </p>
       </section>
 
       <section class="card">
