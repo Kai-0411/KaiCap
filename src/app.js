@@ -1080,7 +1080,8 @@ async function switchTab(tab, { syncHardware = true } = {}) {
 driverSelect.addEventListener('change', async () => {
   if (manager.connected) await manager.disconnect();
   selectedDriver = registry.get(driverSelect.value) || registry.get('virtual-preview');
-  saveSettings({ driverId: selectedDriver.id });
+  activeLayout = resolveLayoutWithZones(selectedDriver.defaultLayoutId);
+  saveSettings({ driverId: selectedDriver.id, layoutId: activeLayout.id });
   populateLayoutSelect();
   applyActiveLayout();
   updateConnectionUi();
