@@ -14,8 +14,8 @@ export const PORTRONICS_HYDRA10_DRIVER = defineDriver({
   category: 'keyboard',
   status: 'experimental',
   sourceNote: 'Ported from MRtojisan/portronics-hydra-10-SignalRGB-Plugin (0x258A:0x010C 520B Output)',
-  layoutIds: ['ansi-60', 'ansi-75'],
-  defaultLayoutId: 'ansi-60',
+  layoutIds: ['ansi-65', 'ansi-60', 'ansi-75'],
+  defaultLayoutId: 'ansi-65',
   filters: [
     { vendorId: HYDRA10_VID, productId: HYDRA10_PID, usagePage: 0xff00 },
     { vendorId: HYDRA10_VID, productId: HYDRA10_PID }

@@ -14,8 +14,8 @@ export const KREO_HIVE65_DRIVER = defineDriver({
   category: 'keyboard',
   status: 'experimental',
   sourceNote: 'Ported from PushkarDesai-06/Kreo-Hive65-Rgb-Linux (0x258A:0x010C 520B Output)',
-  layoutIds: ['ansi-60', 'ansi-75'],
-  defaultLayoutId: 'ansi-75',
+  layoutIds: ['ansi-65', 'ansi-60', 'ansi-75'],
+  defaultLayoutId: 'ansi-65',
   filters: [
     { vendorId: KREO_VID, productId: KREO_HIVE65_PID, usagePage: 0xff00 },
     { vendorId: KREO_VID, productId: KREO_HIVE65_PID }
