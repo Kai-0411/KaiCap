@@ -3,11 +3,35 @@
 import { clampByte } from '../core/color-codec.js';
 import { createBackgroundLoop } from '../core/bg-ticker.js';
 
+function applyVibrance(r, g, b, saturation = 1, gamma = 1) {
+  let nr = r / 255;
+  let ng = g / 255;
+  let nb = b / 255;
+  if (gamma !== 1 && (nr > 0 || ng > 0 || nb > 0)) {
+    nr = Math.pow(nr, gamma);
+    ng = Math.pow(ng, gamma);
+    nb = Math.pow(nb, gamma);
+  }
+  if (saturation !== 1) {
+    const luma = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+    nr = luma + (nr - luma) * saturation;
+    ng = luma + (ng - luma) * saturation;
+    nb = luma + (nb - luma) * saturation;
+  }
+  return [
+    clampByte(nr * 255),
+    clampByte(ng * 255),
+    clampByte(nb * 255)
+  ];
+}
+
 /**
  * Sample downscaled screen RGBA pixel buffer into layout node colors (ambient screen sync).
  */
-export function sampleCanvasToLayout(rgba, width, height, layout, brightness = 1) {
+export function sampleCanvasToLayout(rgba, width, height, layout, brightness = 1, options = null) {
   const br = Math.max(0, Math.min(1, Number(brightness) || 0));
+  const sat = options?.saturation ?? 1;
+  const gamma = options?.gamma ?? 1;
   const out = {};
   const w = Math.max(1, width);
   const h = Math.max(1, height);
@@ -16,10 +40,16 @@ export function sampleCanvasToLayout(rgba, width, height, layout, brightness = 1
     const px = Math.min(w - 1, Math.max(0, Math.round(node.nx * (w - 1))));
     const py = Math.min(h - 1, Math.max(0, Math.round(node.ny * (h - 1))));
     const idx = (py * w + px) * 4;
+    let r = rgba?.[idx] || 0;
+    let g = rgba?.[idx + 1] || 0;
+    let b = rgba?.[idx + 2] || 0;
+    if (sat !== 1 || gamma !== 1) {
+      [r, g, b] = applyVibrance(r, g, b, sat, gamma);
+    }
     out[node.id] = {
-      r: clampByte((rgba?.[idx] || 0) * br),
-      g: clampByte((rgba?.[idx + 1] || 0) * br),
-      b: clampByte((rgba?.[idx + 2] || 0) * br)
+      r: clampByte(r * br),
+      g: clampByte(g * br),
+      b: clampByte(b * br)
     };
   }
   return out;
@@ -89,7 +119,10 @@ export function initScreenAmbilight({
 
   function pushSampledColors(now) {
     const { data } = ctx2d.getImageData(0, 0, W, H);
-    const colors = sampleCanvasToLayout(data, W, H, getLayout(), getBrightness());
+    const colors = sampleCanvasToLayout(data, W, H, getLayout(), getBrightness(), {
+      saturation: 1.55,
+      gamma: 0.76
+    });
     onFrame(colors);
 
     const minIntervalMs = getSyncIntervalMs();
