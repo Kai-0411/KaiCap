@@ -437,6 +437,16 @@
 
         <button id="connect-btn" class="btn btn-primary" type="button">Start virtual preview</button>
         <button id="auto-connect-btn" class="btn btn-secondary btn-sm" type="button" style="margin-top:6px; width:100%">Auto-detect &amp; connect</button>
+
+        <div id="mk1300-rev-banner" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--raised); border:1px solid var(--hairline-strong); font-size:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
+            <span style="font-weight:600; color:var(--text);">MK1300 Batch</span>
+            <span id="mk1300-rev-current" class="section-meta" style="color:var(--accent, #d97706); font-weight:600;">Rev 1 (Mode 16)</span>
+          </div>
+          <button type="button" id="mk1300-rev-toggle-btn" class="btn btn-secondary btn-xs" style="width:100%; justify-content:center;">
+            Keys not glowing? Switch to Rev 2.0
+          </button>
+        </div>
         <div class="toggle-help-row" style="margin-top:6px">
           <label class="toggle-label">
             <input type="checkbox" id="sidebar-broaden-filter">
@@ -1263,7 +1273,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./dist/app.bundle.js?v=5"></script>
+  <script type="module" src="./dist/app.bundle.js?v=6"></script>
   <div id="mobile-preview-peek" class="mobile-preview-peek-wrap" aria-label="Floating keyboard preview">
     <button id="mobile-preview-arrow" class="mobile-preview-arrow" type="button" aria-expanded="false" aria-label="Toggle live keyboard preview"><span id="mobile-preview-arrow-glyph">‹</span><span class="mobile-preview-arrow-label">Preview</span></button>
     <div class="mobile-preview-drawer">

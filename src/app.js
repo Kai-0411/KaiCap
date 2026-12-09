@@ -190,6 +190,9 @@ const syncRateSlider = document.getElementById('sync-rate-slider');
 const syncRateVal = document.getElementById('sync-rate-val');
 const copyDebugBtn = document.getElementById('copy-debug-btn');
 const requestSupportBtn = document.getElementById('request-support-btn');
+const mk1300RevBanner = document.getElementById('mk1300-rev-banner');
+const mk1300RevCurrent = document.getElementById('mk1300-rev-current');
+const mk1300RevToggleBtn = document.getElementById('mk1300-rev-toggle-btn');
 const themeNameLabel = document.getElementById('theme-name-label');
 
 if (settings.brightness !== undefined && settings.brightness !== null) {
@@ -204,6 +207,25 @@ if (settings.syncRateMs) {
   syncRateSlider.value = String(settings.syncRateMs);
   syncRateVal.textContent = `${settings.syncRateMs} ms`;
 }
+
+mk1300RevToggleBtn?.addEventListener('click', async () => {
+  const cfgBefore = manager.transport?.config || selectedDriver.defaultTransport;
+  const currentSlot = cfgBefore?.userLightSlot === 20 ? 20 : 16;
+  const newSlot = currentSlot === 20 ? 16 : 20;
+  manager.applyTweaks({ userLightSlot: newSlot });
+  updateConnectionUi();
+  logger.log(`Switched MK1300 V2 to ${newSlot === 20 ? 'Rev 2.0 (Mode 20)' : 'Rev 1 (Mode 16)'}`);
+  if (manager.connected && currentTab !== 'hardware') {
+    try {
+      await applyHardwareModeSerialized({ modeId: newSlot, brightness: 4, speed: 2, colorMode: 0 });
+      if (currentTab === 'software') startOrApplySoftwarePattern();
+      else await manager.setLeds(customPanel.getScaledColors(), activeLayout);
+      logger.log('MK1300 V2 lighting re-synced!');
+    } catch (err) {
+      logger.log(`Re-sync error: ${err.message}`);
+    }
+  }
+});
 
 // Theme switcher
 function applyTheme(themeId, label) {
@@ -690,7 +712,18 @@ const keyRemapper = initKeyRemapper({
   }),
   onSaveKeyMap: (nextMap) => {
     saveActiveKeyMap(nextMap, activeLayout.id);
-    tweaksDrawer.render();
+    if (mk1300RevBanner) {
+    const isMk1300 = selectedDriver?.id === 'mk1300-v2' || manager.activeDriver?.id === 'mk1300-v2';
+    mk1300RevBanner.style.display = isMk1300 ? 'block' : 'none';
+    if (isMk1300) {
+      const cfg = manager.transport?.config || selectedDriver.defaultTransport;
+      const isMode20 = cfg?.userLightSlot === 20;
+      if (mk1300RevCurrent) mk1300RevCurrent.textContent = isMode20 ? 'Rev 2.0 (Mode 20)' : 'Rev 1 (Mode 16)';
+      if (mk1300RevToggleBtn) mk1300RevToggleBtn.textContent = isMode20 ? 'Switch back to Rev 1 (Mode 16)' : 'Keys not glowing? Switch to Rev 2.0';
+    }
+  }
+
+  tweaksDrawer.render();
   },
   onProbeSlot: async (slot) => {
     stopAllLiveModes(false);
@@ -1031,6 +1064,17 @@ function updateConnectionUi() {
   } else {
     deviceInfoEl.textContent = selectedDriver.sourceNote;
   }
+  if (mk1300RevBanner) {
+    const isMk1300 = selectedDriver?.id === 'mk1300-v2' || manager.activeDriver?.id === 'mk1300-v2';
+    mk1300RevBanner.style.display = isMk1300 ? 'block' : 'none';
+    if (isMk1300) {
+      const cfg = manager.transport?.config || selectedDriver.defaultTransport;
+      const isMode20 = cfg?.userLightSlot === 20;
+      if (mk1300RevCurrent) mk1300RevCurrent.textContent = isMode20 ? 'Rev 2.0 (Mode 20)' : 'Rev 1 (Mode 16)';
+      if (mk1300RevToggleBtn) mk1300RevToggleBtn.textContent = isMode20 ? 'Switch back to Rev 1 (Mode 16)' : 'Keys not glowing? Switch to Rev 2.0';
+    }
+  }
+
   tweaksDrawer.render();
   keyRemapper.render();
 }
@@ -1108,7 +1152,18 @@ if (sidebarBroadenFilter) {
   sidebarBroadenFilter.addEventListener('change', () => {
     broadenPickerFilter = sidebarBroadenFilter.checked;
     saveSettings({ broadenPickerFilter });
-    tweaksDrawer.render();
+    if (mk1300RevBanner) {
+    const isMk1300 = selectedDriver?.id === 'mk1300-v2' || manager.activeDriver?.id === 'mk1300-v2';
+    mk1300RevBanner.style.display = isMk1300 ? 'block' : 'none';
+    if (isMk1300) {
+      const cfg = manager.transport?.config || selectedDriver.defaultTransport;
+      const isMode20 = cfg?.userLightSlot === 20;
+      if (mk1300RevCurrent) mk1300RevCurrent.textContent = isMode20 ? 'Rev 2.0 (Mode 20)' : 'Rev 1 (Mode 16)';
+      if (mk1300RevToggleBtn) mk1300RevToggleBtn.textContent = isMode20 ? 'Switch back to Rev 1 (Mode 16)' : 'Keys not glowing? Switch to Rev 2.0';
+    }
+  }
+
+  tweaksDrawer.render();
   });
 }
 
