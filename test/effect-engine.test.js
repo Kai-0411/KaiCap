@@ -293,3 +293,12 @@ test('laptop-perkey preserves per-key colors without 4-zone merging', () => {
   const testPerKey = buildTestRgbFrame(perKey);
   assert.notDeepEqual(testPerKey.ESC, testPerKey.F1);
 });
+
+test('resolveMediaKind detects video, gif, and image formats even without MIME type', () => {
+  assert.equal(resolveMediaKind('video/mp4', 'clip.mp4'), 'video');
+  assert.equal(resolveMediaKind('', 'demo.mkv'), 'video');
+  assert.equal(resolveMediaKind('', 'screen.MOV'), 'video');
+  assert.equal(resolveMediaKind('image/gif', 'anim.gif'), 'gif');
+  assert.equal(resolveMediaKind('', 'anim.webp'), 'gif');
+  assert.equal(resolveMediaKind('image/png', 'photo.png'), 'image');
+});

@@ -9,9 +9,39 @@ import { sampleCanvasToLayout } from './screen-ambilight.js';
 export function resolveMediaKind(mimeType = '', fileName = '') {
   const mime = String(mimeType).toLowerCase();
   const name = String(fileName).toLowerCase();
-  if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/.test(name)) return 'video';
+  if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v|mkv|ogv|avi)$/.test(name)) return 'video';
   if (mime === 'image/gif' || mime === 'image/webp' || /\.(gif|webp)$/.test(name)) return 'gif';
   return 'image';
+}
+
+function waitForVideoPlay(videoEl) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      videoEl.removeEventListener('loadeddata', onReady);
+      videoEl.removeEventListener('canplay', onReady);
+      videoEl.removeEventListener('error', onError);
+    };
+    const onError = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      const code = videoEl.error?.code;
+      reject(new Error(code === 4 ? 'Unsupported video format or codec' : 'Video failed to load'));
+    };
+    const onReady = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      Promise.resolve(videoEl.play()).then(resolve, reject);
+    };
+    videoEl.addEventListener('loadeddata', onReady);
+    videoEl.addEventListener('canplay', onReady);
+    videoEl.addEventListener('error', onError);
+    if (videoEl.readyState >= 2) {
+      onReady();
+    }
+  });
 }
 
 /**
@@ -54,7 +84,10 @@ export function initMediaPlayer({
   function pushSample(now) {
     if (!ctx2d) return;
     const { data } = ctx2d.getImageData(0, 0, W, H);
-    const colors = sampleCanvasToLayout(data, W, H, getLayout(), getBrightness());
+    const colors = sampleCanvasToLayout(data, W, H, getLayout(), getBrightness(), {
+      saturation: 1.55,
+      gamma: 0.76
+    });
     onFrame(colors);
 
     const minIntervalMs = getSyncIntervalMs();
@@ -152,12 +185,24 @@ export function initMediaPlayer({
         videoEl.muted = true;
         videoEl.loop = true;
         videoEl.playsInline = true;
-        videoEl.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0;pointer-events:none;';
+        videoEl.autoplay = true;
+        videoEl.preload = 'auto';
+        // Keep inside viewport at tiny size so Chromium does not cull/pause video decoding
+        videoEl.style.cssText = 'position:fixed;right:0;bottom:0;width:16px;height:9px;opacity:0.01;pointer-events:none;z-index:-1;';
         document.body.appendChild(videoEl);
         videoEl.src = objectUrl;
-        await videoEl.play();
+        videoEl.load();
+        await waitForVideoPlay(videoEl);
+        if (!active || !videoEl) return;
+        if (videoEl.readyState >= 2) {
+          ctx2d.drawImage(videoEl, 0, 0, W, H);
+          pushSample(performance.now());
+        }
         bgLoop = createBackgroundLoop((now) => {
           if (!active || !videoEl || videoEl.readyState < 2) return;
+          if (videoEl.paused && !videoEl.ended) {
+            videoEl.play().catch(() => {});
+          }
           ctx2d.drawImage(videoEl, 0, 0, W, H);
           pushSample(now);
         }, 33);
