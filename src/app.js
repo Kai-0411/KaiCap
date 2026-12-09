@@ -271,7 +271,7 @@ function makeLiveHooks(label, defaultLiveId) {
   return {
     getLayout: () => activeLayout,
     getBrightness: () => Number(brightSlider.value) / 100,
-    getSyncIntervalMs: () => Number(syncRateSlider?.value || 90),
+    getSyncIntervalMs: () => Number(syncRateSlider?.value || 40),
     getBaseColors: (tSec) => evaluatePattern(activePattern, activeLayout, { brightness: 1, timeSec: tSec }),
     onStart: async (overrideId = null) => {
       if (audioViz?.active && label !== 'Mic') await audioViz.stop(false);
@@ -1020,7 +1020,7 @@ function startOrApplySoftwarePattern() {
       const dt = Math.min(2.0, Math.max(0, (now - prevNow) / 1000));
       prevNow = now;
       const speed = Number(syncSpeedSlider?.value || 1);
-      const minIntervalMs = Number(syncRateSlider?.value || 90);
+      const minIntervalMs = Number(syncRateSlider?.value || 40);
       phaseSec += dt * speed;
 
       const colors = evaluatePattern(activePattern, activeLayout, {

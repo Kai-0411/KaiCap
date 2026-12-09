@@ -215,8 +215,19 @@ export function initAudioVisualizer({
         onLog('Mic visualizer unavailable: Web Audio API unsupported');
         return;
       }
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      audioCtx = new AudioCtx();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          },
+          video: false
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      }
+      audioCtx = new AudioCtx({ latencyHint: 'interactive' });
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 64;
       analyser.smoothingTimeConstant = 0.35;

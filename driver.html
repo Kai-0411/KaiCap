@@ -672,9 +672,9 @@
                   <p class="help-tip-note">Controls how often frames are sent over USB. Lower (30–60 ms) is smoother; higher (90–150 ms) reduces flicker on slower MCUs.</p>
                 </div>
               </div>
-              <span class="section-meta" id="sync-rate-val">90 ms</span>
+              <span class="section-meta" id="sync-rate-val">40 ms</span>
             </div>
-            <input type="range" id="sync-rate-slider" class="range-input" min="30" max="1000" step="10" value="90">
+            <input type="range" id="sync-rate-slider" class="range-input" min="30" max="1000" step="10" value="40">
           </div>
           <div class="sync-control-item">
             <div class="section-header">
@@ -1283,7 +1283,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./dist/app.bundle.js?v=17"></script>
+  <script type="module" src="./dist/app.bundle.js?v=18"></script>
   <script>
     document.querySelectorAll('[data-top-nav]').forEach((btn) => {
       btn.addEventListener('click', () => {

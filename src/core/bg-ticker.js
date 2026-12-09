@@ -91,7 +91,7 @@ function syncAudioKeepAlive() {
 function getSharedWorker() {
   if (sharedWorker || sharedWorkerFailed || typeof Worker !== 'function') return sharedWorker;
   try {
-    sharedWorker = new Worker(new URL('./bg-worker.js', import.meta.url));
+    sharedWorker = new Worker(new URL('./bg-worker.js?v=2', import.meta.url));
     sharedWorker.onmessage = (e) => {
       const { type, id } = e.data || {};
       if (type === 'tick') {
