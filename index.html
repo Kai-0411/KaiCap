@@ -5192,7 +5192,7 @@
           function getStickTargets() {
             if (stickTargets) return stickTargets;
             stickTargets = [];
-            const els = document.querySelectorAll('#topStudioNav a, .top-studio-soon, .page-cta, .hero-badge, .view-pills, .dock');
+            const els = document.querySelectorAll('#topStudioNav a, #topStudioNav button, .top-studio-soon, .page-cta, .hero-badge, .view-pills, .dock');
             for (let j = 0; j < els.length; j++) {
               const el = els[j];
               if (el.closest('.dock-hidden')) continue;
