@@ -971,7 +971,7 @@ function startHardwarePreviewLoop(cfg) {
         logger.log(`Hardware FX color sync error: ${err.message}`);
       });
     }
-  }, 33);
+  }, 16);
 }
 
 // Feed Sudoku / Trigger reactive HW preview modes from keyboard typing or clicking the preview keys

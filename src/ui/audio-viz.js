@@ -219,6 +219,7 @@ export function initAudioVisualizer({
       audioCtx = new AudioCtx();
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.35;
       const source = audioCtx.createMediaStreamSource(stream);
       source.connect(analyser);
 
@@ -228,7 +229,7 @@ export function initAudioVisualizer({
       setButtonUi(true);
       await onStart?.(meta.id);
       onLog(`Mic visualizer listening (${meta.log})`);
-      bgLoop = createBackgroundLoop(stepFrame, 40);
+      bgLoop = createBackgroundLoop(stepFrame, 16);
     } catch (err) {
       await stop(false);
       onLog(`Mic visualizer error: ${err.message}`);

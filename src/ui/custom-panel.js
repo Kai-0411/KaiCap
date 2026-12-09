@@ -280,7 +280,7 @@ export function initCustomPanel({
 
     animLoop = createBackgroundLoop((now) => {
       if (!animPlaying || frames.length <= 1) return;
-      if (now - lastTick < intervalMs) return;
+      if (now - lastTick < intervalMs - 4) return;
       lastTick = now;
       const nextIdx = (activeFrameIdx + 1) % frames.length;
       activeFrameIdx = nextIdx;
@@ -293,7 +293,7 @@ export function initCustomPanel({
         renderFramesStrip();
       }
       onPushColors(hwScaled, screenScaled);
-    }, 33);
+    }, 16);
   }
 
   function getScaledColors({ gamma = 1.0 } = {}) {

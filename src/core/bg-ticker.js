@@ -6,9 +6,27 @@ let nextId = 1;
 let activeLoopCount = 0;
 let keepAliveCtx = null;
 let keepAliveOsc = null;
+let keepAliveLockRelease = null;
 let gestureHooked = false;
 const tickListeners = new Map();
 const wakeResolvers = new Map();
+
+function syncWebLock() {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.locks?.request) return;
+    if (activeLoopCount > 0 && !keepAliveLockRelease) {
+      navigator.locks.request('kaicap-bg-keepalive', () => new Promise((resolve) => {
+        keepAliveLockRelease = resolve;
+      })).catch(() => {});
+    } else if (activeLoopCount <= 0 && keepAliveLockRelease) {
+      const release = keepAliveLockRelease;
+      keepAliveLockRelease = null;
+      release();
+    }
+  } catch {
+    // Ignore in unsupported environments
+  }
+}
 
 export function getKeepAliveAudioContext() {
   try {
@@ -17,9 +35,10 @@ export function getKeepAliveAudioContext() {
     if (!keepAliveCtx) {
       keepAliveCtx = new Ctx();
       const gain = keepAliveCtx.createGain();
-      gain.gain.value = 0;
+      // Sub-audible non-zero level (-86 dB) bypasses Chrome's silence detector so minimized tabs aren't throttled
+      gain.gain.value = 0.00005;
       keepAliveOsc = keepAliveCtx.createOscillator();
-      keepAliveOsc.frequency.value = 1;
+      keepAliveOsc.frequency.value = 20;
       keepAliveOsc.connect(gain);
       gain.connect(keepAliveCtx.destination);
       keepAliveOsc.start();
@@ -53,6 +72,7 @@ function ensureGestureUnlockHook() {
 }
 
 function syncAudioKeepAlive() {
+  syncWebLock();
   try {
     if (activeLoopCount > 0) {
       ensureGestureUnlockHook();

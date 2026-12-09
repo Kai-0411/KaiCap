@@ -127,16 +127,18 @@ export function initMediaPlayer({
       videoAudioSource = null;
     }
     if (videoEl) {
-      try {
-        if (rvfcHandle !== null && typeof videoEl.cancelVideoFrameCallback === 'function') {
-          videoEl.cancelVideoFrameCallback(rvfcHandle);
-        }
-        videoEl.pause();
-        videoEl.srcObject = null;
-        videoEl.src = '';
-        videoEl.remove();
-      } catch { /* ignore */ }
+      const staleVideo = videoEl;
       videoEl = null;
+      try {
+        if (rvfcHandle !== null && typeof staleVideo.cancelVideoFrameCallback === 'function') {
+          staleVideo.cancelVideoFrameCallback(rvfcHandle);
+        }
+        staleVideo.pause();
+        staleVideo.srcObject = null;
+        staleVideo.removeAttribute('src');
+        staleVideo.load();
+        staleVideo.remove();
+      } catch { /* ignore */ }
     }
     rvfcHandle = null;
     if (imgEl) {
@@ -252,9 +254,10 @@ export function initMediaPlayer({
         });
       }
 
-      videoEl.addEventListener('error', () => {
-        if (!active) return;
-        const code = videoEl?.error?.code;
+      const currentVideo = videoEl;
+      currentVideo.addEventListener('error', () => {
+        if (!active || videoEl !== currentVideo || !currentVideo.error) return;
+        const code = currentVideo.error.code;
         if (previewName) {
           previewName.textContent = `Unsupported codec (${file.name})`;
         }
