@@ -6871,6 +6871,9 @@
         }
       }
       window.addEventListener('scroll', onPageScroll, { passive: true });
+      window.addEventListener('pageshow', onPageScroll);
+      window.addEventListener('load', onPageScroll);
+      onPageScroll();
       window.addEventListener('touchstart', () => { isWheelDriving = false; }, { passive: true });
 
       updateResponsiveFraming(true);
