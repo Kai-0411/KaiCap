@@ -17,6 +17,9 @@ import { RAZER_HID_DRIVER } from './razer-hid.js';
 import { SINOWEALTH_HID_DRIVER } from './sinowealth-hid.js';
 import { LENOVO_LOQ_ITE_DRIVER } from './lenovo-loq-ite.js?v=10';
 import { LENOVO_LEGION_PERKEY_DRIVER } from './lenovo-legion-perkey.js?v=2';
+import { PORTRONICS_HYDRA10_DRIVER } from './portronics-hydra10.js';
+import { KREO_HIVE65_DRIVER } from './kreo-hive65.js';
+import { COSMICBYTE_GK16_DRIVER } from './cosmicbyte-gk16.js';
 
 export const DRIVERS = Object.freeze([
   MK1300_V2_DRIVER,
@@ -25,6 +28,9 @@ export const DRIVERS = Object.freeze([
   QMK_RAW_HID_DRIVER,
   RAZER_HID_DRIVER,
   SINOWEALTH_HID_DRIVER,
+  PORTRONICS_HYDRA10_DRIVER,
+  KREO_HIVE65_DRIVER,
+  COSMICBYTE_GK16_DRIVER,
   WOOTING_DRIVER,
   EVISION_SONIX_DRIVER,
   LOGITECH_HIDPP_DRIVER,
@@ -57,5 +63,8 @@ export {
   RAZER_HID_DRIVER,
   SINOWEALTH_HID_DRIVER,
   LENOVO_LOQ_ITE_DRIVER,
-  LENOVO_LEGION_PERKEY_DRIVER
+  LENOVO_LEGION_PERKEY_DRIVER,
+  PORTRONICS_HYDRA10_DRIVER,
+  KREO_HIVE65_DRIVER,
+  COSMICBYTE_GK16_DRIVER
 };
