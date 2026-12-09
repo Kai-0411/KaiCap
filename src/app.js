@@ -767,11 +767,13 @@ function populateDriverSelect() {
   driverSelect.innerHTML = '';
   const groups = {
     keyboard: document.createElement('optgroup'),
+    laptop: document.createElement('optgroup'),
     mouse: document.createElement('optgroup'),
     accessory: document.createElement('optgroup'),
     virtual: document.createElement('optgroup')
   };
-  groups.keyboard.label = 'Keyboards (WebHID)';
+  groups.keyboard.label = 'External Keyboards (WebHID)';
+  groups.laptop.label = 'Laptop Keyboards (WebHID)';
   groups.mouse.label = 'Mice (WebHID)';
   groups.accessory.label = 'Headphones, LED Strips & Accessories (WebHID)';
   groups.virtual.label = 'Offline preview';
@@ -784,6 +786,7 @@ function populateDriverSelect() {
     bucket.appendChild(opt);
   }
   driverSelect.appendChild(groups.keyboard);
+  driverSelect.appendChild(groups.laptop);
   driverSelect.appendChild(groups.mouse);
   driverSelect.appendChild(groups.accessory);
   driverSelect.appendChild(groups.virtual);

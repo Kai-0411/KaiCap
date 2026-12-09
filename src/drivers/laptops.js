@@ -9,8 +9,8 @@ import { LENOVO_LOQ_ITE_DRIVER } from './lenovo-loq-ite.js?v=10';
 export const ASUS_ROG_LAPTOP_DRIVER = defineDriver({
   ...ASUS_AURA_USB_DRIVER,
   id: 'asus-rog-laptop',
-  name: 'ASUS ROG Strix / Scar / Zephyrus (USB HID)',
-  category: 'keyboard',
+  name: 'ASUS ROG (Strix / Scar / Zephyrus)',
+  category: 'laptop',
   status: 'beta',
   defaultLayoutId: 'laptop-4zone',
   layoutIds: ['laptop-4zone', 'laptop-perkey', 'ansi-tkl-87'],
@@ -20,8 +20,8 @@ export const ASUS_ROG_LAPTOP_DRIVER = defineDriver({
 export const MSI_STEELSERIES_LAPTOP_DRIVER = defineDriver({
   ...STEELSERIES_HID_DRIVER,
   id: 'msi-steelseries-laptop',
-  name: 'MSI Gaming Laptop (SteelSeries 3-Zone / Per-Key)',
-  category: 'keyboard',
+  name: 'MSI Gaming (SteelSeries)',
+  category: 'laptop',
   status: 'beta',
   defaultLayoutId: 'laptop-4zone',
   layoutIds: ['laptop-4zone', 'laptop-perkey', 'ansi-tkl-87'],
@@ -31,8 +31,8 @@ export const MSI_STEELSERIES_LAPTOP_DRIVER = defineDriver({
 export const RAZER_BLADE_LAPTOP_DRIVER = defineDriver({
   ...RAZER_HID_DRIVER,
   id: 'razer-blade-laptop',
-  name: 'Razer Blade 14 / 15 / 16 / 18 (Chroma HID)',
-  category: 'keyboard',
+  name: 'Razer Blade (Chroma)',
+  category: 'laptop',
   status: 'beta',
   defaultLayoutId: 'laptop-perkey',
   layoutIds: ['laptop-perkey', 'laptop-4zone', 'ansi-tkl-87'],
@@ -42,8 +42,8 @@ export const RAZER_BLADE_LAPTOP_DRIVER = defineDriver({
 export const CLEVO_TONGFANG_LAPTOP_DRIVER = defineDriver({
   ...LENOVO_LOQ_ITE_DRIVER,
   id: 'clevo-tongfang-laptop',
-  name: 'Clevo / Tongfang / XMG / Eluktronics (ITE 4-Zone)',
-  category: 'keyboard',
+  name: 'Clevo / Tongfang / XMG',
+  category: 'laptop',
   status: 'beta',
   defaultLayoutId: 'laptop-4zone',
   layoutIds: ['laptop-4zone', 'laptop-perkey'],

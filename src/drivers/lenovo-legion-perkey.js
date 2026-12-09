@@ -57,8 +57,8 @@ const SPECTRUM_EFFECT_CODE = {
 
 export const LENOVO_LEGION_PERKEY_DRIVER = defineDriver({
   id: 'lenovo-legion-perkey',
-  name: 'Lenovo Legion Per-Key RGB (ITE Spectrum)',
-  category: 'keyboard',
+  name: 'Lenovo Legion (Per-Key Spectrum)',
+  category: 'laptop',
   status: 'beta',
   sourceNote: 'Experimental WebHID ITE Spectrum per-key (0xFF89/0x07 Feature 960B; Legion 7 / Pro 7)',
   layoutIds: ['laptop-perkey', 'ansi-full-104', 'ansi-tkl-87', 'ansi-75', 'ansi-60'],

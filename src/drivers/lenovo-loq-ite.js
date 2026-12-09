@@ -90,8 +90,8 @@ function sampleFourZones(colorsById, layout, colorOrder) {
 
 export const LENOVO_LOQ_ITE_DRIVER = defineDriver({
   id: 'lenovo-loq-ite',
-  name: 'Lenovo LOQ / Legion 4-Zone RGB (ITE 0x048D)',
-  category: 'keyboard',
+  name: 'Lenovo LOQ / Legion (4-Zone)',
+  category: 'laptop',
   status: 'verified',
   sourceNote: 'WebHID ITE 0x048D Lenovo LOQ / Legion 4-zone RGB (0xFF89/0xCC Feature 32B)',
   layoutIds: ['laptop-4zone', 'ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104'],
