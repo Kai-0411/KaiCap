@@ -6,26 +6,59 @@ let nextId = 1;
 let activeLoopCount = 0;
 let keepAliveCtx = null;
 let keepAliveOsc = null;
+let gestureHooked = false;
 const tickListeners = new Map();
 const wakeResolvers = new Map();
 
-function syncAudioKeepAlive() {
+export function getKeepAliveAudioContext() {
   try {
     const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (typeof Ctx !== 'function') return;
+    if (typeof Ctx !== 'function') return null;
+    if (!keepAliveCtx) {
+      keepAliveCtx = new Ctx();
+      const gain = keepAliveCtx.createGain();
+      gain.gain.value = 0;
+      keepAliveOsc = keepAliveCtx.createOscillator();
+      keepAliveOsc.frequency.value = 1;
+      keepAliveOsc.connect(gain);
+      gain.connect(keepAliveCtx.destination);
+      keepAliveOsc.start();
+    }
+    return keepAliveCtx;
+  } catch {
+    return null;
+  }
+}
+
+export function unlockAudioKeepAlive() {
+  try {
+    if (activeLoopCount <= 0) return;
+    const ctx = getKeepAliveAudioContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+  } catch {
+    // Ignore in headless/Node environments
+  }
+}
+
+function ensureGestureUnlockHook() {
+  if (gestureHooked || typeof document === 'undefined') return;
+  gestureHooked = true;
+  const onGesture = () => {
+    unlockAudioKeepAlive();
+  };
+  document.addEventListener('pointerdown', onGesture, { passive: true });
+  document.addEventListener('keydown', onGesture, { passive: true });
+}
+
+function syncAudioKeepAlive() {
+  try {
     if (activeLoopCount > 0) {
-      if (!keepAliveCtx) {
-        keepAliveCtx = new Ctx();
-        const gain = keepAliveCtx.createGain();
-        gain.gain.value = 0;
-        keepAliveOsc = keepAliveCtx.createOscillator();
-        keepAliveOsc.frequency.value = 1;
-        keepAliveOsc.connect(gain);
-        gain.connect(keepAliveCtx.destination);
-        keepAliveOsc.start();
-      }
-      if (keepAliveCtx.state === 'suspended') {
-        keepAliveCtx.resume().catch(() => {});
+      ensureGestureUnlockHook();
+      const ctx = getKeepAliveAudioContext();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
       }
     } else if (keepAliveCtx && keepAliveCtx.state === 'running') {
       keepAliveCtx.suspend().catch(() => {});
@@ -44,16 +77,16 @@ function getSharedWorker() {
       if (type === 'tick') {
         tickListeners.get(id)?.();
       } else if (type === 'wake') {
-        const resolve = wakeResolvers.get(id);
-        if (resolve) {
+        const fn = wakeResolvers.get(id);
+        if (fn) {
           wakeResolvers.delete(id);
-          resolve();
+          fn();
         }
       }
     };
     sharedWorker.onerror = () => {
       sharedWorkerFailed = true;
-      for (const resolve of wakeResolvers.values()) resolve();
+      for (const fn of wakeResolvers.values()) fn();
       wakeResolvers.clear();
       sharedWorker = null;
     };
@@ -65,18 +98,33 @@ function getSharedWorker() {
 }
 
 /**
+ * Cancellable timeout that delegates to the Web Worker while document.hidden is true so
+ * background timeouts (e.g. HID readInputReport) are never clamped to 1000ms by Chrome.
+ */
+export function backgroundTimeout(callback, ms) {
+  const delay = Math.max(0, Number(ms) || 0);
+  const isHidden = typeof document !== 'undefined' && Boolean(document.hidden);
+  const w = isHidden ? getSharedWorker() : null;
+  if (!w) {
+    const timer = setTimeout(callback, delay);
+    return () => clearTimeout(timer);
+  }
+  const id = nextId++;
+  wakeResolvers.set(id, callback);
+  w.postMessage({ cmd: 'sleep', id, ms: delay });
+  return () => {
+    wakeResolvers.delete(id);
+  };
+}
+
+/**
  * Delay that delegates to the dedicated Web Worker while document.hidden is true so
  * per-packet USB gaps are not clamped by Chrome's hidden-tab main-thread timer throttling.
  */
 export function backgroundSleep(ms) {
   if (!(ms > 0)) return Promise.resolve();
-  const isHidden = typeof document !== 'undefined' && Boolean(document.hidden);
-  const w = isHidden ? getSharedWorker() : null;
-  if (!w) return new Promise(resolve => setTimeout(resolve, ms));
-  const id = nextId++;
   return new Promise((resolve) => {
-    wakeResolvers.set(id, resolve);
-    w.postMessage({ cmd: 'sleep', id, ms });
+    backgroundTimeout(resolve, ms);
   });
 }
 

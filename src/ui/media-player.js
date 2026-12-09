@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-import { createBackgroundLoop } from '../core/bg-ticker.js';
+import { createBackgroundLoop, getKeepAliveAudioContext } from '../core/bg-ticker.js';
 import { sampleCanvasToLayout } from './screen-ambilight.js';
 
 /**
@@ -68,6 +68,7 @@ export function initMediaPlayer({
   let hwInFlight = false;
   let rvfcHandle = null;
   let trackReader = null;
+  let videoAudioSource = null;
   const W = 16;
   const H = 8;
 
@@ -120,6 +121,10 @@ export function initMediaPlayer({
     if (trackReader) {
       try { trackReader.cancel().catch(() => {}); } catch { /* ignore */ }
       trackReader = null;
+    }
+    if (videoAudioSource) {
+      try { videoAudioSource.disconnect(); } catch { /* ignore */ }
+      videoAudioSource = null;
     }
     if (videoEl) {
       try {
@@ -219,6 +224,25 @@ export function initMediaPlayer({
         document.body.appendChild(videoEl);
       }
       videoEl.src = objectUrl;
+
+      // Route video through a 0-gain Web Audio node so Chrome does not classify it as silent
+      // and throttle/freeze video decoding when Chrome is minimized.
+      try {
+        const audioCtx = getKeepAliveAudioContext();
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          const srcNode = audioCtx.createMediaElementSource(videoEl);
+          const silentGain = audioCtx.createGain();
+          silentGain.gain.value = 0;
+          srcNode.connect(silentGain);
+          silentGain.connect(audioCtx.destination);
+          videoEl.muted = false;
+          videoEl.removeAttribute('muted');
+          videoAudioSource = srcNode;
+        }
+      } catch {
+        // Keep muted fallback if createMediaElementSource is unsupported
+      }
 
       // Start playing video immediately within user gesture turn
       const playPromise = videoEl.play();

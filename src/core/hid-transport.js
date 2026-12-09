@@ -3,7 +3,7 @@
 import { HidTransportError } from './errors.js';
 import { SafetyGuardrail } from './safety-guardrail.js';
 import { resolveTransportConfig } from './tweaks-store.js';
-import { backgroundSleep } from './bg-ticker.js';
+import { backgroundSleep, backgroundTimeout } from './bg-ticker.js';
 
 function sleep(ms) {
   return backgroundSleep(ms);
@@ -219,7 +219,7 @@ export class WebHIDTransport {
     this._listening = false;
     while (this._waiters.length > 0) {
       const waiter = this._waiters.shift();
-      clearTimeout(waiter.timer);
+      waiter.cancelTimer?.();
       waiter.reject(new HidTransportError('Device disconnected while awaiting response'));
     }
     this._readQueue.length = 0;
@@ -230,7 +230,7 @@ export class WebHIDTransport {
     const copy = new Uint8Array(bytes);
     if (this._waiters.length > 0) {
       const waiter = this._waiters.shift();
-      clearTimeout(waiter.timer);
+      waiter.cancelTimer?.();
       waiter.resolve({ reportId: event.reportId ?? 0, data: copy });
     } else {
       this._readQueue.push({ reportId: event.reportId ?? 0, data: copy });
@@ -247,12 +247,12 @@ export class WebHIDTransport {
       return Promise.resolve(this._readQueue.shift());
     }
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
+      const waiter = { resolve, reject, cancelTimer: null };
+      waiter.cancelTimer = backgroundTimeout(() => {
         const idx = this._waiters.indexOf(waiter);
         if (idx >= 0) this._waiters.splice(idx, 1);
         reject(new HidTransportError(`Timed out waiting for inputreport after ${timeoutMs}ms`));
       }, timeoutMs);
-      const waiter = { resolve, reject, timer };
       this._waiters.push(waiter);
     });
   }
