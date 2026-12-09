@@ -6292,7 +6292,10 @@
         else el.addEventListener('click', () => window.open(KAICAP_DRIVER_URL, '_blank', 'noopener'));
       });
       document.querySelectorAll('[data-download-exe]').forEach((el) => {
-        el.setAttribute('href', KAICAP_DOWNLOAD_URL);
+        el.removeAttribute('href');
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.style.cursor = 'pointer';
       });
 
       const soonPopover = document.createElement('div');
