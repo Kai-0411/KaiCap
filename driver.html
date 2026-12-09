@@ -375,12 +375,47 @@
               popovertargetaction="show"
               aria-label="How device drivers and Hardware FX work"
             >?</button>
-            <div id="driver-help" popover="hint" class="help-tip-box">
-              <p class="help-tip-title">Device drivers &amp; RGB modes</p>
-              <ol class="help-tip-steps">
-                <li><strong>Software sync</strong> works on every listed driver (live effects from your browser).</li>
-                <li><strong>Hardware FX</strong> only appears if that brand exposes onboard chip effects over USB.</li>
-                <li>Close official apps (Synapse, iCUE, G Hub, NGENUITY) before connecting.</li>
+            <div id="driver-help" popover="hint" class="help-tip-box" style="max-inline-size:min(340px, calc(100vw - 24px)); font-size:11px;">
+              <p class="help-tip-title" style="margin-bottom:6px;">Device Driver &amp; Brand Chip Guide</p>
+              <div class="help-chip-guide" style="margin-bottom:10px; font-size:11px; line-height:1.4;">
+                <table style="width:100%; border-collapse:collapse; margin-top:2px; text-align:left;">
+                  <thead>
+                    <tr style="border-bottom:1px solid var(--hairline-strong, rgba(255,255,255,0.15)); opacity:0.85; font-size:10px; text-transform:uppercase; letter-spacing:0.04em;">
+                      <th style="padding:4px 2px; color:var(--text-secondary);">Your Brand / Model</th>
+                      <th style="padding:4px 2px; color:var(--text-secondary);">Select in Dropdown</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom:1px solid var(--hairline, rgba(255,255,255,0.06));">
+                      <td style="padding:5px 2px;"><strong>Redragon, Motospeed, CB-GK-18</strong></td>
+                      <td style="padding:5px 2px; color:var(--accent, #ea580c);">➔ <code>EVision / Sonix SN32</code></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--hairline, rgba(255,255,255,0.06));">
+                      <td style="padding:5px 2px;"><strong>Royal Kludge, Ajazz, Machenike</strong></td>
+                      <td style="padding:5px 2px; color:var(--accent, #ea580c);">➔ <code>Sinowealth OEM</code></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--hairline, rgba(255,255,255,0.06));">
+                      <td style="padding:5px 2px;"><strong>Keychron, GMMK, Akko</strong></td>
+                      <td style="padding:5px 2px; color:var(--accent, #ea580c);">➔ <code>QMK / Keychron</code></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--hairline, rgba(255,255,255,0.06));">
+                      <td style="padding:5px 2px;"><strong>Lenovo LOQ / Legion Laptops</strong></td>
+                      <td style="padding:5px 2px; color:var(--accent, #ea580c);">➔ <code>Lenovo LOQ / Legion</code></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--hairline, rgba(255,255,255,0.06));">
+                      <td style="padding:5px 2px;"><strong>Logitech G Series</strong></td>
+                      <td style="padding:5px 2px; color:var(--accent, #ea580c);">➔ <code>Logitech G HID++</code></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--hairline, rgba(255,255,255,0.06));">
+                      <td style="padding:5px 2px;"><strong>Razer / Corsair / SteelSeries</strong></td>
+                      <td style="padding:5px 2px; color:var(--accent, #ea580c);">➔ <code>Brand specific driver</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <ol class="help-tip-steps" style="font-size:11px; margin-top:6px;">
+                <li><strong>Software sync</strong> works live from your browser.</li>
+                <li>Close official apps (Synapse, iCUE, G Hub) before connecting.</li>
               </ol>
             </div>
           </div>
