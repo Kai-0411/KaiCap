@@ -3,8 +3,37 @@
 let sharedWorker = null;
 let sharedWorkerFailed = false;
 let nextId = 1;
+let activeLoopCount = 0;
+let keepAliveCtx = null;
+let keepAliveOsc = null;
 const tickListeners = new Map();
 const wakeResolvers = new Map();
+
+function syncAudioKeepAlive() {
+  try {
+    const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (typeof Ctx !== 'function') return;
+    if (activeLoopCount > 0) {
+      if (!keepAliveCtx) {
+        keepAliveCtx = new Ctx();
+        const gain = keepAliveCtx.createGain();
+        gain.gain.value = 0;
+        keepAliveOsc = keepAliveCtx.createOscillator();
+        keepAliveOsc.frequency.value = 1;
+        keepAliveOsc.connect(gain);
+        gain.connect(keepAliveCtx.destination);
+        keepAliveOsc.start();
+      }
+      if (keepAliveCtx.state === 'suspended') {
+        keepAliveCtx.resume().catch(() => {});
+      }
+    } else if (keepAliveCtx && keepAliveCtx.state === 'running') {
+      keepAliveCtx.suspend().catch(() => {});
+    }
+  } catch {
+    // Ignore in headless/Node environments or restricted autoplay contexts
+  }
+}
 
 function getSharedWorker() {
   if (sharedWorker || sharedWorkerFailed || typeof Worker !== 'function') return sharedWorker;
@@ -126,12 +155,17 @@ export function createBackgroundLoop(onTick, bgIntervalMs = 33) {
     rafId = requestAnimationFrame(rafStep);
   }
 
+  activeLoopCount += 1;
+  syncAudioKeepAlive();
   startRaf();
   startBgTimer();
 
   return {
     stop() {
+      if (stopped) return;
       stopped = true;
+      activeLoopCount = Math.max(0, activeLoopCount - 1);
+      syncAudioKeepAlive();
       stopRaf();
       stopBgTimer();
     }

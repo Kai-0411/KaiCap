@@ -67,6 +67,7 @@ export function initMediaPlayer({
   let lastSend = 0;
   let hwInFlight = false;
   let rvfcHandle = null;
+  let trackReader = null;
   const W = 16;
   const H = 8;
 
@@ -115,6 +116,10 @@ export function initMediaPlayer({
     if (bgLoop) {
       bgLoop.stop();
       bgLoop = null;
+    }
+    if (trackReader) {
+      try { trackReader.cancel().catch(() => {}); } catch { /* ignore */ }
+      trackReader = null;
     }
     if (videoEl) {
       try {
@@ -259,6 +264,42 @@ export function initMediaPlayer({
         };
         rvfcHandle = videoEl.requestVideoFrameCallback(onVideoFrame);
       }
+
+      // Pump decoded VideoFrames via MediaStreamTrackProcessor when available so minimized Chrome
+      // continues delivering video frames without waiting on window compositing.
+      const startTrackPump = () => {
+        if (!active || !videoEl || trackReader) return;
+        if (typeof videoEl.captureStream !== 'function' || typeof globalThis.MediaStreamTrackProcessor !== 'function') return;
+        try {
+          const capStream = videoEl.captureStream();
+          const [vTrack] = capStream?.getVideoTracks?.() || [];
+          if (!vTrack) return;
+          const processor = new globalThis.MediaStreamTrackProcessor({ track: vTrack });
+          const reader = processor.readable.getReader();
+          trackReader = reader;
+          (async () => {
+            try {
+              while (active && trackReader === reader) {
+                const { value: frame, done } = await reader.read();
+                if (done || !frame) break;
+                try {
+                  if (!active || !ctx2d) continue;
+                  ctx2d.drawImage(frame, 0, 0, W, H);
+                  pushSample(performance.now());
+                } finally {
+                  frame.close();
+                }
+              }
+            } catch {
+              // Stream stopped or unsupported
+            }
+          })();
+        } catch {
+          // Ignore if captureStream is unavailable
+        }
+      };
+      if (videoEl.readyState >= 2) startTrackPump();
+      else videoEl.addEventListener('loadeddata', startTrackPump, { once: true });
 
       bgLoop = createBackgroundLoop((now) => {
         drawVideoFrame(now);

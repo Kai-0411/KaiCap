@@ -2,6 +2,7 @@
 
 import { defineDriver } from './driver-interface.js';
 import { mapChannelTuple, hexToHsv } from '../core/color-codec.js';
+import { backgroundSleep } from '../core/bg-ticker.js';
 
 const MK1300_V2_FILTERS = [
   { vendorId: 0x36ae, productId: 0xfe9c, usagePage: 0xff00, usage: 0x02 },
@@ -213,7 +214,7 @@ export const MK1300_V2_DRIVER = defineDriver({
         try {
           await ctx.transport.readInputReport(40);
         } catch {
-          if (useAckOnlyInBg) await sleep(2);
+          if (useAckOnlyInBg) await backgroundSleep(2);
         }
       }
     });
