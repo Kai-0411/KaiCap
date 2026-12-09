@@ -13,9 +13,21 @@ export function initTweaksDrawer({
   guardrailsEl,
   inputs,
   actions,
+  probeStatusEl,
   getState,
   onLog
 }) {
+  function setProbeStatus(message, tone = 'neutral') {
+    if (!probeStatusEl) return;
+    if (!message) {
+      probeStatusEl.style.display = 'none';
+      probeStatusEl.textContent = '';
+      return;
+    }
+    probeStatusEl.style.display = 'block';
+    probeStatusEl.style.color = tone === 'ok' ? 'var(--good, #16a34a)' : (tone === 'warn' ? 'var(--accent, #ea580c)' : 'var(--text-secondary)');
+    probeStatusEl.textContent = message;
+  }
   function render() {
     const { activeDriver, activeDevice, effectiveConfig, collections, broadenPickerFilter } = getState();
     const hidSupported = typeof navigator !== 'undefined' && 'hid' in navigator;
@@ -134,6 +146,19 @@ export function initTweaksDrawer({
     });
   });
 
+  inputs.tplPreset?.addEventListener('change', () => {
+    const raw = inputs.tplPreset.value;
+    if (!raw) return;
+    const [hex, repeatFlag, checksum] = raw.split('|');
+    if (inputs.tplHex) inputs.tplHex.value = hex || '';
+    if (inputs.tplRepeat) inputs.tplRepeat.checked = repeatFlag === '1';
+    if (inputs.tplChecksum) inputs.tplChecksum.value = checksum || 'none';
+    if (inputs.tplEnabled) inputs.tplEnabled.checked = true;
+    actions.onApplyTweaks(collectPartialTweaks());
+    setProbeStatus('Preset applied! Click "Test RGB" below to check if your keyboard lights up.', 'ok');
+    render();
+  });
+
   inputs.broadenFilter?.addEventListener('change', () => {
     actions.onToggleBroaden(inputs.broadenFilter.checked);
     render();
@@ -168,15 +193,23 @@ export function initTweaksDrawer({
 
   actions.probeProtocolsBtn?.addEventListener('click', async () => {
     try {
-      await actions.onProbeProtocols();
+      setProbeStatus('Testing common lighting formats on your device...');
+      const matched = await actions.onProbeProtocols();
+      if (matched) {
+        setProbeStatus('Found a working lighting format! If your device lit up, click "Export (.json)" to save your profile.', 'ok');
+      } else {
+        setProbeStatus("We couldn't automatically match this device's lighting chip. No worries — try a Quick Lighting Preset above, or click \"Device not listed? Request support\" in the sidebar to send us your info in 1 click!", 'warn');
+      }
       render();
     } catch (err) {
+      setProbeStatus(`Could not complete test: ${err.message}`, 'warn');
       onLog(`Protocol probe failed: ${err.message}`);
     }
   });
 
   actions.resetBtn?.addEventListener('click', () => {
     actions.onResetTweaks();
+    setProbeStatus('');
     render();
   });
 
@@ -186,8 +219,50 @@ export function initTweaksDrawer({
     try {
       await navigator.clipboard.writeText(text);
       onLog('Copied device tweaks JSON to clipboard');
+      setProbeStatus('Copied profile JSON to clipboard!', 'ok');
     } catch {
       onLog(text);
+    }
+  });
+
+  actions.downloadJsonBtn?.addEventListener('click', () => {
+    const text = actions.onExportTweaks();
+    if (!text) {
+      setProbeStatus('Connect a physical device or apply a preset first before exporting.', 'warn');
+      return;
+    }
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kaicap-device-profile.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setProbeStatus('Saved kaicap-device-profile.json! You can share or re-import this file anytime.', 'ok');
+  });
+
+  actions.importJsonBtn?.addEventListener('click', () => {
+    inputs.importFileInput?.click();
+  });
+
+  inputs.importFileInput?.addEventListener('change', async () => {
+    const file = inputs.importFileInput.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const ok = actions.onApplyDebugJson?.(text);
+      if (ok) {
+        setProbeStatus(`Imported "${file.name}" successfully!`, 'ok');
+        render();
+      } else {
+        setProbeStatus('Could not read a valid KaiCap device profile from that file.', 'warn');
+      }
+    } catch (err) {
+      setProbeStatus(`Import failed: ${err.message}`, 'warn');
+    } finally {
+      inputs.importFileInput.value = '';
     }
   });
 

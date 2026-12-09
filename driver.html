@@ -1062,6 +1062,16 @@
             </ol>
           </div>
         </div>
+        <label class="field-label" style="display:flex; flex-direction:column; gap:4px;">
+          <span>Quick Lighting Preset (no coding needed)</span>
+          <select id="tweak-template-preset" class="select-input select-input-sm">
+            <option value="">-- Pick a common preset or type custom hex below --</option>
+            <option value="04 02 {I} {R} {G} {B}|1|none">Standard Budget RGB (Sonix / EVision)</option>
+            <option value="05 83 {R} {G} {B}|0|none">60% / 65% Hot-Swap (Sinowealth)</option>
+            <option value="07 01 {I} {R} {G} {B}|1|sum8">Custom QMK / VIA Board</option>
+            <option value="01 {R} {G} {B}|0|none">Single-Color / ARGB Strip Zone</option>
+          </select>
+        </label>
         <input id="tweak-template-hex" class="text-input mono" type="text" placeholder="e.g. 07 01 {I} {R} {G} {B}" autocomplete="off" spellcheck="false">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
           <label class="toggle-label">
@@ -1104,6 +1114,7 @@
           </ol>
         </div>
       </div>
+      <div id="tweaks-probe-status" class="section-meta" style="display:none; padding:8px 10px; border-radius:8px; background:var(--raised); border:1px solid var(--hairline-strong); white-space:normal; line-height:1.45;"></div>
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
         <div class="custom-actions">
           <button id="tweak-auto-fill" class="btn btn-primary btn-sm" type="button">Auto-fill</button>
@@ -1111,6 +1122,9 @@
           <button id="tweak-probe-protocols" class="btn btn-secondary btn-sm" type="button">Probe protocols</button>
           <button id="tweaks-open-remap" class="btn btn-secondary btn-sm" type="button">Remap keys</button>
           <button id="tweak-export" class="btn btn-secondary btn-sm" type="button">Copy JSON</button>
+          <button id="tweak-download-json" class="btn btn-secondary btn-sm" type="button">Export (.json)</button>
+          <button id="tweak-import-json" class="btn btn-secondary btn-sm" type="button">Import (.json)</button>
+          <input id="tweak-import-file" type="file" accept=".json,application/json" style="display:none">
         </div>
         <button id="tweak-reset" class="btn btn-secondary btn-sm" type="button">Reset tweaks</button>
       </div>
@@ -1249,7 +1263,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./dist/app.bundle.js?v=4"></script>
+  <script type="module" src="./dist/app.bundle.js?v=5"></script>
   <div id="mobile-preview-peek" class="mobile-preview-peek-wrap" aria-label="Floating keyboard preview">
     <button id="mobile-preview-arrow" class="mobile-preview-arrow" type="button" aria-expanded="false" aria-label="Toggle live keyboard preview"><span id="mobile-preview-arrow-glyph">‹</span><span class="mobile-preview-arrow-label">Preview</span></button>
     <div class="mobile-preview-drawer">

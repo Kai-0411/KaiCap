@@ -418,6 +418,7 @@ const tweaksDrawer = initTweaksDrawer({
   envStatusEl: document.getElementById('tweaks-env-status'),
   collectionsEl: document.getElementById('tweaks-collections'),
   guardrailsEl: document.getElementById('tweaks-guardrails'),
+  probeStatusEl: document.getElementById('tweaks-probe-status'),
   inputs: {
     reportType: document.getElementById('tweak-report-type'),
     reportId: document.getElementById('tweak-report-id'),
@@ -428,10 +429,12 @@ const tweaksDrawer = initTweaksDrawer({
     userLightSlotWrap: document.getElementById('tweak-userlight-wrap'),
     broadenFilter: document.getElementById('tweak-broaden-filter'),
     debugInput: document.getElementById('tweak-debug-input'),
+    tplPreset: document.getElementById('tweak-template-preset'),
     tplEnabled: document.getElementById('tweak-template-enabled'),
     tplHex: document.getElementById('tweak-template-hex'),
     tplRepeat: document.getElementById('tweak-template-repeat'),
-    tplChecksum: document.getElementById('tweak-template-checksum')
+    tplChecksum: document.getElementById('tweak-template-checksum'),
+    importFileInput: document.getElementById('tweak-import-file')
   },
   actions: {
     autoFillBtn: document.getElementById('tweak-auto-fill'),
@@ -440,6 +443,8 @@ const tweaksDrawer = initTweaksDrawer({
     probeProtocolsBtn: document.getElementById('tweak-probe-protocols'),
     resetBtn: document.getElementById('tweak-reset'),
     exportBtn: document.getElementById('tweak-export'),
+    downloadJsonBtn: document.getElementById('tweak-download-json'),
+    importJsonBtn: document.getElementById('tweak-import-json'),
     onApplyTweaks: async (partial) => {
       if (manager.activeDevice) {
         const cfg = manager.applyTweaks(partial);
@@ -589,6 +594,7 @@ const tweaksDrawer = initTweaksDrawer({
         else manager.resetTweaks();
         logger.log('No working probe overrides found; restored previous settings');
       }
+      return Boolean(matched);
     },
     onResetTweaks: () => {
       manager.resetTweaks();
