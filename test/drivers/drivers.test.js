@@ -88,6 +88,10 @@ test('MK1300 V2 switches Global Type 0 even when only [22] template query replie
   const writes = dev.sentReports.map(r => r.data).filter(d => d[0] === 6 && d[1] === 11);
   assert.ok(writes.some(w => w[5] === 0 && w[7] === 1 && w[13] === 85), 'expected Global Type 0 green (#00ff00 -> H=85)');
   assert.ok(writes.some(w => w[5] === 1 && w[7] === 1 && w[13] === 85), 'expected Template Type 1 green');
+
+  await manager.setHardwareMode({ modeId: 10, brightness: 4, speed: 4, colorMode: 0 });
+  const maxSpeedWrites = dev.sentReports.map(r => r.data).filter(d => d[0] === 6 && d[1] === 11 && d[7] === 10);
+  assert.ok(maxSpeedWrites.length > 0 && maxSpeedWrites.every(w => w[9] === 3), 'MK1300 V2 clamps speed 4 to max firmware slot 3');
 });
 
 test('MK1300 V2 ignores stale [6, 18] LED chunk reply when switching to Swing Hardware FX', async () => {

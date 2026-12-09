@@ -225,8 +225,9 @@ export const MK1300_V2_DRIVER = defineDriver({
     const mode = (rawMode === 16 || rawMode === 20)
       ? (ctx.tweaks.userLightSlot === 20 ? 20 : 16)
       : rawMode;
-    const brightness = Number(cfg.brightness ?? 4);
-    const speed = Number(cfg.speed ?? 2);
+    const brightness = Math.max(0, Math.min(4, Math.round(Number(cfg.brightness ?? 4))));
+    // MK1300 V2 firmware speed lookup only has 4 entries (0..3); sending 4 can blank certain effects
+    const speed = Math.max(0, Math.min(3, Math.round(Number(cfg.speed ?? 2))));
     const colorMode = Number(cfg.colorMode ?? 0);
     const direction = Number(cfg.direction ?? 0);
     const hsv = cfg.colorHex && cfg.colorHex !== 'multi' ? hexToHsv(cfg.colorHex) : null;
