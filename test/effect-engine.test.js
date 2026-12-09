@@ -298,7 +298,12 @@ test('resolveMediaKind detects video, gif, and image formats even without MIME t
   assert.equal(resolveMediaKind('video/mp4', 'clip.mp4'), 'video');
   assert.equal(resolveMediaKind('', 'demo.mkv'), 'video');
   assert.equal(resolveMediaKind('', 'screen.MOV'), 'video');
+  assert.equal(resolveMediaKind('', 'clip.ogv'), 'video');
+  assert.equal(resolveMediaKind('', 'mobile.3gp'), 'video');
   assert.equal(resolveMediaKind('image/gif', 'anim.gif'), 'gif');
   assert.equal(resolveMediaKind('', 'anim.webp'), 'gif');
+  assert.equal(resolveMediaKind('', 'anim.avif'), 'gif');
+  assert.equal(resolveMediaKind('', 'anim.apng'), 'gif');
   assert.equal(resolveMediaKind('image/png', 'photo.png'), 'image');
+  assert.equal(resolveMediaKind('image/jpeg', 'pic.jpg'), 'image');
 });

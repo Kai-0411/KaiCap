@@ -9,9 +9,28 @@ import { sampleCanvasToLayout } from './screen-ambilight.js';
 export function resolveMediaKind(mimeType = '', fileName = '') {
   const mime = String(mimeType).toLowerCase();
   const name = String(fileName).toLowerCase();
-  if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v|mkv|ogv|avi)$/.test(name)) return 'video';
-  if (mime === 'image/gif' || mime === 'image/webp' || /\.(gif|webp)$/.test(name)) return 'gif';
+  if (mime.startsWith('video/') || mime === 'application/ogg' || /\.(mp4|webm|mov|m4v|mkv|ogv|ogg|3gp|avi)$/.test(name)) {
+    return 'video';
+  }
+  if (
+    mime === 'image/gif' ||
+    mime === 'image/webp' ||
+    mime === 'image/avif' ||
+    mime === 'image/apng' ||
+    /\.(gif|webp|avif|apng)$/.test(name)
+  ) {
+    return 'gif';
+  }
   return 'image';
+}
+
+function inferAnimatedMime(file) {
+  if (file.type) return file.type;
+  const name = String(file.name || '').toLowerCase();
+  if (name.endsWith('.gif')) return 'image/gif';
+  if (name.endsWith('.avif')) return 'image/avif';
+  if (name.endsWith('.apng')) return 'image/apng';
+  return 'image/webp';
 }
 
 /**
@@ -135,7 +154,7 @@ export function initMediaPlayer({
 
   async function loadAnimatedFrames(file) {
     if (typeof globalThis.ImageDecoder !== 'function') return false;
-    const mime = file.type || (file.name.toLowerCase().endsWith('.gif') ? 'image/gif' : 'image/webp');
+    const mime = inferAnimatedMime(file);
     try {
       const supported = await globalThis.ImageDecoder.isTypeSupported(mime);
       if (!supported) return false;
@@ -207,7 +226,10 @@ export function initMediaPlayer({
       videoEl.addEventListener('error', () => {
         if (!active) return;
         const code = videoEl?.error?.code;
-        onLog?.(`Video error (code ${code}): Unsupported video format/codec or browser blocked media playback`);
+        if (previewName) {
+          previewName.textContent = `Unsupported codec (${file.name})`;
+        }
+        onLog?.(`Video error (code ${code}): Browser cannot decode this codec — try H.264 .mp4 or .webm`);
       });
 
       try {
