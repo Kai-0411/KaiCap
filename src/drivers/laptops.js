@@ -9,7 +9,7 @@ import { LENOVO_LOQ_ITE_DRIVER } from './lenovo-loq-ite.js?v=10';
 export const ASUS_ROG_LAPTOP_DRIVER = defineDriver({
   ...ASUS_AURA_USB_DRIVER,
   id: 'asus-rog-laptop',
-  name: 'ASUS ROG (Strix / Scar / Zephyrus)',
+  name: 'ASUS ROG Strix / Scar / Zephyrus',
   category: 'laptop',
   status: 'beta',
   defaultLayoutId: 'laptop-4zone',
@@ -20,7 +20,7 @@ export const ASUS_ROG_LAPTOP_DRIVER = defineDriver({
 export const MSI_STEELSERIES_LAPTOP_DRIVER = defineDriver({
   ...STEELSERIES_HID_DRIVER,
   id: 'msi-steelseries-laptop',
-  name: 'MSI Gaming (SteelSeries)',
+  name: 'MSI Gaming Laptop (SteelSeries 3-Zone / Per-Key)',
   category: 'laptop',
   status: 'beta',
   defaultLayoutId: 'laptop-4zone',
@@ -31,7 +31,7 @@ export const MSI_STEELSERIES_LAPTOP_DRIVER = defineDriver({
 export const RAZER_BLADE_LAPTOP_DRIVER = defineDriver({
   ...RAZER_HID_DRIVER,
   id: 'razer-blade-laptop',
-  name: 'Razer Blade (Chroma)',
+  name: 'Razer Blade 14 / 15 / 16 / 18 (Chroma HID)',
   category: 'laptop',
   status: 'beta',
   defaultLayoutId: 'laptop-perkey',
@@ -42,7 +42,7 @@ export const RAZER_BLADE_LAPTOP_DRIVER = defineDriver({
 export const CLEVO_TONGFANG_LAPTOP_DRIVER = defineDriver({
   ...LENOVO_LOQ_ITE_DRIVER,
   id: 'clevo-tongfang-laptop',
-  name: 'Clevo / Tongfang / XMG',
+  name: 'Clevo / Tongfang / XMG / Eluktronics (ITE 4-Zone)',
   category: 'laptop',
   status: 'beta',
   defaultLayoutId: 'laptop-4zone',
