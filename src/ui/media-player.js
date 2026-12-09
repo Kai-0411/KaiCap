@@ -42,6 +42,7 @@ export function initMediaPlayer({
   let ctx2d = null;
   let lastSend = 0;
   let hwInFlight = false;
+  let rvfcHandle = null;
   const W = 16;
   const H = 8;
 
@@ -79,6 +80,9 @@ export function initMediaPlayer({
     }
     if (videoEl) {
       try {
+        if (rvfcHandle !== null && typeof videoEl.cancelVideoFrameCallback === 'function') {
+          videoEl.cancelVideoFrameCallback(rvfcHandle);
+        }
         videoEl.pause();
         videoEl.srcObject = null;
         videoEl.src = '';
@@ -86,6 +90,7 @@ export function initMediaPlayer({
       } catch { /* ignore */ }
       videoEl = null;
     }
+    rvfcHandle = null;
     if (imgEl) {
       imgEl = null;
     }
@@ -151,9 +156,9 @@ export function initMediaPlayer({
     setButtonUi(true);
 
     if (kind === 'video') {
-      // Create video element immediately within synchronous user gesture handler
       videoEl = document.createElement('video');
       videoEl.muted = true;
+      videoEl.defaultMuted = true;
       videoEl.volume = 0;
       videoEl.loop = true;
       videoEl.playsInline = true;
@@ -166,7 +171,7 @@ export function initMediaPlayer({
       document.body.appendChild(videoEl);
       videoEl.src = objectUrl;
 
-      // Trigger playback immediately to satisfy browser autoplay policies
+      // Start playing video immediately within user gesture turn
       const playPromise = videoEl.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch((err) => {
@@ -186,7 +191,7 @@ export function initMediaPlayer({
         onLog?.(`Media mode start error: ${err.message}`);
       }
 
-      bgLoop = createBackgroundLoop((now) => {
+      const drawVideoFrame = (now) => {
         if (!active || !videoEl || !ctx2d) return;
         if (videoEl.paused && !videoEl.ended) {
           videoEl.play().catch(() => {});
@@ -197,7 +202,23 @@ export function initMediaPlayer({
             pushSample(now);
           } catch { /* ignore canvas draw during video seek */ }
         }
+      };
+
+      // Use native requestVideoFrameCallback if available for 0-latency video frame sync
+      if (typeof videoEl.requestVideoFrameCallback === 'function') {
+        const onVideoFrame = (now) => {
+          if (!active || !videoEl) return;
+          drawVideoFrame(now);
+          rvfcHandle = videoEl.requestVideoFrameCallback(onVideoFrame);
+        };
+        rvfcHandle = videoEl.requestVideoFrameCallback(onVideoFrame);
+      }
+
+      // Also maintain background ticker loop to ensure playback even if window is unfocused/worker-driven
+      bgLoop = createBackgroundLoop((now) => {
+        drawVideoFrame(now);
       }, 33);
+
       onLog?.(`Playing video on keyboard: ${file.name}`);
       return;
     }
