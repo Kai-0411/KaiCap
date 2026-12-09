@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://kaicap.vercel.app/driver.html" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4">
   <link rel="preconnect" href="https://esm.sh" crossorigin>
-  <link rel="stylesheet" href="./dist/app.bundle.css?v=2">
+  <link rel="stylesheet" href="./dist/app.bundle.css?v=3">
   <style>
     @font-face {
       font-family: "Bruno Ace";
@@ -688,6 +688,16 @@
               <button id="media-viz-btn" class="btn btn-secondary btn-sm" type="button">Media</button>
               <input id="media-file-input" type="file" accept="image/*,video/*,.gif,.webp,.mp4,.webm,.mov,.m4v,.mkv" style="display:none">
             </div>
+            <div id="media-preview-box" class="media-preview-box" hidden>
+              <div id="media-preview-stage" class="media-preview-stage"></div>
+              <div class="media-preview-meta">
+                <span id="media-preview-name" class="section-meta media-preview-name"></span>
+                <div class="media-preview-actions">
+                  <button id="media-change-btn" class="btn btn-secondary btn-sm" type="button">Change</button>
+                  <button id="media-stop-btn" class="btn btn-secondary btn-sm" type="button">Stop</button>
+                </div>
+              </div>
+            </div>
             <div class="toggle-help-row">
               <label class="toggle-label">
                 <input type="checkbox" id="typing-mix-check">
@@ -1273,7 +1283,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./dist/app.bundle.js?v=11"></script>
+  <script type="module" src="./dist/app.bundle.js?v=12"></script>
   <div id="mobile-preview-peek" class="mobile-preview-peek-wrap" aria-label="Floating keyboard preview">
     <button id="mobile-preview-arrow" class="mobile-preview-arrow" type="button" aria-expanded="false" aria-label="Toggle live keyboard preview"><span id="mobile-preview-arrow-glyph">‹</span><span class="mobile-preview-arrow-label">Preview</span></button>
     <div class="mobile-preview-drawer">

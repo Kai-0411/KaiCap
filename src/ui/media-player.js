@@ -20,6 +20,11 @@ export function resolveMediaKind(mimeType = '', fileName = '') {
 export function initMediaPlayer({
   toggleBtn,
   fileInput,
+  previewBox = null,
+  previewStage = null,
+  previewName = null,
+  changeBtn = null,
+  stopBtn = null,
   getLayout,
   getBrightness,
   getSyncIntervalMs,
@@ -46,10 +51,24 @@ export function initMediaPlayer({
   const W = 16;
   const H = 8;
 
-  function setButtonUi(running) {
-    if (!toggleBtn) return;
-    toggleBtn.textContent = running ? 'Media · On' : 'Media';
-    toggleBtn.className = `btn ${running ? 'btn-primary' : 'btn-secondary'} btn-sm`;
+  function setButtonUi(running, fileName = '') {
+    if (toggleBtn) {
+      toggleBtn.textContent = running ? 'Media · On' : 'Media';
+      toggleBtn.className = `btn ${running ? 'btn-primary' : 'btn-secondary'} btn-sm`;
+    }
+    if (previewBox) {
+      previewBox.hidden = !running;
+    }
+    if (previewName) {
+      previewName.textContent = running ? fileName : '';
+      previewName.title = running ? fileName : '';
+    }
+  }
+
+  function clearPreviewStage() {
+    if (previewStage) {
+      previewStage.innerHTML = '';
+    }
   }
 
   function pushSample(now) {
@@ -94,6 +113,7 @@ export function initMediaPlayer({
     if (imgEl) {
       imgEl = null;
     }
+    clearPreviewStage();
     for (const f of frames) {
       try { f.image?.close?.(); } catch { /* ignore */ }
     }
@@ -153,7 +173,7 @@ export function initMediaPlayer({
 
     active = true;
     lastSend = 0;
-    setButtonUi(true);
+    setButtonUi(true, file.name);
 
     if (kind === 'video') {
       videoEl = document.createElement('video');
@@ -167,8 +187,13 @@ export function initMediaPlayer({
       videoEl.setAttribute('muted', '');
       videoEl.setAttribute('playsinline', '');
       videoEl.setAttribute('webkit-playsinline', '');
-      videoEl.style.cssText = 'position:fixed;right:4px;bottom:4px;width:32px;height:18px;opacity:0.01;pointer-events:none;z-index:99999;';
-      document.body.appendChild(videoEl);
+      if (previewStage) {
+        clearPreviewStage();
+        previewStage.appendChild(videoEl);
+      } else {
+        videoEl.style.cssText = 'position:fixed;right:4px;bottom:4px;width:32px;height:18px;opacity:0.01;pointer-events:none;z-index:99999;';
+        document.body.appendChild(videoEl);
+      }
       videoEl.src = objectUrl;
 
       // Start playing video immediately within user gesture turn
@@ -182,7 +207,7 @@ export function initMediaPlayer({
       videoEl.addEventListener('error', () => {
         if (!active) return;
         const code = videoEl?.error?.code;
-        onLog?.(`Video error (code ${code}): Unsupported video format or codec in browser`);
+        onLog?.(`Video error (code ${code}): Unsupported video format/codec or browser blocked media playback`);
       });
 
       try {
@@ -204,7 +229,6 @@ export function initMediaPlayer({
         }
       };
 
-      // Use native requestVideoFrameCallback if available for 0-latency video frame sync
       if (typeof videoEl.requestVideoFrameCallback === 'function') {
         const onVideoFrame = (now) => {
           if (!active || !videoEl) return;
@@ -214,7 +238,6 @@ export function initMediaPlayer({
         rvfcHandle = videoEl.requestVideoFrameCallback(onVideoFrame);
       }
 
-      // Also maintain background ticker loop to ensure playback even if window is unfocused/worker-driven
       bgLoop = createBackgroundLoop((now) => {
         drawVideoFrame(now);
       }, 33);
@@ -225,6 +248,14 @@ export function initMediaPlayer({
 
     try {
       await onStart?.('live-media');
+
+      if (previewStage) {
+        clearPreviewStage();
+        const thumb = document.createElement('img');
+        thumb.alt = file.name;
+        thumb.src = objectUrl;
+        previewStage.appendChild(thumb);
+      }
 
       if (kind === 'gif' && await loadAnimatedFrames(file)) {
         frameIndex = 0;
@@ -269,6 +300,13 @@ export function initMediaPlayer({
   }
 
   toggleBtn?.addEventListener('click', trigger);
+  changeBtn?.addEventListener('click', () => fileInput?.click());
+  stopBtn?.addEventListener('click', () => {
+    if (active) {
+      stop(true);
+      onLog?.('Media player stopped');
+    }
+  });
   fileInput?.addEventListener('change', () => {
     const file = fileInput.files?.[0];
     if (file) startWithFile(file);

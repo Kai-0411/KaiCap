@@ -37,4 +37,13 @@ await esbuild.build({
   minify: true
 });
 
-console.log('Built dist/app.bundle.js and dist/app.bundle.css');
+await esbuild.build({
+  entryPoints: [path.join(rootDir, 'src/core/bg-worker.js')],
+  outfile: path.join(rootDir, 'dist/bg-worker.js'),
+  bundle: true,
+  minify: true,
+  format: 'iife',
+  target: ['es2022']
+});
+
+console.log('Built dist/app.bundle.js, dist/bg-worker.js, and dist/app.bundle.css');

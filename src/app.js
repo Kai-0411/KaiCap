@@ -321,6 +321,11 @@ typingViz = initTypingReactive({
 mediaViz = initMediaPlayer({
   toggleBtn: document.getElementById('media-viz-btn'),
   fileInput: document.getElementById('media-file-input'),
+  previewBox: document.getElementById('media-preview-box'),
+  previewStage: document.getElementById('media-preview-stage'),
+  previewName: document.getElementById('media-preview-name'),
+  changeBtn: document.getElementById('media-change-btn'),
+  stopBtn: document.getElementById('media-stop-btn'),
   ...makeLiveHooks('Media', 'live-media')
 });
 
