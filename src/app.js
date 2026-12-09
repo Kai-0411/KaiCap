@@ -189,6 +189,7 @@ const syncSpeedVal = document.getElementById('sync-speed-val');
 const syncRateSlider = document.getElementById('sync-rate-slider');
 const syncRateVal = document.getElementById('sync-rate-val');
 const copyDebugBtn = document.getElementById('copy-debug-btn');
+const requestSupportBtn = document.getElementById('request-support-btn');
 const themeNameLabel = document.getElementById('theme-name-label');
 
 if (settings.brightness !== undefined && settings.brightness !== null) {
@@ -728,21 +729,24 @@ function populateDriverSelect() {
   const groups = {
     keyboard: document.createElement('optgroup'),
     mouse: document.createElement('optgroup'),
+    accessory: document.createElement('optgroup'),
     virtual: document.createElement('optgroup')
   };
   groups.keyboard.label = 'Keyboards (WebHID)';
   groups.mouse.label = 'Mice (WebHID)';
+  groups.accessory.label = 'Headphones, LED Strips & Accessories (WebHID)';
   groups.virtual.label = 'Offline preview';
 
   for (const d of registry.list()) {
     const opt = document.createElement('option');
     opt.value = d.id;
     opt.textContent = d.status === 'beta' ? `${d.name} (Beta)` : d.name;
-    const bucket = d.status === 'virtual' ? groups.virtual : groups[d.category];
+    const bucket = d.status === 'virtual' ? groups.virtual : (groups[d.category] || groups.keyboard);
     bucket.appendChild(opt);
   }
   driverSelect.appendChild(groups.keyboard);
   driverSelect.appendChild(groups.mouse);
+  driverSelect.appendChild(groups.accessory);
   driverSelect.appendChild(groups.virtual);
   driverSelect.value = selectedDriver.id;
 }
@@ -1216,6 +1220,43 @@ copyDebugBtn.addEventListener('click', async () => {
   } catch {
     logger.log(report);
   }
+});
+
+requestSupportBtn?.addEventListener('click', async (e) => {
+  e.preventDefault();
+  const info = manager.deviceInfo;
+  const vidHex = info?.vendorId ? `0x${info.vendorId.toString(16).padStart(4, '0').toUpperCase()}` : 'Unknown';
+  const pidHex = info?.productId ? `0x${info.productId.toString(16).padStart(4, '0').toUpperCase()}` : 'Unknown';
+  const deviceLabel = info?.productName || 'My Keyboard / Mouse / Accessory';
+  const title = `[Device Request] ${deviceLabel} (${vidHex}:${pidHex})`;
+  const debugReport = logger.buildDebugReport({
+    driverId: selectedDriver.id,
+    layoutId: activeLayout.id,
+    tab: currentTab,
+    brightness: Number(brightSlider.value),
+    deviceInfo: info,
+    collections: manager.collections,
+    effectiveConfig: manager.transport?.config || selectedDriver.defaultTransport
+  });
+  const body = [
+    '### Device Details',
+    `- **Brand & Model:** ${deviceLabel}`,
+    `- **Connection:** Wired USB / 2.4GHz Dongle / Bluetooth`,
+    `- **VID / PID:** ${vidHex} / ${pidHex}`,
+    '',
+    '### Debug Report (auto-generated)',
+    '```json',
+    debugReport,
+    '```'
+  ].join('\n');
+  try {
+    await navigator.clipboard.writeText(debugReport);
+    logger.log('Copied device debug info to clipboard for support request.');
+  } catch {
+    // Ignore clipboard failure
+  }
+  const url = `https://github.com/Kai-0411/KaiCap/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
 });
 
 document.getElementById('tab-software').addEventListener('click', () => switchTab('software'));

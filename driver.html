@@ -425,6 +425,26 @@
             <p class="help-tip-note">Note: if Windows/Chrome blocks a Bluetooth device's RGB channel, use USB cable or 2.4GHz dongle.</p>
           </div>
         </div>
+        <div class="toggle-help-row" style="margin-top:4px; justify-content:space-between;">
+          <a href="#request-device" id="request-support-btn" style="font-size:12px; color:var(--accent, #d97706); text-decoration:none; font-weight:500;">Device not listed? Request support</a>
+          <button
+            type="button"
+            id="request-help-btn"
+            class="help-tip-btn"
+            interestfor="request-help"
+            popovertarget="request-help"
+            popovertargetaction="show"
+            aria-label="How to request support for unlisted devices"
+          >?</button>
+          <div id="request-help" popover="hint" class="help-tip-box">
+            <p class="help-tip-title">Request support for your device</p>
+            <ol class="help-tip-steps">
+              <li>First try <strong>Auto-detect &amp; connect</strong> with <strong>Show all USB / Wireless / BT</strong> checked.</li>
+              <li>Still not working? Click <strong>Request support</strong> — it copies your VID/PID debug info automatically.</li>
+              <li>Submit the pre-filled GitHub issue with your exact keyboard, mouse, or accessory model.</li>
+            </ol>
+          </div>
+        </div>
         <div class="status-row">
           <span id="status-dot" class="dot dot-off"></span>
           <span id="status-text" class="status-label">Offline</span>

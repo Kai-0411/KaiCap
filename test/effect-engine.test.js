@@ -26,8 +26,8 @@ import { filterPatterns } from '../src/ui/software-panel.js';
 import { createBackgroundLoop, backgroundSleep } from '../src/core/bg-ticker.js';
 import { MemoryStorage } from './mocks/mock-hid.js';
 
-test('all 10 layouts have valid normalized bounds and unique ids', () => {
-  assert.equal(LAYOUTS.length, 10);
+test('all 15 layouts have valid normalized bounds and unique ids', () => {
+  assert.equal(LAYOUTS.length, 15);
   for (const layout of LAYOUTS) {
     assert.ok(layout.nodes.length >= 4);
     for (const node of layout.nodes) {

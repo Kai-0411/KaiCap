@@ -12,7 +12,7 @@ export function defineDriver(spec) {
   return Object.freeze({
     id: String(spec.id),
     name: String(spec.name),
-    category: spec.category === 'mouse' ? 'mouse' : 'keyboard',
+    category: (spec.category === 'mouse' || spec.category === 'accessory') ? spec.category : 'keyboard',
     status: spec.status === 'beta' ? 'beta' : (spec.status === 'virtual' ? 'virtual' : 'verified'),
     slotMode: spec.slotMode === 'ledIndex' ? 'ledIndex' : 'sequential',
     sourceNote: String(spec.sourceNote || 'Clean-room WebHID implementation'),
