@@ -30,7 +30,7 @@ export const QMK_RAW_HID_DRIVER = defineDriver({
   category: 'keyboard',
   status: 'beta',
   sourceNote: 'Ported from OpenRGB QMKOpenRGBController (Raw HID 0xFF60/0x61)',
-  layoutIds: ['ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104'],
+  layoutIds: ['ansi-60', 'iso-60', 'ansi-65', 'ansi-75', 'ansi-tkl-87', 'ansi-96', 'ansi-full-104', 'ansi-40', 'alice-68'],
   defaultLayoutId: 'ansi-tkl-87',
   filters: [
     { usagePage: 0xff60, usage: 0x61 },

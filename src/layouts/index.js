@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
 import { LAYOUT_60_ANSI } from './kb-60-ansi.js';
+import { LAYOUT_60_ISO } from './kb-60-iso.js';
 import { LAYOUT_65_ANSI } from './kb-65-ansi.js';
 import { LAYOUT_75_COMPACT } from './kb-75-compact.js';
 import { LAYOUT_TKL_87 } from './kb-tkl-87.js';
+import { LAYOUT_96_COMPACT } from './kb-96-compact.js';
 import { LAYOUT_FULL_104 } from './kb-full-104.js';
+import { LAYOUT_40_ANSI } from './kb-40-ansi.js';
+import { LAYOUT_ALICE_68 } from './kb-alice.js';
 import { LAYOUT_MOUSE_8ZONE } from './mouse-8zone.js';
 import { LAYOUT_LEDSTRIP, LAYOUT_LEDSTRIP_24, createLedStripLayout } from './ledstrip.js';
 import { LAYOUT_MOUSEPAD, LAYOUT_MOUSEPAD_16ZONE, createMousepadLayout } from './mousepad.js';
@@ -14,10 +18,14 @@ import { LAYOUT_LAPTOP_PERKEY } from './laptop-perkey.js';
 
 export const LAYOUTS = Object.freeze([
   LAYOUT_60_ANSI,
+  LAYOUT_60_ISO,
   LAYOUT_65_ANSI,
   LAYOUT_75_COMPACT,
   LAYOUT_TKL_87,
+  LAYOUT_96_COMPACT,
   LAYOUT_FULL_104,
+  LAYOUT_40_ANSI,
+  LAYOUT_ALICE_68,
   LAYOUT_LAPTOP_4ZONE,
   LAYOUT_LAPTOP_PERKEY,
   LAYOUT_MOUSE_8ZONE,
@@ -42,10 +50,14 @@ export function getLayout(id, { zoneCount = null } = {}) {
 
 export {
   LAYOUT_60_ANSI,
+  LAYOUT_60_ISO,
   LAYOUT_65_ANSI,
   LAYOUT_75_COMPACT,
   LAYOUT_TKL_87,
+  LAYOUT_96_COMPACT,
   LAYOUT_FULL_104,
+  LAYOUT_40_ANSI,
+  LAYOUT_ALICE_68,
   LAYOUT_MOUSE_8ZONE,
   LAYOUT_LEDSTRIP,
   LAYOUT_LEDSTRIP_24,

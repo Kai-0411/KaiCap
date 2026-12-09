@@ -21,7 +21,7 @@ export const SINOWEALTH_HID_DRIVER = defineDriver({
   category: 'keyboard',
   status: 'beta',
   sourceNote: 'Ported from OpenRGB SinowealthController (0x258A / OEM 64B Feature/Output)',
-  layoutIds: ['ansi-60', 'ansi-75', 'ansi-tkl-87', 'ansi-full-104'],
+  layoutIds: ['ansi-60', 'iso-60', 'ansi-65', 'ansi-75', 'ansi-tkl-87', 'ansi-96', 'ansi-full-104'],
   defaultLayoutId: 'ansi-75',
   filters: [
     { vendorId: SINOWEALTH_VID, usagePage: 0xff00 },
