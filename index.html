@@ -2936,7 +2936,7 @@
             <h2 class="page-heading" style="margin-bottom:0;">KaiCap WebHID RGB Hub</h2>
           </div>
           <div class="page-actions" style="margin-top:0;">
-            <a href="./driver.html" target="_blank" rel="noopener" class="page-cta" data-launch-driver>Open Full Screen ↗</a>
+            <button type="button" class="page-cta" data-launch-driver>Open Full Screen ↗</button>
             <button type="button" class="page-cta page-cta-secondary" data-goto-page="0">Back to Top ↑</button>
           </div>
         </div>
@@ -2945,7 +2945,7 @@
           <iframe
             id="kaicapDriverIframe"
             class="driver-iframe"
-            data-src="./driver.html?v=3"
+            data-src="./driver.html?v=4"
             src="about:blank"
             loading="lazy"
             allow="hid"
@@ -2987,7 +2987,7 @@
         </div>
 
         <nav class="footer-nav-row" aria-label="Footer navigation">
-          <a href="./driver.html" target="_blank" rel="noopener" class="footer-link">Web Driver</a>
+          <button type="button" class="footer-link" data-launch-driver style="background:none;border:none;padding:0;font:inherit;cursor:pointer;">Web Driver</button>
           <a href="./guide.html" class="footer-link">Guide</a>
           <a href="./about.html" class="footer-link">About</a>
           <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener" class="footer-link" style="gap:5px">
@@ -3017,7 +3017,7 @@
 
   <!-- Top-Right Navigation + Theme Toggle Orb -->
   <nav class="top-studio-nav" id="topStudioNav" aria-label="Top navigation">
-    <a href="./driver.html" target="_blank" rel="noopener">Driver</a>
+    <button type="button" data-launch-driver style="background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;">Driver</button>
     <a href="./guide.html">Guide</a>
     <a href="./about.html">About</a>
     <a href="https://github.com/Kai-0411/KaiCap" target="_blank" rel="noopener">GitHub</a>
@@ -6276,7 +6276,8 @@
       const driverGlowLabel = document.getElementById('driverGlowLabel');
 
       document.querySelectorAll('[data-launch-driver]').forEach((el) => {
-        el.setAttribute('href', KAICAP_DRIVER_URL);
+        if (el.tagName === 'A') el.setAttribute('href', KAICAP_DRIVER_URL);
+        else el.addEventListener('click', () => window.open(KAICAP_DRIVER_URL, '_blank', 'noopener'));
       });
       document.querySelectorAll('[data-download-exe]').forEach((el) => {
         el.setAttribute('href', KAICAP_DOWNLOAD_URL);

@@ -577,9 +577,9 @@
       <div class="safety-note">
         Independent GPL-2.0 WebHID tool. Only lighting packets are sent; bootloader and reset opcodes are blocked.
         <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:10px;">
-          <a href="./" style="color:inherit; text-decoration:underline;" target="_top">3D Studio</a>
-          <a href="./guide.html" style="color:inherit; text-decoration:underline;" target="_top">Setup Guide</a>
-          <a href="./about.html" style="color:inherit; text-decoration:underline;" target="_top">About</a>
+          <button type="button" data-top-nav="./" style="background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer;">3D Studio</button>
+          <button type="button" data-top-nav="./guide.html" style="background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer;">Setup Guide</button>
+          <button type="button" data-top-nav="./about.html" style="background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer;">About</button>
         </div>
       </div>
       <div class="resize-handle" id="resize-handle"></div>
@@ -946,9 +946,9 @@
         <span class="mobile-footer-safety">
           Independent GPL-2.0 WebHID tool. Only lighting packets are sent; bootloader and reset opcodes are blocked.
           <span style="display:inline-flex; gap:10px; margin-left:8px;">
-            <a href="./" style="color:inherit; text-decoration:underline;" target="_top">3D Studio</a>
-            <a href="./guide.html" style="color:inherit; text-decoration:underline;" target="_top">Setup Guide</a>
-            <a href="./about.html" style="color:inherit; text-decoration:underline;" target="_top">About</a>
+            <button type="button" data-top-nav="./" style="background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer;">3D Studio</button>
+            <button type="button" data-top-nav="./guide.html" style="background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer;">Setup Guide</button>
+            <button type="button" data-top-nav="./about.html" style="background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer;">About</button>
           </span>
         </span>
       </footer>
@@ -1284,6 +1284,14 @@
   </dialog>
 
   <script type="module" src="./dist/app.bundle.js?v=14"></script>
+  <script>
+    document.querySelectorAll('[data-top-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dest = btn.getAttribute('data-top-nav');
+        if (dest) (window.top || window).location.href = dest;
+      });
+    });
+  </script>
   <div id="mobile-preview-peek" class="mobile-preview-peek-wrap" aria-label="Floating keyboard preview">
     <button id="mobile-preview-arrow" class="mobile-preview-arrow" type="button" aria-expanded="false" aria-label="Toggle live keyboard preview"><span id="mobile-preview-arrow-glyph">‹</span><span class="mobile-preview-arrow-label">Preview</span></button>
     <div class="mobile-preview-drawer">
