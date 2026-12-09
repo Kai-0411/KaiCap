@@ -14,36 +14,6 @@ export function resolveMediaKind(mimeType = '', fileName = '') {
   return 'image';
 }
 
-function waitForVideoPlay(videoEl) {
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const cleanup = () => {
-      videoEl.removeEventListener('loadeddata', onReady);
-      videoEl.removeEventListener('canplay', onReady);
-      videoEl.removeEventListener('error', onError);
-    };
-    const onError = () => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      const code = videoEl.error?.code;
-      reject(new Error(code === 4 ? 'Unsupported video format or codec' : 'Video failed to load'));
-    };
-    const onReady = () => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      Promise.resolve(videoEl.play()).then(resolve, reject);
-    };
-    videoEl.addEventListener('loadeddata', onReady);
-    videoEl.addEventListener('canplay', onReady);
-    videoEl.addEventListener('error', onError);
-    if (videoEl.readyState >= 2) {
-      onReady();
-    }
-  });
-}
-
 /**
  * Browser GIF / Image / Video upload player mapping media frames onto keyboard/mouse LEDs.
  */
@@ -108,10 +78,12 @@ export function initMediaPlayer({
       bgLoop = null;
     }
     if (videoEl) {
-      videoEl.pause();
-      videoEl.srcObject = null;
-      videoEl.src = '';
-      videoEl.remove();
+      try {
+        videoEl.pause();
+        videoEl.srcObject = null;
+        videoEl.src = '';
+        videoEl.remove();
+      } catch { /* ignore */ }
       videoEl = null;
     }
     if (imgEl) {
@@ -174,47 +146,70 @@ export function initMediaPlayer({
     objectUrl = URL.createObjectURL(file);
     const kind = resolveMediaKind(file.type, file.name);
 
-    try {
-      active = true;
-      lastSend = 0;
-      setButtonUi(true);
-      await onStart?.('live-media');
+    active = true;
+    lastSend = 0;
+    setButtonUi(true);
 
-      if (kind === 'video') {
-        videoEl = document.createElement('video');
-        videoEl.muted = true;
-        videoEl.loop = true;
-        videoEl.playsInline = true;
-        videoEl.autoplay = true;
-        videoEl.preload = 'auto';
-        // Keep inside viewport at tiny size so Chromium does not cull/pause video decoding
-        videoEl.style.cssText = 'position:fixed;right:0;bottom:0;width:16px;height:9px;opacity:0.01;pointer-events:none;z-index:-1;';
-        document.body.appendChild(videoEl);
-        videoEl.src = objectUrl;
-        videoEl.load();
-        await waitForVideoPlay(videoEl);
-        if (!active || !videoEl) return;
-        if (videoEl.readyState >= 2) {
-          ctx2d.drawImage(videoEl, 0, 0, W, H);
-          pushSample(performance.now());
-        }
-        bgLoop = createBackgroundLoop((now) => {
-          if (!active || !videoEl || videoEl.readyState < 2) return;
-          if (videoEl.paused && !videoEl.ended) {
-            videoEl.play().catch(() => {});
-          }
-          ctx2d.drawImage(videoEl, 0, 0, W, H);
-          pushSample(now);
-        }, 33);
-        onLog(`Playing video on keyboard: ${file.name}`);
-        return;
+    if (kind === 'video') {
+      // Create video element immediately within synchronous user gesture handler
+      videoEl = document.createElement('video');
+      videoEl.muted = true;
+      videoEl.volume = 0;
+      videoEl.loop = true;
+      videoEl.playsInline = true;
+      videoEl.autoplay = true;
+      videoEl.preload = 'auto';
+      videoEl.setAttribute('muted', '');
+      videoEl.setAttribute('playsinline', '');
+      videoEl.setAttribute('webkit-playsinline', '');
+      videoEl.style.cssText = 'position:fixed;right:4px;bottom:4px;width:32px;height:18px;opacity:0.01;pointer-events:none;z-index:99999;';
+      document.body.appendChild(videoEl);
+      videoEl.src = objectUrl;
+
+      // Trigger playback immediately to satisfy browser autoplay policies
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err) => {
+          onLog?.(`Video play note: ${err.message}`);
+        });
       }
+
+      videoEl.addEventListener('error', () => {
+        if (!active) return;
+        const code = videoEl?.error?.code;
+        onLog?.(`Video error (code ${code}): Unsupported video format or codec in browser`);
+      });
+
+      try {
+        await onStart?.('live-media');
+      } catch (err) {
+        onLog?.(`Media mode start error: ${err.message}`);
+      }
+
+      bgLoop = createBackgroundLoop((now) => {
+        if (!active || !videoEl || !ctx2d) return;
+        if (videoEl.paused && !videoEl.ended) {
+          videoEl.play().catch(() => {});
+        }
+        if (videoEl.readyState >= 1 && (videoEl.videoWidth > 0 || videoEl.readyState >= 2)) {
+          try {
+            ctx2d.drawImage(videoEl, 0, 0, W, H);
+            pushSample(now);
+          } catch { /* ignore canvas draw during video seek */ }
+        }
+      }, 33);
+      onLog?.(`Playing video on keyboard: ${file.name}`);
+      return;
+    }
+
+    try {
+      await onStart?.('live-media');
 
       if (kind === 'gif' && await loadAnimatedFrames(file)) {
         frameIndex = 0;
         nextFrameAt = performance.now();
         bgLoop = createBackgroundLoop((now) => {
-          if (!active || frames.length === 0) return;
+          if (!active || frames.length === 0 || !ctx2d) return;
           if (now >= nextFrameAt) {
             const f = frames[frameIndex];
             ctx2d.drawImage(f.image, 0, 0, W, H);
@@ -223,7 +218,7 @@ export function initMediaPlayer({
           }
           pushSample(now);
         }, 33);
-        onLog(`Playing animated GIF (${frames.length} frames): ${file.name}`);
+        onLog?.(`Playing animated GIF (${frames.length} frames): ${file.name}`);
         return;
       }
 
@@ -231,19 +226,22 @@ export function initMediaPlayer({
       imgEl = new Image();
       imgEl.src = objectUrl;
       await imgEl.decode();
-      ctx2d.drawImage(imgEl, 0, 0, W, H);
-      pushSample(performance.now());
-      onLog(`Applied image colors: ${file.name}`);
+      bgLoop = createBackgroundLoop((now) => {
+        if (!active || !imgEl || !ctx2d) return;
+        ctx2d.drawImage(imgEl, 0, 0, W, H);
+        pushSample(now);
+      }, 50);
+      onLog?.(`Applied image colors: ${file.name}`);
     } catch (err) {
       stop(true);
-      onLog(`Media load failed: ${err.message}`);
+      onLog?.(`Media load failed: ${err.message}`);
     }
   }
 
   function trigger() {
     if (active) {
       stop(true);
-      onLog('Media player stopped');
+      onLog?.('Media player stopped');
       return;
     }
     fileInput?.click();
