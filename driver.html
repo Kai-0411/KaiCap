@@ -448,13 +448,10 @@
         <button id="connect-btn" class="btn btn-primary" type="button">Start virtual preview</button>
         <button id="auto-connect-btn" class="btn btn-secondary btn-sm" type="button" style="margin-top:6px; width:100%">Auto-detect &amp; connect</button>
 
-        <div id="mk1300-rev-banner" style="display:none; margin-top:6px; padding:5px 8px; border-radius:7px; background:var(--raised); border:1px solid var(--hairline-strong); font-size:11px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
-            <span style="font-weight:600; color:var(--text);">MK1300 Batch</span>
-            <span id="mk1300-rev-current" class="section-meta" style="color:var(--accent, #d97706); font-weight:600; font-size:11px;">Rev 1 (Mode 16)</span>
-          </div>
-          <button type="button" id="mk1300-rev-toggle-btn" class="btn btn-secondary btn-xs" style="width:100%; justify-content:center; padding:3px 6px; font-size:11px; min-height:24px;">
-            Keys not glowing? Switch to Rev 2.0
+        <div id="mk1300-rev-banner" style="display:none; margin-top:4px; padding:3px 7px; border-radius:6px; background:var(--raised); border:1px solid var(--hairline-strong); font-size:11px; align-items:center; justify-content:space-between; gap:6px;">
+          <span id="mk1300-rev-current" style="font-weight:600; color:var(--accent, #d97706); font-size:11px; white-space:nowrap;">MK1300 · Rev 1 (M16)</span>
+          <button type="button" id="mk1300-rev-toggle-btn" class="btn btn-secondary btn-xs" style="padding:2px 7px; font-size:11px; min-height:22px; white-space:nowrap;">
+            Switch Rev 2.0
           </button>
         </div>
         <div class="toggle-help-row" style="margin-top:6px">
@@ -1293,7 +1290,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./dist/app.bundle.js?v=19"></script>
+  <script type="module" src="./dist/app.bundle.js?v=20"></script>
   <script>
     document.querySelectorAll('[data-top-nav]').forEach((btn) => {
       btn.addEventListener('click', () => {
